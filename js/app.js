@@ -23,20 +23,40 @@
   function renderPas() {
     var c = T.cuenta, root = $('#v-pas');
     if (!c) { root.innerHTML = ''; return; }
-    var c3 = T.counts(), pr = premios();
-    var h = '<div class="pass"><div class="band"><span>PASAPORTE</span><span>VIÑA 27</span></div><div class="body">' +
+    var c3 = T.counts(), pr = premios(), nCup = cupos();
+    var h = '<div class="pass"><div class="tp"><span>PASAPORTE · VIÑA 27</span><span class="chip">' + esc(c.id) + '</span></div>' +
       '<div class="row big"><small>Nombre completo</small><span>' + esc(c.nombre) + '</span></div>' +
-      '<div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
+      '<div class="cup"><b>' + nCup + '</b><span>cupos en los sorteos</span></div><div class="dm">';
+    C.MARCAS.forEach(function (m) {
+      h += '<div class="g">';
+      ['prueba', 'social', 'compra'].forEach(function (t) {
+        var on = T.has(m.id, t); h += '<div class="c">';
+        for (var i = 0; i < C.TIPOS[t].cupos; i++) h += '<i class="' + (on ? 'on' : '') + '"></i>';
+        h += '</div>';
+      });
+      h += '</div>';
+    });
+    h += '</div><div class="dml">';
+    C.MARCAS.forEach(function (m) { h += '<span>' + m.nombre.split(' ')[0].toUpperCase() + '</span>'; });
+    h += '</div></div>';
+    h += '<div class="card datos"><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +
-      '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div></div>' +
-      '<div class="foot"><button class="lnk" id="bQr">Ver mi QR</button><button class="lnk out" id="bOut">Cerrar sesión</button></div></div>';
-    h += '<div class="prog"><h2>Tus sellos</h2><div class="cup"><b>' + cupos() + '</b> cupos</div></div><div class="prem">';
-    pr.forEach(function (x) { h += '<div class="pr' + (x.ok ? ' ok' : '') + '"><div class="t"><span>' + x.p.titulo + '</span>' + (x.ok ? '<em>DESBLOQUEADO</em>' : '<span>' + Math.round(x.prog * 100) + '%</span>') + '</div><div class="r">' + x.p.regla + '</div><div class="bar"><i style="width:' + Math.round(x.prog * 100) + '%"></i></div></div>'; });
-    h += '</div>';
+      '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
+      '<div class="btns"><button class="pillb" id="bQr">Ver mi QR</button><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
+    h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.check + '</i>Pruebas RA</div><div><div class="n">' + c3.prueba + '<small>/4</small></div><div class="s">sellos de prueba</div></div></div>' +
+      '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Compras</div><div><div class="n">' + c3.compra + '<small>/4</small></div><div class="s">sellos de compra</div></div></div></div>';
+    h += '<div class="card"><h2>Premios</h2><p class="sb2">Se desbloquean con tus sellos</p>';
+    var tot = { semanal: 2, entradas: 4, mayor: 5 };
+    pr.forEach(function (x) {
+      var n = tot[x.p.id] || 5, on = Math.round(x.prog * n), d = '';
+      for (var i = 0; i < n; i++) d += '<i class="' + (i < on ? 'on' : '') + '"></i>';
+      h += '<div class="pr' + (x.ok ? ' ok' : '') + '"><div class="t"><span>' + x.p.titulo + '</span>' + (x.ok ? '<em>DESBLOQUEADO</em>' : '<span class="p">' + Math.round(x.prog * 100) + '%</span>') + '</div><div class="r">' + x.p.regla + '</div><div class="dots">' + d + '</div></div>';
+    });
+    h += '</div><div class="sec"><h2>Actividades</h2><span>12 sellos</span></div>';
     C.MARCAS.forEach(function (m) {
       var n = 0; ['prueba', 'social', 'compra'].forEach(function (t) { if (T.has(m.id, t)) n++; });
       var anyp = T.has(m.id, 'prueba');
-      h += '<div class="marca" data-m="' + m.id + '"><div class="h"><div class="st">' + ST.svg(m.id, 60, anyp ? 'on' : 'vacio', anyp ? fmt(T.sellos[m.id + '-prueba']) : '') + '</div><div><h3 style="color:' + m.color + '">' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + n + '/3</div></div><ul class="acts">';
+      h += '<div class="marca" data-m="' + m.id + '"><div class="h" style="--c1:' + m.color + '33;--c2:' + m.color + '1f"><div class="st">' + ST.svg(m.id, 56, anyp ? 'on' : 'vacio', anyp ? fmt(T.sellos[m.id + '-prueba']) : '') + '</div><div><h3 style="color:' + m.color + '">' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + n + '/3</div></div><ul class="acts">';
       ['prueba', 'social', 'compra'].forEach(function (t) {
         var d = T.has(m.id, t), a = m.acts[t];
         h += '<li><button class="act' + (d ? ' done' : '') + '" data-m="' + m.id + '" data-a="' + t + '"><span class="chk">' + (d ? IC.check : '') + '</span><span class="tx"><b>' + esc(a.titulo) + '</b><small>' + TIPO_TXT[t].toUpperCase() + ' · +' + C.TIPOS[t].cupos + ' cupo' + (C.TIPOS[t].cupos > 1 ? 's' : '') + '</small></span><span class="go">' + IC.go + '</span></button></li>';
