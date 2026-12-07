@@ -11,12 +11,13 @@
   var n = 0;
   window.PV_STAMP = {
     color: function (k) { return COL[k]; },
-    svg: function (k, size, estado, fecha) {
-      var id = 'st' + (n++), r = size / 2, c = COL[k];
-      if (estado === 'vacio') return '<svg class="stamp" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + r + '" cy="' + r + '" r="' + (r - 3) + '" fill="none" stroke="#C5D0EA" stroke-width="2" stroke-dasharray="5 5"/><g transform="translate(' + (r - size * .14) + ',' + (r - size * .14) + ') scale(' + (size * .0117) + ')" fill="none" stroke="#C5D0EA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[k] + '</g></svg>';
-      return '<svg class="stamp on" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="color:' + c + '"><defs><path id="' + id + '" d="M ' + r + ',' + r + ' m -' + (r - size * .09) + ',0 a ' + (r - size * .09) + ',' + (r - size * .09) + ' 0 1,1 ' + (2 * r - size * .18) + ',0 a ' + (r - size * .09) + ',' + (r - size * .09) + ' 0 1,1 -' + (2 * r - size * .18) + ',0"/></defs>' +
+    svg: function (k, size, estado, fecha, tipo) {
+      var WORD = { prueba: 'PROBADO', social: 'COMPARTIDO', compra: 'COMPRADO' }[tipo || 'prueba'];
+      var id = 'st' + (n++), unit = NAME[k] + ' · ' + WORD + ' · VIÑA 27 · ', ring = unit.length <= 28 ? unit + unit : unit, r = size / 2, c = COL[k];
+      if (estado === 'vacio') return '<svg xmlns="http://www.w3.org/2000/svg" class="stamp" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + r + '" cy="' + r + '" r="' + (r - 3) + '" fill="none" stroke="#C5D0EA" stroke-width="2" stroke-dasharray="5 5"/><g transform="translate(' + (r - size * .14) + ',' + (r - size * .14) + ') scale(' + (size * .0117) + ')" fill="none" stroke="#C5D0EA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[k] + '</g></svg>';
+      return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="stamp on" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="color:' + c + '"><defs><path id="' + id + '" d="M ' + r + ',' + r + ' m -' + (r - size * .09) + ',0 a ' + (r - size * .09) + ',' + (r - size * .09) + ' 0 1,1 ' + (2 * r - size * .18) + ',0 a ' + (r - size * .09) + ',' + (r - size * .09) + ' 0 1,1 -' + (2 * r - size * .18) + ',0"/></defs>' +
         '<circle cx="' + r + '" cy="' + r + '" r="' + (r - 2) + '" fill="none" stroke="' + c + '" stroke-width="2"/><circle cx="' + r + '" cy="' + r + '" r="' + (r - size * .17) + '" fill="none" stroke="' + c + '" stroke-width="1.2"/>' +
-        '<text font-size="' + (size * .072) + '" font-weight="600" letter-spacing="' + (size * .012) + '" fill="' + c + '" font-family="Poppins,sans-serif"><textPath href="#' + id + '">' + NAME[k] + ' · PROBADO · VIÑA 27 · ' + NAME[k] + ' · PROBADO ·</textPath></text>' +
+        '<text font-size="' + (size * .072) + '" font-weight="600" fill="' + c + '" font-family="Poppins,Arial,sans-serif"><textPath href="#' + id + '" xlink:href="#' + id + '" textLength="' + Math.round(2 * Math.PI * (r - size * .09) * .97) + '" lengthAdjust="spacing">' + ring + '</textPath></text>' +
         '<g transform="translate(' + (r - size * .14) + ',' + (r - size * .17) + ') scale(' + (size * .0117) + ')" fill="none" stroke="' + c + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + ICONS[k] + '</g>' +
         '<text x="' + r + '" y="' + (r + size * .2) + '" text-anchor="middle" font-size="' + (size * .06) + '" font-weight="700" fill="' + c + '" font-family="Poppins,sans-serif">' + (fecha || '') + '</text></svg>';
     }

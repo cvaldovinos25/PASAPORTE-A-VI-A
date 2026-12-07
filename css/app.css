@@ -158,3 +158,16 @@ h1.t{font-size:24px;margin:4px 0 4px;font-weight:700}
 .mini .dots i.on{background:var(--ok)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(10,31,77,.35);max-width:90vw;text-align:center}
 .net{font-size:11px;color:var(--mut);text-align:center;margin-top:8px}
+
+#ar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 12px 2px}
+.srow div{text-align:center;font-size:10px;font-weight:600;color:var(--mut);line-height:1.25}
+.srow div.on{color:var(--ink)}
+.srow div svg{display:block;margin:0 auto 3px}
+.srow div small{display:block;font-weight:500;color:var(--mut)}
+.bases{padding:16px}
+.bases ul{margin:8px 0 0;padding-left:18px;font-size:12px;color:#4C5A7C;line-height:1.55}
+.bases li{margin-bottom:4px}
+.bases small{display:block;margin-top:8px;font-size:10.5px;color:var(--mut)}
+.kpi{display:flex;justify-content:space-between;align-items:baseline}
+.kpi span{font-size:12px;color:var(--mut)}

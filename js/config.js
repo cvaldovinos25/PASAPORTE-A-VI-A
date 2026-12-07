@@ -37,6 +37,14 @@ window.PV = {
         social: { titulo: 'Comparte tu beso de verano', desc: 'Publica tu beso de verano y escanea el QR del reto para sumar el sello.', url: '' },
         compra: { titulo: 'Compra un producto Cacao Butter', desc: 'Compra un producto Cacao Butter con tu cuenta Mi Salcobrand. El cajero escanea tu QR de pasaporte.', url: '' } } }
   ],
+  /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
+  BASES: [
+    'Participan personas mayores de 18 años con pasaporte registrado.',
+    'Vigencia: del 10 de enero al 18 de febrero. Cierre y sorteo mayor el 19 de febrero.',
+    'Cada marca tiene 3 sellos: prueba RA (+1 cupo), reto en redes (+2) y compra (+3). Cada sello se cuenta una sola vez.',
+    '2 sellos de prueba: sorteo semanal. 4 sellos de prueba: entradas al Festival. 4 de prueba y 1 de compra: pasaje y estadía.',
+    'Los sellos de compra se validan con la compra real. Sujeto a las bases legales completas.'
+  ],
   PREMIOS: [
     { id: 'semanal', titulo: 'Sorteo semanal', regla: '2 sellos de prueba', ok: function (c) { return c.prueba >= 2; }, prog: function (c) { return Math.min(c.prueba, 2) / 2; } },
     { id: 'entradas', titulo: 'Entradas al Festival', regla: '4 sellos de prueba', ok: function (c) { return c.prueba >= 4; }, prog: function (c) { return Math.min(c.prueba, 4) / 4; } },
