@@ -38,6 +38,13 @@ window.PV = {
         social: { titulo: 'Publica un post con Cacao Butter', desc: 'Publica un post en tus redes sociales con Cacao Butter y escanea el QR del reto para validarlo.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en Cacao Butter', desc: 'Compra productos Cacao Butter por más de $5.000 en Salcobrand. El cajero escanea tu QR de pasaporte para validar la compra.', url: '' } } }
   ],
+  /* Página del pasaporte (marcador de realidad aumentada). Compílala en tools/compilar.html y guarda el .mind en targets/.
+     sellos: posición de cada sello como fracción de la página (x, y desde la esquina superior izquierda) y giro en grados,
+     en el mismo orden de MARCAS. tamano: ancho del sello como fracción del ancho de la página. */
+  PAGINA: {
+    mind: 'targets/pagina-pasaporte.mind', ancho: 1472, alto: 940, tamano: .15, fondoSello: true, /* disco blanco bajo el sello para que se lea sobre cualquier arte; pon false si la zona es clara */
+    sellos: [{ x: .13, y: .85, r: -8 }, { x: .31, y: .85, r: 7 }, { x: .12, y: .14, r: 6 }, { x: .30, y: .14, r: -7 }]
+  },
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
   BASES: [
     'Participan personas mayores de 18 años con pasaporte registrado.',

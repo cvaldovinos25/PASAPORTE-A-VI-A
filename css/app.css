@@ -145,9 +145,7 @@ h1.t{font-size:24px;margin:4px 0 4px;font-weight:700}
 .errmsg{background:#FFECEC;color:#B42318;border-radius:14px;padding:9px 12px;font-size:12px;margin:0 0 12px}
 .sheet .row2{display:flex;gap:8px;margin-top:12px}.sheet .row2 .btn{flex:1}
 .demo{background:#FFF6E0;color:#7A5A00;border-radius:14px;padding:9px 12px;font-size:11.5px;margin:0 0 12px}
-.stampbig{display:grid;place-items:center;margin:0 auto 6px}
-.stampbig svg{animation:thump .55s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes thump{0%{transform:scale(2.4) rotate(-18deg);opacity:0}60%{transform:scale(.92) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(-4deg)}}
+
 .vwho{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .vwho b{font-size:17px}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
@@ -179,3 +177,27 @@ h1.t{font-size:24px;margin:4px 0 4px;font-weight:700}
 .kpi h2{display:flex;align-items:center;gap:8px}
 .tro{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:19px}
 .pr .dc{margin-top:8px;font-size:11.5px;font-weight:600;color:var(--sb);background:#EAF2FF;padding:6px 10px;border-radius:99px;display:inline-block}
+
+#mind{position:absolute;inset:0;overflow:hidden;z-index:0}
+.cam .msg,.cam .off{z-index:3}
+#mind video,#mind canvas{position:absolute}
+
+/* sellos sobre círculo blanco */
+.stamp.on{border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(10,31,77,.18)}
+.sbig .stw .stamp.on,.mini .stamp.on{box-shadow:0 4px 12px rgba(10,31,77,.2)}
+/* animación de estampado */
+.stampbig{position:relative;width:190px;height:190px;margin:0 auto 8px;display:grid;place-items:center}
+.stampbig .disc{position:absolute;width:156px;height:156px;border-radius:50%;background:#fff;box-shadow:0 8px 22px rgba(10,31,77,.22),inset 0 0 0 1px #E3EAF7;animation:discin .25s ease both}
+.stampbig .slam{position:relative;z-index:2}
+.stampbig .slam img{border-radius:50%;background:transparent!important;box-shadow:none!important;animation:slam .75s cubic-bezier(.2,.9,.3,1) both;transform-origin:center}
+@keyframes discin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes slam{0%{transform:scale(3.2) rotate(-28deg);opacity:0;filter:blur(8px)}48%{transform:scale(1.04) rotate(-3deg);opacity:1;filter:blur(0)}58%{transform:scale(.86) rotate(-3deg)}74%{transform:scale(1.05) rotate(-4deg)}100%{transform:scale(1) rotate(-4deg)}}
+.stampbig .ring{position:absolute;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold);opacity:0;animation:ring .7s ease-out .36s both}
+.stampbig .ring.r2{border-color:var(--sb-l);animation-delay:.46s}
+@keyframes ring{0%{transform:scale(.7);opacity:.75}100%{transform:scale(1.9);opacity:0}}
+.stampbig .splat{position:absolute;inset:0;pointer-events:none}
+.stampbig .splat i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;opacity:0;animation:splat .6s ease-out .38s both}
+@keyframes splat{0%{transform:rotate(var(--a)) translateX(40px) scale(.4);opacity:.9}100%{transform:rotate(var(--a)) translateX(var(--d)) scale(1);opacity:0}}
+.sheet.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}}
+.sbig .stw{background:#fff;border-radius:50%;box-shadow:0 4px 14px rgba(10,31,77,.14)}

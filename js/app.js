@@ -186,10 +186,11 @@
     var m = marca(mid);
     if (T.has(mid, t)) { toast('Ya hiciste esta actividad'); return; }
     var antes = premios().map(function (x) { return x.ok; });
-    T.mark(mid, t); API.sello(mid, t); beep(); render();
+    T.mark(mid, t); API.sello(mid, t); var okAhora = T.completa(mid); if (okAhora) setTimeout(beep, 380); else beep(); render();
     var ok = T.completa(mid), n = T.hechas(mid), nuevo = premios().filter(function (x, i) { return x.ok && !antes[i]; }), h;
     if (ok) {
-      h = '<div class="stampbig">' + ST.svg(mid, 150, 'on', fmt(Date.now())) + '</div><h2 style="text-align:center">¡Sello de ' + m.nombre + '!</h2><p style="text-align:center">Completaste las 3 actividades de <b style="color:' + m.color + '">' + m.nombre + '</b>.</p>';
+      var splat = ''; for (var q = 0; q < 12; q++) splat += '<i style="--a:' + (q * 30 + 10) + 'deg;--d:' + (78 + (q % 3) * 14) + 'px;background:' + m.color + '"></i>';
+      h = '<div class="stampbig"><span class="disc"></span><span class="ring"></span><span class="ring r2"></span><div class="splat">' + splat + '</div><div class="slam">' + ST.svg(mid, 150, 'on', fmt(Date.now())) + '</div></div><h2 style="text-align:center">¡Sello de ' + m.nombre + '!</h2><p style="text-align:center">Completaste las 3 actividades de <b style="color:' + m.color + '">' + m.nombre + '</b>.</p>';
     } else {
       var dd = ''; for (var i = 0; i < 3; i++) dd += '<i class="' + (i < n ? 'on' : '') + '"></i>';
       h = '<div class="ico">' + ST.svg(mid, 84, 'vacio', '') + '</div><h2 style="text-align:center">¡Actividad lista!</h2><p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + esc(m.acts[t].titulo) + '<br>Llevas ' + n + ' de 3 para el sello de ' + m.nombre + '.</p><div class="dots" style="justify-content:center;margin:0 0 14px">' + dd + '</div>';
@@ -197,76 +198,40 @@
     nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>Desbloqueaste: ' + x.p.titulo + '</b></div>'; });
     h += '<button class="btn w" id="bOk">' + (ok ? 'Ver mi pasaporte' : 'Seguir') + '</button>';
     var o = overlay(h, true); $('#bOk', o).onclick = function () { closeOv(); tab(ok ? 'pas' : 'mar'); };
+    if (ok) setTimeout(function () { var sh = $('.sheet', o); if (sh) { sh.classList.add('shake'); setTimeout(function () { sh.classList.remove('shake'); }, 400); } }, 380);
   }
-
-  /* ---------- realidad aumentada: sellos sobre la página de pasaporte ---------- */
-  var AR = (function () {
-    var cvs, ctx, vid, cur = null, pose = null, target = null, seen = 0, raf = 0, cache = {}, imgs = {}, pend = {};
-    function img(m, t, on, size) {
-      var k = m + t + on; if (imgs[k]) return imgs[k];
-      var im = new Image(), svg = ST.svg(m, 120, on ? 'on' : 'vacio', '', t);
-      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); imgs[k] = im; return im;
-    }
-    function datos(id, cb) {
-      if (T.cuenta && T.cuenta.id === id) { var set = {}; Object.keys(T.sellos).forEach(function (k) { set[k] = 1; }); return cb({ nombre: T.cuenta.nombre, set: set }); }
-      if (cache[id]) return cb(cache[id]);
-      if (!API.activo()) { if (!pend.local) { pend.local = 1; toast('Modo local: solo se pueden ver pasaportes de este teléfono'); } return; }
-      if (pend[id]) return; pend[id] = 1;
-      API.estado(id).then(function (r) { delete pend[id]; if (r && r.ok) { var set = {}; (r.sellos || []).forEach(function (x) { set[x.marca + '-' + x.actividad] = 1; }); cache[id] = { nombre: r.nombre, set: set }; } else cache[id] = { nombre: 'No encontrado', set: {}, nf: true }; }).catch(function () { delete pend[id]; });
-    }
-    function lerp(a, b, k) { return a + (b - a) * k; }
-    function frame() {
-      raf = requestAnimationFrame(frame);
-      var w = cvs.clientWidth, h = cvs.clientHeight, d = window.devicePixelRatio || 1;
-      if (cvs.width !== Math.round(w * d)) { cvs.width = Math.round(w * d); cvs.height = Math.round(h * d); }
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvs.width, cvs.height);
-      var age = Date.now() - seen; if (!cur || !target || age > 900 || !vid.videoWidth) return;
-      var k = Math.min(w / vid.videoWidth, h / vid.videoHeight), sc = Math.max(w / vid.videoWidth, h / vid.videoHeight), ox = (w - vid.videoWidth * sc) / 2, oy = (h - vid.videoHeight * sc) / 2;
-      function map(p) { return { x: p.x * sc + ox, y: p.y * sc + oy }; }
-      var tl = map(target.tl), tr = map(target.tr), bl = map(target.bl);
-      if (!pose) pose = { tl: tl, tr: tr, bl: bl };
-      ['tl', 'tr', 'bl'].forEach(function (n) { var t = n === 'tl' ? tl : n === 'tr' ? tr : bl; pose[n] = { x: lerp(pose[n].x, t.x, .45), y: lerp(pose[n].y, t.y, .45) }; });
-      var ux = pose.tr.x - pose.tl.x, uy = pose.tr.y - pose.tl.y, vx = pose.bl.x - pose.tl.x, vy = pose.bl.y - pose.tl.y;
-      ctx.setTransform(ux * d, uy * d, vx * d, vy * d, pose.tl.x * d, pose.tl.y * d);
-      ctx.globalAlpha = age > 500 ? 1 - (age - 500) / 400 : 1;
-      var SZ = .42, G = .05, x0 = 0.5 - (4 * SZ + 3 * G) / 2, y0 = 1.25, now = Date.now() - cur.t0;
-      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath();
-      var px = x0 - .08, py = y0 - .1, pw = 4 * SZ + 3 * G + .16, ph = SZ + .2, r = .1;
-      ctx.moveTo(px + r, py); ctx.arcTo(px + pw, py, px + pw, py + ph, r); ctx.arcTo(px + pw, py + ph, px, py + ph, r); ctx.arcTo(px, py + ph, px, py, r); ctx.arcTo(px, py, px + pw, py, r); ctx.fill();
-      C.MARCAS.forEach(function (m, ci) {
-        var on = ['juego', 'social', 'compra'].every(function (t) { return cur.set[m.id + '-' + t]; }), an = Math.min(1, Math.max(0, (now - ci * 110) / 380)); if (an <= 0) return;
-        var e = on ? 1 + (1 - an) * 1.6 : 1, x = x0 + ci * (SZ + G), cx = x + SZ / 2, cy = y0 + SZ / 2, s2 = SZ * e;
-        ctx.save(); ctx.globalAlpha *= on ? an : .55; ctx.translate(cx, cy); if (on) ctx.rotate((1 - an) * -.35 - .06); var im = img(m.id, 'x', on);
-        if (im.complete) ctx.drawImage(im, -s2 / 2, -s2 / 2, s2, s2); ctx.restore();
-      });
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-    }
-    return {
-      start: function () { cvs = $('#ar'); ctx = cvs.getContext('2d'); vid = $('#vid'); cancelAnimationFrame(raf); frame(); },
-      stop: function () { cancelAnimationFrame(raf); cur = null; pose = null; target = null; if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height); },
-      track: function (txt, pts) {
-        var q = SC.parse(txt); if (!q || q.tipo !== 'pasaporte' || !pts) return;
-        if (!cur || cur.id !== q.id) { cur = null; pose = null; datos(q.id, function (d) { cur = { id: q.id, nombre: d.nombre, set: d.set, t0: Date.now() }; }); }
-        else { var n = 0; if (T.cuenta && T.cuenta.id === q.id) { cur.set = {}; Object.keys(T.sellos).forEach(function (k) { cur.set[k] = 1; }); } }
-        target = pts; seen = Date.now();
-        if (cur) { var n2 = C.MARCAS.filter(function (mm) { return ['juego', 'social', 'compra'].every(function (t) { return cur.set[mm.id + '-' + t]; }); }).length, m = cache[cur.id] && cache[cur.id].nf ? 'Pasaporte no encontrado' : 'Pasaporte de ' + cur.nombre + ' · ' + n2 + ' de 4 sellos'; if ($('#camMsg').textContent !== m) camMsg(m); }
-      }
-    };
-  })();
 
   /* ---------- escáner ---------- */
   function camMsg(t) { $('#camMsg').textContent = t; }
-  function startCam() {
-    var off = $('#camOff');
-    SC.start($('#vid'), onCode, AR.track).then(function () { off.classList.add('hide'); camMsg('Apunta a una página de pasaporte'); AR.start(); }).catch(function (e) {
-      off.classList.remove('hide'); $('#camMsg').classList.add('hide');
-      $('#camOffTx').textContent = e && e.name === 'NotAllowedError' ? 'La cámara está bloqueada. Permítela en los ajustes del navegador y vuelve a intentar. Mientras tanto puedes escribir el código abajo.' : 'No pudimos abrir la cámara. Puedes escribir el código abajo.';
+  function sellosAR() {
+    return C.MARCAS.filter(function (m) { return T.completa(m.id); }).map(function (m) {
+      var f = Math.max.apply(null, ['juego', 'social', 'compra'].map(function (t) { return T.sellos[m.id + '-' + t]; }));
+      return { marca: m.id, fecha: fmt(f) };
     });
+  }
+  var camGen = 0;
+  function startCam() {
+    var off = $('#camOff'), gen = ++camGen;
+    off.classList.add('hide'); $('#camMsg').classList.remove('hide'); camMsg('Iniciando cámara');
+    function fallo(e) {
+      if (gen !== camGen) return;
+      off.classList.remove('hide'); $('#camMsg').classList.add('hide');
+      $('#camOffTx').textContent = e && e.name === 'NotAllowedError' ? 'La cámara está bloqueada. Permítela en los ajustes del navegador y vuelve a intentar.' : 'No pudimos abrir la cámara de realidad aumentada. Puedes escribir el código de la actividad abajo.';
+    }
+    function go() {
+      PV_MIND.start($('#mind'), {
+        sellos: sellosAR,
+        onFound: function (n) { camMsg(n ? 'Pasaporte detectado · ' + n + ' de 4 sellos' : 'Pasaporte detectado · aún sin sellos'); },
+        onLost: function () { camMsg('Apunta a la página del pasaporte'); }
+      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta a la página del pasaporte'); SC.attach(video, onCode); }).catch(fallo);
+    }
+    if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
   }
   function onCode(txt) {
     var q = SC.parse(txt);
     if (!q) { camMsg('Ese QR no es de este pasaporte'); return; }
     if (q.tipo === 'actividad') { if (navigator.vibrate) navigator.vibrate(30); ganar(q.marca, q.act); }
+    else if (q.tipo === 'pasaporte') verPasaporte(q.id);
   }
   function verPasaporte(id) {
     var propio = T.cuenta && T.cuenta.id === id;
@@ -295,7 +260,7 @@
   function tab(t) {
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
     [].forEach.call(document.querySelectorAll('.view'), function (v) { v.classList.toggle('on', v.id === 'v-' + t); });
-    if (t === 'scan') { if (T.cuenta) startCam(); } else { SC.stop(); AR.stop(); }
+    if (t === 'scan') { if (T.cuenta) startCam(); } else { camGen++; SC.stop(); if (window.PV_MIND) PV_MIND.stop(); }
     if (t === 'pas') renderIni();
     if (t === 'mar') renderMar();
     window.scrollTo(0, 0);
@@ -305,12 +270,13 @@
   /* ---------- inicio ---------- */
   function init() {
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!T.cuenta) { showReg(); return; } tab(b.dataset.t); }; });
-    $('#btnCam').onclick = function () { $('#camMsg').classList.remove('hide'); startCam(); };
+    $('#btnCam').onclick = function () { startCam(); };
     $('#manualGo').onclick = function () { var v = $('#manualIn').value.trim(); if (!v) return; var q = SC.parse(v); if (q && q.tipo === 'pasaporte') verPasaporte(q.id); else if (q) onCode(v); else toast('Código no válido'); };
     var P = new URLSearchParams(location.search), clean = false;
     if (P.get('prueba') != null) { if (P.get('prueba') === C.CLAVE_PRUEBA) T.setPrueba(true); else if (P.get('prueba') === 'off') T.setPrueba(false); clean = true; }
     var a = P.get('a'), p = P.get('p');
     if (clean || a || p) history.replaceState(null, '', location.pathname);
+    window.addEventListener('pv-stamps', function () { if (T.cuenta && !$('.ov')) render(); });
     render();
     if (!T.cuenta) { if (a) sessionStorage.setItem('pv_pend', '?a=' + a); showReg(); }
     else {
@@ -319,7 +285,7 @@
       if (p) verPasaporte(p.toUpperCase());
     }
     if (!T.cuenta && p) sessionStorage.setItem('pv_view', p);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) SC.stop(); else if ($('#v-scan').classList.contains('on') && T.cuenta) startCam(); else syncEstado(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { camGen++; SC.stop(); if (window.PV_MIND) PV_MIND.stop(); } else if ($('#v-scan').classList.contains('on') && T.cuenta) startCam(); else syncEstado(); });
     window.PV_DEBUG = { ganar: ganar, tab: tab, parse: SC.parse, verPasaporte: verPasaporte };
   }
   init();

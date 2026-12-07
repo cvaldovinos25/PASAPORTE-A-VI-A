@@ -24,6 +24,7 @@
         stream = s; vid.srcObject = s; return vid.play();
       }).then(function () { cancelAnimationFrame(raf); loop(vid); });
     },
+    attach: function (vid, cb) { onCode = cb; onTrack = null; cancelAnimationFrame(raf); loop(vid); },
     stop: function () { cancelAnimationFrame(raf); if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } last = ''; },
     /* interpreta el contenido de un QR */
     parse: function (txt) {

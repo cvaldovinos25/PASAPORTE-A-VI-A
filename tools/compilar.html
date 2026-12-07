@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compilar páginas del pasaporte (MindAR)</title>
+<style>body{font-family:system-ui,sans-serif;max-width:620px;margin:30px auto;padding:0 16px;color:#0A1F4D}button{padding:11px 18px;border:0;border-radius:99px;background:#0A1F4D;color:#fff;font-weight:600;cursor:pointer;margin-top:12px}progress{width:100%;margin-top:12px}small{color:#62729A}</style></head><body>
+<h1>Compilar páginas del pasaporte</h1>
+<p>Sube la imagen de la página del libro (PNG o JPG, idealmente 1000 px de ancho o más). Se genera un archivo <b>.mind</b> que la cámara usa para reconocer la página. Guárdalo en la carpeta <code>targets/</code> con el mismo nombre que indicas en <code>js/config.js</code> (campo <code>PAGINA.mind</code>).</p>
+<p><small>Si subes varias imágenes, quedan en un solo archivo en el mismo orden. Con una sola página, usa índice 0.</small></p>
+<input type="file" id="f" accept="image/*" multiple><br>
+<button id="go">Compilar</button><progress id="p" max="100" value="0" hidden></progress><p id="m"></p>
+<script type="module">
+import './../js/vendor/mindar/mindar-image.prod.js';
+const f=document.getElementById('f'),go=document.getElementById('go'),pr=document.getElementById('p'),m=document.getElementById('m');
+window.compilar=async function(files){
+  const imgs=[];for(const file of files){const im=new Image();im.src=URL.createObjectURL(file);await im.decode();imgs.push(im);}
+  const c=new window.MINDAR.IMAGE.Compiler();pr.hidden=false;
+  await c.compileImageTargets(imgs,v=>{pr.value=v});
+  const buf=await c.exportData();return buf;
+};
+go.onclick=async()=>{ if(!f.files.length){m.textContent='Elige al menos una imagen.';return}
+  m.textContent='Compilando, puede tardar un minuto...';
+  const buf=await window.compilar([...f.files]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download='targets.mind';a.click();
+  m.textContent='Listo: se descargó targets.mind';};
+window.__ready=true;
+</script></body></html>
