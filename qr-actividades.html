@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR de actividades | Pasaporte a Viña</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:24px;color:#0A1A3A;background:#fff}
+h1{font-size:22px;margin:0 0 4px}p{margin:0 0 16px;color:#4C5A7C;font-size:14px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+input{padding:9px 11px;border:1px solid #C5D0EA;border-radius:8px;min-width:320px;font-size:14px}
+button{padding:9px 14px;border:0;border-radius:8px;background:#3373F5;color:#fff;font-weight:600;cursor:pointer}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.c{border:1.5px solid #D5DDF2;border-radius:14px;padding:12px;text-align:center;break-inside:avoid}
+.c canvas{width:170px;height:170px}.c b{display:block;font-size:15px}.c small{color:#6B7794;font-size:11px;word-break:break-all}
+@media print{.bar{display:none}body{padding:8px}}
+</style></head><body>
+<h1>QR de actividades</h1>
+<p>Cada QR abre el pasaporte y suma el sello. Imprime y pega en góndola, totem y material. Cada marca tiene 3 QR (prueba, social y compra).</p>
+<div class="bar"><label>Dirección del sitio <input id="base"></label><button id="gen">Generar</button><button onclick="print()">Imprimir</button></div>
+<div class="g" id="g"></div>
+<script src="js/vendor/qrcode.js"></script><script src="js/config.js"></script>
+<script>
+var base=document.getElementById('base');base.value=location.href.replace(/qr-actividades\.html.*$/,'');
+var NT={prueba:'Prueba RA',social:'Reto en redes',compra:'Compra'};
+function cv(text){var q=qrcode(0,'M');q.addData(text);q.make();var n=q.getModuleCount(),m=4,c=6,px=(n+m*2)*c,e=document.createElement('canvas');e.width=e.height=px;var x=e.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,px,px);x.fillStyle='#071536';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*c,(r+m)*c,c,c);return e}
+function gen(){var g=document.getElementById('g');g.innerHTML='';var b=base.value.replace(/\/?$/,'/');
+PV.MARCAS.forEach(function(m){['prueba','social','compra'].forEach(function(t){var u=b+'?a='+m.id+'-'+t,d=document.createElement('div');d.className='c';d.appendChild(cv(u));d.insertAdjacentHTML('beforeend','<b style="color:'+m.color+'">'+m.nombre+'</b><div>'+NT[t]+'</div><small>'+u+'</small>');g.appendChild(d)})})}
+document.getElementById('gen').onclick=gen;gen();
+</script></body></html>
