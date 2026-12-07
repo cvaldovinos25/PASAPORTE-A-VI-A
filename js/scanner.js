@@ -30,7 +30,7 @@
       txt = String(txt || '').trim();
       var m = txt.match(/[?&]p=(SB-27-[A-Z0-9]{5})/i) || txt.match(/(SB-27-[A-Z0-9]{5})/i);
       if (m) return { tipo: 'pasaporte', id: m[1].toUpperCase() };
-      var a = txt.match(/[?&]a=(ogx|cluny|mossy|cacao)-(prueba|social|compra)/i) || txt.match(/\b(ogx|cluny|mossy|cacao)-(prueba|social|compra)\b/i);
+      var a = txt.match(/[?&]a=(ogx|cluny|mossy|cacao)-(juego|social|compra)/i) || txt.match(/\b(ogx|cluny|mossy|cacao)-(juego|social|compra)\b/i);
       if (a) return { tipo: 'actividad', marca: a[1].toLowerCase(), act: a[2].toLowerCase() };
       return null;
     }

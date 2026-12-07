@@ -6,10 +6,11 @@
 var HOJAS = {
   Personas: ['id', 'fecha', 'nombre', 'correo', 'telefono', 'origen', 'ultimo_acceso'],
   Sellos: ['fecha', 'id', 'marca', 'actividad', 'tipo', 'origen'],
-  Eventos: ['fecha', 'id', 'evento', 'detalle']
+  Eventos: ['fecha', 'id', 'evento', 'detalle'],
+  Completos: ['fecha', 'id', 'marca']
 };
 var MARCAS = ['ogx', 'cluny', 'mossy', 'cacao'];
-var ACTS = ['prueba', 'social', 'compra'];
+var ACTS = ['juego', 'social', 'compra'];
 
 function hoja_(n) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName(n);
@@ -92,7 +93,12 @@ function sello_(d) {
   var h = hoja_('Sellos'), v = h.getDataRange().getValues(), i;
   for (i = 1; i < v.length; i++) if (v[i][1] === id && v[i][2] === marca && v[i][3] === act) return { ok: true, repetido: true };
   h.appendRow([new Date(), id, marca, act, act, d.origen === 'prueba' ? 'prueba' : 'app']);
-  return { ok: true };
+  /* el sello de la marca se entrega al completar las 3 actividades */
+  var hechas = {}; hechas[act] = 1;
+  for (i = 1; i < v.length; i++) if (v[i][1] === id && v[i][2] === marca) hechas[v[i][3]] = 1;
+  var completo = ACTS.every(function (a) { return hechas[a]; });
+  if (completo) hoja_('Completos').appendRow([new Date(), id, marca]);
+  return { ok: true, sello_completo: completo };
 }
 
 /** Ejecutar una vez a mano: crea las hojas y la hoja Resumen. */
@@ -106,4 +112,5 @@ function preparar() {
     filas.push([MARCAS[m] + '-' + ACTS[a], '=COUNTIFS(Sellos!C:C,"' + MARCAS[m] + '",Sellos!D:D,"' + ACTS[a] + '",Sellos!F:F,"app")']);
   r.getRange(2, 1, filas.length, 2).setFormulas(filas.map(function (f) { return [f[0], f[1]]; }));
   r.getRange('D1').setValue('Pasaportes'); r.getRange('E1').setFormula('=COUNTA(Personas!A:A)-1');
+  r.getRange('D2').setValue('Sellos completos (marca)'); r.getRange('E2').setFormula('=COUNTA(Completos!A:A)-1');
 }
