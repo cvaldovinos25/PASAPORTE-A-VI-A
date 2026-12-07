@@ -175,3 +175,7 @@ h1.t{font-size:24px;margin:4px 0 4px;font-weight:700}
 .sbig .stw{flex:none;width:104px;height:104px;display:grid;place-items:center}
 .sbig .stx b{display:block;font-size:15px}
 .sbig .stx span{display:block;font-size:12px;color:var(--mut);margin:2px 0 8px}
+
+.kpi h2{display:flex;align-items:center;gap:8px}
+.tro{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:19px}
+.pr .dc{margin-top:8px;font-size:11.5px;font-weight:600;color:var(--sb);background:#EAF2FF;padding:6px 10px;border-radius:99px;display:inline-block}

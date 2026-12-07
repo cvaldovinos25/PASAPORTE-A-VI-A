@@ -41,15 +41,15 @@ window.PV = {
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
   BASES: [
     'Participan personas mayores de 18 años con pasaporte registrado.',
-    'Vigencia: del 10 de enero al 18 de febrero. Cierre y sorteo mayor el 19 de febrero.',
+    'Vigencia: del 10 de enero al 18 de febrero. Cierre el 19 de febrero.',
     'Cada marca entrega 1 sello al completar 3 actividades: un juego virtual, un post en redes y una compra sobre $5.000 en esa marca.',
-    '1 sello: sorteo semanal. 2 sellos: entradas al Festival. 4 sellos: pasaje y estadía a Viña.',
+    '2 o 3 sellos: 50% de descuento en las marcas de las que tienes el sello.',
+    '4 sellos: quedas entre los principales concursantes por 4 entradas al Festival de Viña.',
     'Las compras se validan con la compra real. Sujeto a las bases legales completas.'
   ],
-  /* Premios por sellos completos (propuesta, editable). c.sellos = marcas completadas (0 a 4). */
+  /* Premios por sellos completos (editable). c.sellos = marcas completadas (0 a 4). */
   PREMIOS: [
-    { id: 'semanal', titulo: 'Sorteo semanal', regla: '1 sello', total: 1, ok: function (c) { return c.sellos >= 1; }, prog: function (c) { return Math.min(c.sellos, 1) / 1; } },
-    { id: 'entradas', titulo: 'Entradas al Festival', regla: '2 sellos', total: 2, ok: function (c) { return c.sellos >= 2; }, prog: function (c) { return Math.min(c.sellos, 2) / 2; } },
-    { id: 'mayor', titulo: 'Pasaje y estadía a Viña', regla: '4 sellos (las 4 marcas)', total: 4, ok: function (c) { return c.sellos >= 4; }, prog: function (c) { return Math.min(c.sellos, 4) / 4; } }
+    { id: 'dcto', titulo: '50% de descuento', regla: '2 o 3 sellos: en las marcas donde tienes sello', total: 2, ok: function (c) { return c.sellos >= 2; }, prog: function (c) { return Math.min(c.sellos, 2) / 2; } },
+    { id: 'entradas', titulo: '4 entradas al Festival de Viña', regla: '4 sellos: estás entre los principales concursantes', total: 4, ok: function (c) { return c.sellos >= 4; }, prog: function (c) { return Math.min(c.sellos, 4) / 4; } }
   ]
 };

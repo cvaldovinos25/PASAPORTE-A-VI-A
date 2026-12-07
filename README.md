@@ -29,7 +29,7 @@ Abre el sitio con `?prueba=CLAVE` (la clave está en `js/config.js`, `CLAVE_PRUE
 
 - Los QR de actividad no están firmados: quien los fotografíe puede sumar el sello sin hacer la actividad. Para el concurso real conviene que la experiencia RA o el cajero confirmen la acción en el servidor (códigos firmados o de un solo uso).
 - La compra sobre $5.000 debe validarse con la compra real (cajero o Mi Salcobrand). Hoy se marca solo en modo prueba o desde el servidor.
-- Los premios por sellos (1, 2 y 4 sellos) son una propuesta y se editan en `js/config.js`.
+- Premios: 2 o 3 sellos dan 50% de descuento en las marcas con sello, y 4 sellos dejan entre los principales concursantes por 4 entradas al Festival. Se editan en `js/config.js`. Falta definir cómo se aplica el descuento en caja y cómo se elige a los principales concursantes.
 - Safari borra el almacenamiento local tras unos 7 días sin uso; por eso existe "Entrar" con correo y teléfono.
 - Datos personales: revisar bases legales, consentimiento y política de privacidad con Legal. Revisar también los derechos del Festival.
 - Fechas y premios son propuestas editables en `js/config.js`.
