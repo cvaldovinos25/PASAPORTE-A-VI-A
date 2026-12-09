@@ -3,7 +3,7 @@ window.PV = {
   VERSION: '1',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
-  URL: '',
+  URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
   /* Clave del enlace de pruebas: abre el sitio con ?prueba=CLAVE y permite marcar actividades a mano.
      CÁMBIALA antes del lanzamiento. */
   CLAVE_PRUEBA: 'pasaporte-prueba',
