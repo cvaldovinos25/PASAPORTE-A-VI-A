@@ -201,3 +201,11 @@ h1.t{font-size:24px;margin:4px 0 4px;font-weight:700}
 .sheet.shake{animation:shake .4s ease}
 @keyframes shake{0%,100%{transform:none}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}}
 .sbig .stw{background:#fff;border-radius:50%;box-shadow:0 4px 14px rgba(10,31,77,.14)}
+
+/* Escanear: cámara a pantalla casi completa, sin textos largos */
+#app:has(#v-scan.on){padding:10px 10px 0}
+#v-scan .cam{aspect-ratio:auto;height:calc(100vh - 20px);height:calc(100dvh - 20px);border-radius:28px}
+#v-scan .cam .msg{bottom:auto;top:12px;left:12px;right:auto;max-width:calc(100% - 100px);text-align:left;padding:8px 14px;font-size:12.5px}
+.cbtn{position:absolute;top:12px;right:12px;z-index:4;background:rgba(255,255,255,.9);color:var(--ink);border:0;border-radius:99px;padding:8px 14px;font-size:12.5px;font-weight:700;box-shadow:none}
+#v-scan .manual{position:absolute;z-index:4;top:56px;left:12px;right:12px;margin:0}
+#v-scan .manual.hide{display:none}

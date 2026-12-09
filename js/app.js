@@ -221,11 +221,11 @@
     function go() {
       PV_MIND.start($('#mind'), {
         sellos: sellosAR,
-        onFound: function (n) { camMsg(n ? 'Pasaporte detectado · ' + n + ' de 4 sellos' : 'Pasaporte detectado · aún sin sellos'); },
-        onLost: function () { camMsg('Apunta a la página del pasaporte'); },
-        onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre + ' detectado, mantenlo quieto'); },
+        onFound: function (n) { camMsg(n ? 'Pasaporte detectado · ' + n + ' de 4 sellos' : 'Aún sin sellos'); },
+        onLost: function () { camMsg('Apunta al pasaporte'); },
+        onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre + ', quieto'); },
         onSticker: function (id) { var q = id.split('-'); if (navigator.vibrate) navigator.vibrate(30); ganar(q[0], q[1]); }
-      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta a la página del pasaporte'); SC.attach(video, onCode); }).catch(fallo);
+      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
   }
@@ -273,6 +273,7 @@
   function init() {
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!T.cuenta) { showReg(); return; } tab(b.dataset.t); }; });
     $('#btnCam').onclick = function () { startCam(); };
+    $('#manualBtn').onclick = function () { var b = $('#manualBox'); b.classList.toggle('hide'); if (!b.classList.contains('hide')) $('#manualIn').focus(); };
     $('#manualGo').onclick = function () { var v = $('#manualIn').value.trim(); if (!v) return; var q = SC.parse(v); if (q && q.tipo === 'pasaporte') verPasaporte(q.id); else if (q) onCode(v); else toast('Código no válido'); };
     var P = new URLSearchParams(location.search), clean = false;
     if (P.get('prueba') != null) { if (P.get('prueba') === C.CLAVE_PRUEBA) T.setPrueba(true); else if (P.get('prueba') === 'off') T.setPrueba(false); clean = true; }
