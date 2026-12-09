@@ -38,7 +38,7 @@
     h += '<div class="card datos"><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +
       '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
-      '<div class="btns"><button class="pillb" id="bQr">Ver mi QR</button><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
+      '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
     h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.check + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
       '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Actividades</div><div><div class="n">' + nAct + '<small>/12</small></div><div class="s">actividades realizadas</div></div></div></div>';
     h += '<div class="card"><div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
@@ -50,7 +50,6 @@
     h += '</div><div class="card bases"><h2>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small></div>';
     if (API.activo()) h += '<div class="net" id="net"></div>';
     root.innerHTML = h;
-    $('#bQr').onclick = showQr;
     $('#bOut').onclick = confirmOut;
     var net = $('#net'); if (net) net.textContent = T.cola.length ? 'Pendiente de sincronizar: ' + T.cola.length : 'Sincronizado';
   }
@@ -167,27 +166,26 @@
   function actSheet(mid, t) {
     var m = marca(mid), a = m.acts[t], done = T.has(mid, t), prueba = T.prueba();
     var h = '<div class="ico">' + ST.svg(mid, 80, T.completa(mid) ? 'on' : 'vacio', '') + '</div><h2 style="text-align:center">' + esc(a.titulo) + '</h2>' +
-      '<p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + TIPO_TXT[t] + ' · +' + C.TIPOS[t].cupos + ' cupo' + (C.TIPOS[t].cupos > 1 ? 's' : '') + '</p><p>' + esc(a.desc) + '</p>';
+      '<p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + TIPO_TXT[t] + '</p><p>' + esc(a.desc) + '</p>';
     if (done) h += '<div class="demo" style="background:#E3F8EE;color:#0B6B45">Actividad realizada el ' + fmt(T.sellos[mid + '-' + t]) + '.</div>';
     if (a.url && !done) h += '<button class="btn w" id="bOpen" style="margin-bottom:8px">Abrir experiencia</button>';
-    if (!done && t !== 'compra') h += '<button class="btn ' + (a.url ? 'ghost' : '') + ' w" id="bScan" ' + (a.url ? 'style="background:#E8EFFF;color:#2F6BFF;box-shadow:none"' : '') + '>Escanear el QR de la actividad</button>';
-    if (!done && t === 'compra') h += '<button class="btn w" id="bQr">Mostrar mi QR en caja</button>';
+    if (!done) h += '<button class="btn w" id="bScan">Ir a escanear</button>';
     if (prueba) h += '<button class="btn gold w" id="bTest" style="margin-top:8px">' + (done ? 'Desmarcar (prueba)' : 'Marcar como hecha (prueba)') + '</button>';
     h += '<div class="row2"><button class="btn w" id="bX" style="background:#E8EFFF;color:#2F6BFF;box-shadow:none">Cerrar</button></div>';
     var o = overlay(h);
     $('#bX', o).onclick = closeOv;
     if ($('#bOpen', o)) $('#bOpen', o).onclick = function () { window.open(a.url, '_blank'); };
     if ($('#bScan', o)) $('#bScan', o).onclick = function () { closeOv(); tab('scan'); };
-    if ($('#bQr', o)) $('#bQr', o).onclick = function () { closeOv(); tab('pas'); showQr(); };
     if ($('#bTest', o)) $('#bTest', o).onclick = function () { if (done) { T.unmark(mid, t); closeOv(); render(); } else { closeOv(); ganar(mid, t); } };
   }
-  function ganar(mid, t) {
+  function ganar(mid, t, scan) {
     if (!T.cuenta) { sessionStorage.setItem('pv_pend', mid + '-' + t); showReg(); return; }
     var m = marca(mid);
     if (T.has(mid, t)) { toast('Ya hiciste esta actividad'); return; }
     var antes = premios().map(function (x) { return x.ok; });
     T.mark(mid, t); API.sello(mid, t); var okAhora = T.completa(mid); if (okAhora) setTimeout(beep, 380); else beep(); render();
     var ok = T.completa(mid), n = T.hechas(mid), nuevo = premios().filter(function (x, i) { return x.ok && !antes[i]; }), h;
+    if (scan && !ok) { if (navigator.vibrate) navigator.vibrate(30); camMsg(m.nombre + ' · ' + m.acts[t].titulo.split(' ')[0] + ' listo (' + n + ' de 3)'); toast(m.nombre + ': ' + n + ' de 3 actividades'); return; }
     if (ok) {
       var splat = ''; for (var q = 0; q < 12; q++) splat += '<i style="--a:' + (q * 30 + 10) + 'deg;--d:' + (78 + (q % 3) * 14) + 'px;background:' + m.color + '"></i>';
       h = '<div class="stampbig"><span class="disc"></span><span class="ring"></span><span class="ring r2"></span><div class="splat">' + splat + '</div><div class="slam">' + ST.svg(mid, 150, 'on', fmt(Date.now())) + '</div></div><h2 style="text-align:center">¡Sello de ' + m.nombre + '!</h2><p style="text-align:center">Completaste las 3 actividades de <b style="color:' + m.color + '">' + m.nombre + '</b>.</p>';
@@ -196,8 +194,8 @@
       h = '<div class="ico">' + ST.svg(mid, 84, 'vacio', '') + '</div><h2 style="text-align:center">¡Actividad lista!</h2><p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + esc(m.acts[t].titulo) + '<br>Llevas ' + n + ' de 3 para el sello de ' + m.nombre + '.</p><div class="dots" style="justify-content:center;margin:0 0 14px">' + dd + '</div>';
     }
     nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>Desbloqueaste: ' + x.p.titulo + '</b></div>'; });
-    h += '<button class="btn w" id="bOk">' + (ok ? 'Ver mi pasaporte' : 'Seguir') + '</button>';
-    var o = overlay(h, true); $('#bOk', o).onclick = function () { closeOv(); tab(ok ? 'pas' : 'mar'); };
+    h += '<button class="btn w" id="bOk">' + (ok ? (scan ? 'Ver el sello' : 'Ver mi pasaporte') : 'Seguir') + '</button>';
+    var o = overlay(h, true); $('#bOk', o).onclick = function () { closeOv(); if (scan && window.PV_MIND && PV_MIND.activo()) { PV_MIND.refresh(); return; } tab(ok ? 'pas' : 'mar'); };
     if (ok) setTimeout(function () { var sh = $('.sheet', o); if (sh) { sh.classList.add('shake'); setTimeout(function () { sh.classList.remove('shake'); }, 400); } }, 380);
   }
 
@@ -216,23 +214,23 @@
     function fallo(e) {
       if (gen !== camGen) return;
       off.classList.remove('hide'); $('#camMsg').classList.add('hide');
-      $('#camOffTx').textContent = e && e.name === 'NotAllowedError' ? 'La cámara está bloqueada. Permítela en los ajustes del navegador y vuelve a intentar.' : 'No pudimos abrir la cámara de realidad aumentada. Puedes escribir el código de la actividad abajo.';
+      $('#camOffTx').textContent = e && e.name === 'NotAllowedError' ? 'La cámara está bloqueada. Permítela en los ajustes del navegador y vuelve a intentar.' : 'No pudimos abrir la cámara. Revisa que el navegador tenga permiso y vuelve a intentar.';
     }
     function go() {
       PV_MIND.start($('#mind'), {
         sellos: sellosAR,
-        onFound: function (n) { camMsg(n ? 'Pasaporte detectado · ' + n + ' de 4 sellos' : 'Aún sin sellos'); },
+        onFound: function (n) { camMsg(n ? n + ' de 4 sellos' : 'Aún sin sellos'); },
         onLost: function () { camMsg('Apunta al pasaporte'); },
         onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre + ', quieto'); },
-        onSticker: function (id) { var q = id.split('-'); if (navigator.vibrate) navigator.vibrate(30); ganar(q[0], q[1]); }
+        onSticker: function (id) { var q = id.split('-'); ganar(q[0], q[1], true); }
       }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
   }
   function onCode(txt) {
     var q = SC.parse(txt);
-    if (!q) { camMsg('Ese QR no es de este pasaporte'); return; }
-    if (q.tipo === 'actividad') { if (navigator.vibrate) navigator.vibrate(30); ganar(q.marca, q.act); }
+    if (!q) return;
+    if (q.tipo === 'actividad') { if (navigator.vibrate) navigator.vibrate(30); ganar(q.marca, q.act, true); }
     else if (q.tipo === 'pasaporte') verPasaporte(q.id);
   }
   function verPasaporte(id) {
@@ -247,7 +245,7 @@
     if (propio) { var l = []; Object.keys(T.sellos).forEach(function (k) { var p = k.split('-'); l.push({ marca: p[0], actividad: p[1] }); }); return pinta(T.cuenta.nombre, l); }
     if (!API.activo()) { toast('Modo local: solo se pueden ver pasaportes de este teléfono'); return; }
     camMsg('Buscando pasaporte');
-    API.estado(id).then(function (r) { if (r && r.ok) pinta(r.nombre, r.sellos || []); else toast('Pasaporte no encontrado'); camMsg('Apunta al código QR'); }).catch(function () { toast('Sin conexión'); });
+    API.estado(id).then(function (r) { if (r && r.ok) pinta(r.nombre, r.sellos || []); else toast('Pasaporte no encontrado'); camMsg('Apunta al pasaporte'); }).catch(function () { toast('Sin conexión'); });
   }
 
   /* ---------- Mi QR ---------- */
@@ -273,8 +271,6 @@
   function init() {
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!T.cuenta) { showReg(); return; } tab(b.dataset.t); }; });
     $('#btnCam').onclick = function () { startCam(); };
-    $('#manualBtn').onclick = function () { var b = $('#manualBox'); b.classList.toggle('hide'); if (!b.classList.contains('hide')) $('#manualIn').focus(); };
-    $('#manualGo').onclick = function () { var v = $('#manualIn').value.trim(); if (!v) return; var q = SC.parse(v); if (q && q.tipo === 'pasaporte') verPasaporte(q.id); else if (q) onCode(v); else toast('Código no válido'); };
     var P = new URLSearchParams(location.search), clean = false;
     if (P.get('prueba') != null) { if (P.get('prueba') === C.CLAVE_PRUEBA) T.setPrueba(true); else if (P.get('prueba') === 'off') T.setPrueba(false); clean = true; }
     var a = P.get('a'), p = P.get('p');
@@ -288,6 +284,8 @@
       if (p) verPasaporte(p.toUpperCase());
     }
     if (!T.cuenta && p) sessionStorage.setItem('pv_view', p);
+    var rt, vert = innerHeight >= innerWidth;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var p = innerHeight >= innerWidth; if (p === vert) return; vert = p; if ($('#v-scan').classList.contains('on') && T.cuenta) { camGen++; SC.stop(); if (window.PV_MIND) PV_MIND.stop(); startCam(); } }, 450); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) { camGen++; SC.stop(); if (window.PV_MIND) PV_MIND.stop(); } else if ($('#v-scan').classList.contains('on') && T.cuenta) startCam(); else syncEstado(); });
     window.PV_DEBUG = { ganar: ganar, tab: tab, parse: SC.parse, verPasaporte: verPasaporte };
   }

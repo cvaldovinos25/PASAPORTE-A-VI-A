@@ -19,24 +19,24 @@ window.PV = {
   MARCAS: [
     { id: 'ogx', nombre: 'OGX', color: '#7B5CFF', tag: 'Tu look de Quinta', desde: '10 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de OGX', desc: 'Juego virtual de OGX (por definir). Escanea el QR de OGX en la góndola o en el mail para jugar.', url: '' },
-        social: { titulo: 'Publica un post con OGX', desc: 'Publica un post en tus redes sociales con OGX y escanea el QR del reto para validarlo.', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en OGX', desc: 'Compra productos OGX por más de $5.000 en Salcobrand. El cajero escanea tu QR de pasaporte para validar la compra.', url: '' } } },
+        juego: { titulo: 'Juega el juego virtual de OGX', desc: 'Juega el juego virtual de OGX y recibe tu sticker. Pégalo en tu pasaporte y escanéalo con la cámara.', url: '' },
+        social: { titulo: 'Publica un post con OGX', desc: 'Publica un post en tus redes con OGX, muéstralo en tienda y recibe tu sticker. Pégalo en tu pasaporte y escanéalo.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en OGX', desc: 'Compra sobre $5.000 en OGX en Salcobrand y pide tu sticker en caja. Pégalo en tu pasaporte y escanéalo.', url: '' } } },
     { id: 'cluny', nombre: 'Cluny', color: '#F5A623', tag: 'Verano en Viña', desde: '17 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de Cluny', desc: 'Juego virtual de Cluny (por definir). Escanea el QR de Cluny en la góndola o en el mail para jugar.', url: '' },
-        social: { titulo: 'Publica un post con Cluny', desc: 'Publica un post en tus redes sociales con Cluny y escanea el QR del reto para validarlo.', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en Cluny', desc: 'Compra productos Cluny por más de $5.000 en Salcobrand. El cajero escanea tu QR de pasaporte para validar la compra.', url: '' } } },
+        juego: { titulo: 'Juega el juego virtual de Cluny', desc: 'Juega el juego virtual de Cluny y recibe tu sticker. Pégalo en tu pasaporte y escanéalo con la cámara.', url: '' },
+        social: { titulo: 'Publica un post con Cluny', desc: 'Publica un post en tus redes con Cluny, muéstralo en tienda y recibe tu sticker. Pégalo en tu pasaporte y escanéalo.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en Cluny', desc: 'Compra sobre $5.000 en Cluny en Salcobrand y pide tu sticker en caja. Pégalo en tu pasaporte y escanéalo.', url: '' } } },
     { id: 'mossy', nombre: 'Mossy', color: '#22A06B', tag: 'Style Battle', desde: '24 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de Mossy', desc: 'Juego virtual de Mossy (por definir). Escanea el QR de Mossy en la góndola o en el mail para jugar.', url: '' },
-        social: { titulo: 'Publica un post con Mossy', desc: 'Publica un post en tus redes sociales con Mossy y escanea el QR del reto para validarlo.', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en Mossy', desc: 'Compra productos Mossy por más de $5.000 en Salcobrand. El cajero escanea tu QR de pasaporte para validar la compra.', url: '' } } },
+        juego: { titulo: 'Juega el juego virtual de Mossy', desc: 'Juega el juego virtual de Mossy y recibe tu sticker. Pégalo en tu pasaporte y escanéalo con la cámara.', url: '' },
+        social: { titulo: 'Publica un post con Mossy', desc: 'Publica un post en tus redes con Mossy, muéstralo en tienda y recibe tu sticker. Pégalo en tu pasaporte y escanéalo.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en Mossy', desc: 'Compra sobre $5.000 en Mossy en Salcobrand y pide tu sticker en caja. Pégalo en tu pasaporte y escanéalo.', url: '' } } },
     { id: 'cacao', nombre: 'Cacao Butter', color: '#B5603B', tag: 'Beso de verano', desde: '31 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de Cacao Butter', desc: 'Juego virtual de Cacao Butter (por definir). Escanea el QR de Cacao Butter en la góndola o en el mail para jugar.', url: '' },
-        social: { titulo: 'Publica un post con Cacao Butter', desc: 'Publica un post en tus redes sociales con Cacao Butter y escanea el QR del reto para validarlo.', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en Cacao Butter', desc: 'Compra productos Cacao Butter por más de $5.000 en Salcobrand. El cajero escanea tu QR de pasaporte para validar la compra.', url: '' } } }
+        juego: { titulo: 'Juega el juego virtual de Cacao Butter', desc: 'Juega el juego virtual de Cacao Butter y recibe tu sticker. Pégalo en tu pasaporte y escanéalo con la cámara.', url: '' },
+        social: { titulo: 'Publica un post con Cacao Butter', desc: 'Publica un post en tus redes con Cacao Butter, muéstralo en tienda y recibe tu sticker. Pégalo en tu pasaporte y escanéalo.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en Cacao Butter', desc: 'Compra sobre $5.000 en Cacao Butter en Salcobrand y pide tu sticker en caja. Pégalo en tu pasaporte y escanéalo.', url: '' } } }
   ],
   /* Página del pasaporte (marcador de realidad aumentada). Compílala en tools/compilar.html y guarda el .mind en targets/.
      sellos: posición de cada sello como fracción de la página (x, y desde la esquina superior izquierda) y giro en grados,

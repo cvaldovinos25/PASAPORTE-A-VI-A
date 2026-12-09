@@ -85,3 +85,7 @@ Cada actividad puede entregar un sticker redondo. La cámara de Escanear lo reco
 `targets/pagina-pasaporte.jpg` (1472 x 940, horizontal) es el diseño plano de las dos páginas del pasaporte: guilloche y rosetas distintas en cada página, microtexto y zona tipo MRZ, que dan muchos puntos de reconocimiento. Se genera con `tools/gen_pagina.py` (editable) o se reemplaza por el arte final. Los 4 sellos se proyectan en la página derecha (posiciones en `PAGINA.sellos`, `js/config.js`). Si cambias la imagen, vuelve a compilar el `.mind` (página primero, luego los 12 stickers).
 
 Diseño actual del interior: estilo pasaporte moderno, tipografía sin serifa (Montserrat), colores sobrios. Cada marca tiene un hueco circular grande para el sello y 3 espacios (22 mm) para los stickers. La pestaña Escanear usa la cámara casi a pantalla completa; el código manual está en el botón "Código".
+
+## Escaneo con stickers (sin pedir QR)
+
+Las actividades de la pestaña Marcas solo envían a "Escanear". Al apuntar la cámara al pasaporte, cada sticker nuevo que se reconoce queda marcado como completado en Marcas; al completar los 3 de una marca aparece el aviso de estampado y el sello se proyecta en su hueco sin volver a apuntar. La cámara pide 720x1280 (vertical) o 1280x720 (horizontal) y se reinicia sola al girar el teléfono. Se siguen hasta 4 objetivos a la vez (página + 3 stickers): si hay más stickers a la vista, acércate a los que faltan.

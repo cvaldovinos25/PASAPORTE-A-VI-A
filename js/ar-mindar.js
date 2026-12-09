@@ -22,12 +22,12 @@ function build() {
     var pl = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat); pl.position.z = 0.0005; mesh.add(pl); mats.push([mat, 1]);
     mesh.position.set(pos.x - 0.5, (0.5 - pos.y) * asp, 0.002 + i * 0.0005);
     mesh.rotation.z = -pos.r * Math.PI / 180;
-    mesh.userData = { rot: mesh.rotation.z, t0: 0, i: i, mats: mats };
+    mesh.userData = { rot: mesh.rotation.z, t0: 0, i: i, mats: mats, marca: s.marca };
     mesh.scale.set(0.001, 0.001, 1); group.add(mesh); stamps.push(mesh);
   });
 }
 function ease(x) { return 1 - Math.pow(1 - x, 3); }
-var seen = {}, fired = {};
+var seen = {}, fired = {}, shown = {}, found = false;
 function frame(now) {
   Object.keys(seen).forEach(function (k) { if (seen[k] && !fired[k] && now - seen[k] >= (C.STICKER_MS || 1000)) { fired[k] = true; opts.onSticker && opts.onSticker(C.STICKERS[k]); } });
   stamps.forEach(function (m) {
@@ -41,12 +41,12 @@ function frame(now) {
 window.PV_MIND = {
   start: function (container, o) {
     opts = o; var P = C.PAGINA;
-    mind = new MindARThree({ container: container, imageTargetSrc: P.mind, uiLoading: 'no', uiScanning: 'no', uiError: 'no', maxTrack: 3, warmupTolerance: 8, missTolerance: 3, filterMinCF: .0005, filterBeta: 20 });
+    mind = new MindARThree({ container: container, imageTargetSrc: P.mind, uiLoading: 'no', uiScanning: 'no', uiError: 'no', maxTrack: 4, warmupTolerance: 8, missTolerance: 3, filterMinCF: .0005, filterBeta: 20 });
     var r = mind.renderer, scene = mind.scene, camera = mind.camera;
     group = new THREE.Group();
     var anchor = mind.addAnchor(0); anchor.group.add(group);
-    anchor.onTargetFound = function () { build(); var n = performance.now(); stamps.forEach(function (m) { m.userData.t0 = n; }); o.onFound && o.onFound(stamps.length); };
-    anchor.onTargetLost = function () { o.onLost && o.onLost(); };
+    anchor.onTargetFound = function () { found = true; shown = {}; PV_MIND.refresh(); o.onFound && o.onFound(stamps.length); };
+    anchor.onTargetLost = function () { found = false; o.onLost && o.onLost(); };
     seen = {}; fired = {};
     (C.STICKERS || []).forEach(function (id, i) {
       var an = mind.addAnchor(i + 1);
@@ -65,6 +65,12 @@ window.PV_MIND = {
     try { mind.renderer.dispose(); } catch (e) {}
     mind = null; running = false; stamps = [];
     var c = document.getElementById('mind'); if (c) c.innerHTML = '';
+  },
+  /* reconstruye los sellos; anima solo los nuevos (útil tras validar un sticker con el pasaporte a la vista) */
+  refresh: function () {
+    if (!group) return; build(); var n = performance.now(), i = 0;
+    stamps.forEach(function (m) { var d = m.userData; if (shown[d.marca]) { d.t0 = 1; d.i = -99; } else { d.t0 = n; d.i = i++; shown[d.marca] = 1; } });
+    if (found && opts && opts.onFound) opts.onFound(stamps.length);
   },
   activo: function () { return running; }
 };
