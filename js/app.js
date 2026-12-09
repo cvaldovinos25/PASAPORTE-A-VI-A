@@ -222,7 +222,9 @@
       PV_MIND.start($('#mind'), {
         sellos: sellosAR,
         onFound: function (n) { camMsg(n ? 'Pasaporte detectado · ' + n + ' de 4 sellos' : 'Pasaporte detectado · aún sin sellos'); },
-        onLost: function () { camMsg('Apunta a la página del pasaporte'); }
+        onLost: function () { camMsg('Apunta a la página del pasaporte'); },
+        onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre + ' detectado, mantenlo quieto'); },
+        onSticker: function (id) { var q = id.split('-'); if (navigator.vibrate) navigator.vibrate(30); ganar(q[0], q[1]); }
       }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta a la página del pasaporte'); SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }

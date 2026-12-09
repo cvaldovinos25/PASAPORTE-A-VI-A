@@ -27,7 +27,9 @@ function build() {
   });
 }
 function ease(x) { return 1 - Math.pow(1 - x, 3); }
+var seen = {}, fired = {};
 function frame(now) {
+  Object.keys(seen).forEach(function (k) { if (seen[k] && !fired[k] && now - seen[k] >= (C.STICKER_MS || 1000)) { fired[k] = true; opts.onSticker && opts.onSticker(C.STICKERS[k]); } });
   stamps.forEach(function (m) {
     var d = m.userData; if (!d.t0) return;
     var a = Math.min(1, Math.max(0, (now - d.t0 - d.i * 220) / 420));
@@ -39,12 +41,18 @@ function frame(now) {
 window.PV_MIND = {
   start: function (container, o) {
     opts = o; var P = C.PAGINA;
-    mind = new MindARThree({ container: container, imageTargetSrc: P.mind, uiLoading: 'no', uiScanning: 'no', uiError: 'no', maxTrack: 1, filterMinCF: .0005, filterBeta: 20 });
+    mind = new MindARThree({ container: container, imageTargetSrc: P.mind, uiLoading: 'no', uiScanning: 'no', uiError: 'no', maxTrack: 3, warmupTolerance: 8, missTolerance: 3, filterMinCF: .0005, filterBeta: 20 });
     var r = mind.renderer, scene = mind.scene, camera = mind.camera;
     group = new THREE.Group();
     var anchor = mind.addAnchor(0); anchor.group.add(group);
     anchor.onTargetFound = function () { build(); var n = performance.now(); stamps.forEach(function (m) { m.userData.t0 = n; }); o.onFound && o.onFound(stamps.length); };
     anchor.onTargetLost = function () { o.onLost && o.onLost(); };
+    seen = {}; fired = {};
+    (C.STICKERS || []).forEach(function (id, i) {
+      var an = mind.addAnchor(i + 1);
+      an.onTargetFound = function () { seen[i] = performance.now(); fired[i] = false; o.onStickerSeen && o.onStickerSeen(id); };
+      an.onTargetLost = function () { seen[i] = 0; };
+    });
     return mind.start().then(function () {
       running = true;
       r.setAnimationLoop(function () { frame(performance.now()); r.render(scene, camera); });

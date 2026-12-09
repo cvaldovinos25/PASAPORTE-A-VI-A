@@ -69,3 +69,13 @@ apps-script/Code.gs   servidor (Google Sheets)
 ## Sellos y animación
 
 Los sellos son los de la presentación (`img/sellos/<marca>.png`, transparentes), dibujados sobre un círculo blanco, con la fecha real compuesta encima en canvas (`js/stamps.js`). Al completar la tercera actividad de una marca se reproduce la animación de estampado (golpe con rebote, ondas, salpicaduras y pequeño temblor; keyframes `.stampbig` en `css/app.css`). En AR se usa el mismo PNG sobre un disco blanco.
+
+## Stickers por actividad (reconocimiento del diseño, sin QR)
+
+Cada actividad puede entregar un sticker redondo. La cámara de Escanear lo reconoce por su dibujo (MindAR), igual que la página del pasaporte, y marca la actividad tras ~1 s con el sticker quieto (`STICKER_MS` en `js/config.js`). Con las 3 actividades de una marca se desbloquea el sello.
+
+- Diseños de prueba: `tools/gen_stickers.py` (genera `targets/stickers/*.png`); hoja imprimible: `stickers-imprimir.html` (32 mm).
+- `targets/pasaporte-y-stickers.mind` = objetivo 0 la página + objetivos 1 a 12 los stickers, en el orden de `STICKERS` (`js/config.js`). Si cambias el arte, vuelve a compilar con `tools/compilar.html` subiendo la página y luego los 12 stickers en ese orden, y reemplaza el `.mind`.
+- Reglas para el arte final: mucho detalle y alto contraste (sin fondos lisos), cada sticker claramente distinto, mínimo ~3 cm, acabado mate (el brillo estropea el reconocimiento).
+- Limitación de seguridad: el diseño es el mismo en todos los stickers de una actividad, así que una foto del sticker también se reconoce. Úsalo con entrega en tienda y límite de una vez por actividad por pasaporte (ya lo valida el servidor); para códigos únicos por sticker haría falta NFC o QR.
+- El `.mind` pesa unos 5 MB, la primera carga del escáner es más lenta. No probado en celulares reales.

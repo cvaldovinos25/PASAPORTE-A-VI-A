@@ -42,9 +42,12 @@ window.PV = {
      sellos: posición de cada sello como fracción de la página (x, y desde la esquina superior izquierda) y giro en grados,
      en el mismo orden de MARCAS. tamano: ancho del sello como fracción del ancho de la página. */
   PAGINA: {
-    mind: 'targets/pagina-pasaporte.mind', ancho: 1472, alto: 940, tamano: .15, fondoSello: true, /* disco blanco bajo el sello para que se lea sobre cualquier arte; pon false si la zona es clara */
+    mind: 'targets/pasaporte-y-stickers.mind', /* objetivo 0 = página; 1 a 12 = stickers en el orden de STICKERS */ ancho: 1472, alto: 940, tamano: .15, fondoSello: true, /* disco blanco bajo el sello para que se lea sobre cualquier arte; pon false si la zona es clara */
     sellos: [{ x: .13, y: .85, r: -8 }, { x: .31, y: .85, r: 7 }, { x: .12, y: .14, r: 6 }, { x: .30, y: .14, r: -7 }]
   },
+  /* Stickers redondos (uno por actividad): la cámara los reconoce por su diseño, sin QR. Orden = objetivos 1 a 12 del .mind (tools/gen_stickers.py). */
+  STICKERS: ['ogx-juego', 'ogx-social', 'ogx-compra', 'cluny-juego', 'cluny-social', 'cluny-compra', 'mossy-juego', 'mossy-social', 'mossy-compra', 'cacao-juego', 'cacao-social', 'cacao-compra'],
+  STICKER_MS: 1000, /* tiempo que debe verse el sticker antes de validarlo */
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
   BASES: [
     'Participan personas mayores de 18 años con pasaporte registrado.',
