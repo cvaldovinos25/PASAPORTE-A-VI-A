@@ -17,6 +17,9 @@ Al jugar por primera vez una marca se gana su sticker virtual. Al escanear el pa
 - Los navegadores integrados (Instagram, WhatsApp, TikTok) guardan los datos aparte de Chrome o Safari: la app avisa en el registro que se abra en Chrome o Safari.
 - Animaciones de interfaz: entrada escalonada por pestaña, hojas con resorte, avisos, contadores de puntos, sellos y puntos que aparecen. Respetan "reducir movimiento" del teléfono.
 
+## Mi ranking (v21)
+En la pestaña Juegos, la tarjeta "Mi ranking" muestra el puesto de la persona (Juegos: suma de su mejor partida por marca; General: juegos más compras), su puesto en cada marca y el top 10 con nombres abreviados (nunca correo ni teléfono). Lo entrega `?accion=ranking&id=` del Apps Script (`rankingDe_`, que usa la misma lógica `calcular_` que las hojas de ranking). Siempre muestra el top 10 por puntaje total de los juegos. Se actualiza al abrir la pestaña (máx. cada 20 s) y tras cada partida. Cada consulta lee las hojas completas: con muchos miles de cuentas conviene cachearla.
+
 ## Juegos (v18)
 `js/juegos.js` trae 4 juegos sin internet, de 0 a 600 puntos: OGX Escudo, Cluny Barrera, Mossy Rulos y Cocoa Butter Memo. Diseño plano y minimalista con la paleta y el logo de cada Key Visual (`img/marcas/`), música de fondo y sonidos sintetizados con WebAudio (sin archivos; botón de silencio recordado), cuenta regresiva, mensajes durante la partida, resultado con estrellas, récord y confeti. Nombres y textos de ayuda en `JUEGOS` de `js/config.js`. Cada cuenta tiene 2 intentos por juego (el servidor también lo exige) y cuenta la mejor partida.
 

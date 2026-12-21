@@ -105,9 +105,46 @@
     if (!window.PV_JUEGOS || !PV_JUEGOS.existe(mid)) { toast('El juego no está disponible'); return; }
     PV_JUEGOS.abrir(mid);
   }
+  /* ---------- mi ranking ---------- */
+  var RK = null, RKERR = false, RKT = 0, RKTAB = 'juegos';
+  function cargarRank(force) {
+    if (!API.activo() || !T.cuenta) return;
+    if (!force && Date.now() - RKT < 20000) return;
+    RKT = Date.now(); RKERR = false;
+    API.flush().then(function () { return API.ranking(T.cuenta.id); }).then(function (r) { if (r && r.ok) { RK = r; RKERR = false; } else RKERR = true; pintaRank(); }).catch(function () { RKERR = true; pintaRank(); });
+  }
+  function rankHtml() {
+    var h = '<div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Mi ranking</h2></div>';
+    h += '<p class="sb2">Puntaje total de todos los juegos: la suma de tu mejor partida en cada marca.</p>';
+    if (!API.activo()) return h + '<div class="rkmsg">El ranking está disponible cuando la app se conecta al servidor.</div>';
+    if (!RK) return h + (RKERR ? '<div class="rkmsg">No pudimos cargar el ranking. <button class="lnk" id="rkRe">Reintentar</button></div>' : '<div class="rksk"><i></i><i></i><i></i></div>');
+    var m = RK[RKTAB], i;
+    if (!m.pos) h += '<div class="rkmsg">' + (RKTAB === 'juegos' ? 'Juega tu primer juego para entrar al ranking.' : 'Juega o registra una compra para entrar al ranking.') + '</div>';
+    else {
+      var pct = Math.max(1, Math.ceil(m.pos / m.total * 100));
+      h += '<div class="rkhero"><div class="rkpos"><small>Tu número en el ranking</small><b>#' + m.pos + '</b><span>de ' + m.total + ' ' + (m.total === 1 ? 'persona' : 'personas') + '</span></div><div class="rkpts"><b>' + cu(m.puntos, 'rk-' + RKTAB) + '</b><span>puntos</span><em>' + (m.pos === 1 ? 'Vas primero' : 'Entre el ' + pct + '% mejor') + '</em></div></div>';
+    }
+    h += '<div class="rkm">';
+    C.MARCAS.forEach(function (mm) { var q = RK.marcas && RK.marcas[mm.id]; h += '<div><img src="img/marcas/' + mm.id + '.png" alt="' + esc(mm.nombre) + '"><b>' + (q && q.pos ? '#' + q.pos : '-') + '</b><small>' + (q && q.pos ? 'de ' + q.total : 'sin jugar') + '</small></div>'; });
+    h += '</div>';
+    if (m.top && m.top.length) {
+      h += '<h3 class="rkh">Top ' + m.top.length + ' · mayor puntaje total</h3><ol class="rkl">';
+      var estaTop = false;
+      m.top.forEach(function (u) { if (u.yo) estaTop = true; h += '<li class="' + (u.yo ? 'yo' : '') + '"><span class="n">' + u.pos + '</span><span class="nm">' + (u.yo ? 'Tú' : esc(u.nombre)) + '</span><span class="p">' + pts(u.puntos) + '</span></li>'; });
+      if (!estaTop && m.pos) h += '<li class="sep">···</li><li class="yo"><span class="n">' + m.pos + '</span><span class="nm">Tú</span><span class="p">' + pts(m.puntos) + '</span></li>';
+      h += '</ol>';
+    }
+    return h;
+  }
+  function pintaRank() {
+    var el = $('#rk'); if (!el) return;
+    el.innerHTML = rankHtml();
+    var re = $('#rkRe', el); if (re) re.onclick = function () { cargarRank(true); pintaRank(); };
+    animNums(el);
+  }
   function renderJue() {
     var root = $('#v-jue'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Juegos</h1><p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida.</p>';
+    var h = '<h1 class="t">Juegos</h1><p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida.</p><div class="card rk" id="rk"></div>';
     C.MARCAS.forEach(function (m) {
       var J = C.JUEGOS[m.id], q = C.INTENTOS - T.intentos(m.id), mejor = T.mejor(m.id), ok = T.completa(m.id), dots = '';
       for (var i = 0; i < C.INTENTOS; i++) dots += '<i class="' + (i < T.intentos(m.id) ? 'used' : '') + '"></i>';
@@ -117,7 +154,7 @@
     });
     root.innerHTML = h;
     [].forEach.call(root.querySelectorAll('.jb'), function (b) { b.onclick = function () { abrirJuego(b.dataset.j); }; });
-    animNums(root);
+    animNums(root); pintaRank(); cargarRank();
   }
   function showQr() {
     var c = T.cuenta; if (!c) return;
@@ -280,6 +317,7 @@
     terminar: function (m, puntos, yaGuardado) {
       if (!T.cuenta || !marca(m)) return;
       if (!yaGuardado) this.guardar(m, puntos);
+      setTimeout(function () { cargarRank(true); }, 1800);
       if (!T.has(m, 'juego')) ganar(m, 'juego', false, true); else { render(); toast('Puntaje guardado'); }
     }
   };

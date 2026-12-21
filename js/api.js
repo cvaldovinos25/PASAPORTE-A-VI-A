@@ -27,6 +27,7 @@
     registrar: function (c) { return post({ accion: 'registrar', id: c.id, nombre: c.nombre, correo: c.correo, telefono: c.telefono }); },
     entrar: function (correo, telefono) { return post({ accion: 'entrar', correo: correo, telefono: telefono }); },
     estado: function (id) { return fetch(C.URL + '?accion=estado&id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }); },
+    ranking: function (id) { return fetch(C.URL + '?accion=ranking&id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }); },
     sello: function (marca, act) { var c = T.cuenta; return A.enviar({ accion: 'sello', id: c.id, marca: marca, actividad: act, origen: T.prueba() ? 'prueba' : 'app' }); },
     /* Para los juegos virtuales (aun no integrados): API.puntaje('ogx', 1250) guarda una partida; el ranking usa el mejor puntaje por marca. */
     puntaje: function (marca, puntos) { var c = T.cuenta; if (!c) return Promise.resolve(); return A.enviar({ accion: 'puntaje', id: c.id, marca: marca, puntaje: puntos, origen: T.prueba() ? 'prueba' : 'app' }); },

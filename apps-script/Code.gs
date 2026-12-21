@@ -50,8 +50,33 @@ function abreviar_(n) {
 }
 function ev_(id, e, d) { hoja_('Eventos').appendRow([new Date(), id || '', e, d || '']); }
 
+/** Ranking visible para cada persona: su puesto, el top 10 (nombres abreviados, sin datos de contacto) y su puesto en cada marca.
+ *  r = resultado de calcular_. Función pura (se prueba sin Sheets). */
+function rankingDe_(r, id) {
+  var TOP = 10;
+  function tabla(lista, campo) {
+    var pos = null, i;
+    for (i = 0; i < lista.length; i++) if (lista[i].id === id) { pos = i + 1; break; }
+    var top = lista.slice(0, TOP).map(function (u, k) { return { pos: k + 1, nombre: abreviar_(u.nombre), puntos: u[campo], yo: u.id === id }; });
+    return { pos: pos, total: lista.length, puntos: pos ? lista[pos - 1][campo] : 0, top: top };
+  }
+  var out = { ok: true, juegos: tabla(r.juegos, 'pjuego'), general: tabla(r.general, 'total'), marcas: {} };
+  MARCAS.forEach(function (m) {
+    var l = r.lista.filter(function (u) { return u.mejor[m] !== undefined; }).sort(function (a, b) { return (b.mejor[m] - a.mejor[m]) || (a.tmejor[m] - b.tmejor[m]); });
+    var pos = null, i;
+    for (i = 0; i < l.length; i++) if (l[i].id === id) { pos = i + 1; break; }
+    out.marcas[m] = { pos: pos, total: l.length, mejor: pos ? l[pos - 1].mejor[m] : 0 };
+  });
+  return out;
+}
+
 function doGet(e) {
   var a = e.parameter.accion;
+  if (a === 'ranking') {
+    var rid = String(e.parameter.id || '').toUpperCase();
+    if (!buscar_(hoja_('Personas'), 0, rid)) return salida_({ ok: false, error: 'no_existe' });
+    return salida_(rankingDe_(datos_(), rid));
+  }
   if (a === 'estado') {
     var id = String(e.parameter.id || '').toUpperCase(), p = buscar_(hoja_('Personas'), 0, id);
     if (!p) return salida_({ ok: false, error: 'no_existe' });
