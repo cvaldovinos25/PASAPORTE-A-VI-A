@@ -1,4 +1,4 @@
-# Pasaporte a Viña (Salcobrand) · versión 18
+# Pasaporte a Viña (Salcobrand)
 
 App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara reconoce el pasaporte impreso y los stickers por su diseño (sin QR) con MindAR.
 
