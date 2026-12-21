@@ -1,4 +1,4 @@
-# Pasaporte a Viña (Salcobrand) · versión 18
+# Pasaporte a Viña (Salcobrand) · versión 19
 
 App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara reconoce el pasaporte impreso y los stickers por su diseño (sin QR) con MindAR.
 
@@ -10,6 +10,12 @@ App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara r
 
 ## Sticker virtual en el pasaporte
 Al jugar por primera vez una marca se gana su sticker virtual. Al escanear el pasaporte, el sticker hace una animación de pegado (llega desde la cámara, se estampa con golpe, sombra y onda) y queda fijo para siempre: se guarda en `pegados` del estado local (`PV_STORE.pegar`) y no vuelve a animarse, aunque se juegue de nuevo. La fecha del sticker es la del primer juego. El estado `pegados` vive en el teléfono: si la persona entra desde otro dispositivo, verá la animación una vez más. `PV_MIND._forzar()` es solo un gancho para pruebas.
+
+## Acceso a los juegos y cuenta (v19)
+- Pestaña **Juegos** (una tarjeta por marca con mejor partida, intentos y botón Jugar) y tarjeta de accesos rápidos en Inicio. También se sigue entrando desde Marcas.
+- La cuenta se guarda dos veces en el teléfono (`pv_estado` y respaldo `pv_estado_bk`) y se pide almacenamiento persistente al navegador. Solo se borra al cerrar sesión. Si cambia de teléfono o navegador, entra con correo y teléfono: el servidor devuelve sellos, mejores puntajes e intentos usados (`intentos` en las respuestas `entrar` y `estado`; hay que volver a implementar el Apps Script).
+- Los navegadores integrados (Instagram, WhatsApp, TikTok) guardan los datos aparte de Chrome o Safari: la app avisa en el registro que se abra en Chrome o Safari.
+- Animaciones de interfaz: entrada escalonada por pestaña, hojas con resorte, avisos, contadores de puntos, sellos y puntos que aparecen. Respetan "reducir movimiento" del teléfono.
 
 ## Juegos (v18)
 `js/juegos.js` trae 4 juegos sin internet, de 0 a 600 puntos: OGX Escudo, Cluny Barrera, Mossy Rulos y Cocoa Butter Memo. Diseño plano y minimalista con la paleta y el logo de cada Key Visual (`img/marcas/`), música de fondo y sonidos sintetizados con WebAudio (sin archivos; botón de silencio recordado), cuenta regresiva, mensajes durante la partida, resultado con estrellas, récord y confeti. Nombres y textos de ayuda en `JUEGOS` de `js/config.js`. Cada cuenta tiene 2 intentos por juego (el servidor también lo exige) y cuenta la mejor partida.

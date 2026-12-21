@@ -39,6 +39,11 @@ function juegosDe_(id) {
   for (i = 1; i < v.length; i++) if (v[i][1] === id) { var s = Math.min(PTS.juego, Number(v[i][3])); if (out[v[i][2]] === undefined || s > out[v[i][2]]) out[v[i][2]] = s; }
   return out;
 }
+function intentosDe_(id) {
+  var v = hoja_('Puntajes').getDataRange().getValues(), out = {}, i;
+  for (i = 1; i < v.length; i++) if (v[i][1] === id) out[v[i][2]] = (out[v[i][2]] || 0) + 1;
+  return out;
+}
 function abreviar_(n) {
   var p = String(n).trim().split(/\s+/);
   return p.length < 2 ? p[0] : p[0] + ' ' + p[p.length - 1].charAt(0) + '.';
@@ -51,7 +56,7 @@ function doGet(e) {
     var id = String(e.parameter.id || '').toUpperCase(), p = buscar_(hoja_('Personas'), 0, id);
     if (!p) return salida_({ ok: false, error: 'no_existe' });
     /* vista pública: solo nombre abreviado y sellos, nunca correo ni teléfono */
-    return salida_({ ok: true, nombre: abreviar_(p.datos[2]), sellos: sellosDe_(id), juegos: juegosDe_(id) });
+    return salida_({ ok: true, nombre: abreviar_(p.datos[2]), sellos: sellosDe_(id), juegos: juegosDe_(id), intentos: intentosDe_(id) });
   }
   return salida_({ ok: true, servicio: 'pasaporte-vina' });
 }
@@ -94,7 +99,7 @@ function entrar_(d) {
   if (!p || tel_(p.datos[4]) !== tel) { ev_('', 'entrar_fallido', ''); return { ok: false, error: 'no_coincide' }; }
   h.getRange(p.fila, 7).setValue(new Date());
   ev_(p.datos[0], 'entrar', '');
-  return { ok: true, cuenta: { id: p.datos[0], nombre: p.datos[2], correo: p.datos[3], telefono: tel_(p.datos[4]) }, sellos: sellosDe_(p.datos[0]), juegos: juegosDe_(p.datos[0]) };
+  return { ok: true, cuenta: { id: p.datos[0], nombre: p.datos[2], correo: p.datos[3], telefono: tel_(p.datos[4]) }, sellos: sellosDe_(p.datos[0]), juegos: juegosDe_(p.datos[0]), intentos: intentosDe_(p.datos[0]) };
 }
 
 function sello_(d) {

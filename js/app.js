@@ -9,17 +9,32 @@
   };
   var TIPO_TXT = { juego: 'Juego virtual · hasta 600 pts', compra: 'Compra +$5.000 · 1.000 pts' };
   var ESTADO_TXT = { 'por validar': 'en validación', 'confirmado': 'confirmada', 'rechazado': 'rechazada' };
+  /* números que suben hasta su valor (solo cuando cambian): <span class="cu" data-v="1250"> */
+  var CU = {};
+  function animNums(root) {
+    [].forEach.call((root || document).querySelectorAll('.cu'), function (el, i) {
+      var k = el.dataset.k || ('n' + i), a = CU[k] || 0, b = Number(el.dataset.v) || 0; CU[k] = b;
+      if (a === b || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = pts(b); return; }
+      var t0 = 0, dur = 750; (function f(ts) { if (!document.body.contains(el)) return; if (!t0) t0 = ts; var q = Math.min(1, (ts - t0) / dur); el.textContent = pts(Math.round(a + (b - a) * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(f); })(performance.now());
+    });
+  }
+  function cu(n, k) { return '<span class="cu" data-k="' + k + '" data-v="' + n + '">' + pts(n) + '</span>'; }
   function pts(n) { return Number(n).toLocaleString('es-CL'); }
   var marca = function (id) { return C.MARCAS.filter(function (m) { return m.id === id; })[0]; };
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
 
-  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+  function enApp() { return /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|Snapchat|Line\/|MicroMessenger|GSA\//i.test(navigator.userAgent); }
+  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2900); }
   function beep() { try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, a.currentTime); o.frequency.exponentialRampToValueAtTime(55, a.currentTime + .18); g.gain.setValueAtTime(.5, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch (e) {} if (navigator.vibrate) navigator.vibrate(40); }
   function fmt(ts) { var d = new Date(ts), m = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; return d.getDate() + ' ' + m[d.getMonth()]; }
   function genId() { var al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = 'SB-27-', a = new Uint8Array(5); (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < 5; i++) s += al[a[i] % al.length]; return s; }
   function premios() { var c = T.counts(); return C.PREMIOS.map(function (p) { return { p: p, ok: p.ok(c), prog: p.prog(c) }; }); }
-  function overlay(html, center) { closeOv(); var o = document.createElement('div'); o.className = 'ov' + (center ? ' center' : ''); o.innerHTML = '<div class="sheet">' + html + '</div>'; $('#ovHost').appendChild(o); return o; }
-  function closeOv() { $('#ovHost').innerHTML = ''; }
+  function overlay(html, center) { closeOv(true); var o = document.createElement('div'); o.className = 'ov' + (center ? ' center' : ''); o.innerHTML = '<div class="sheet">' + html + '</div>'; $('#ovHost').appendChild(o); return o; }
+  function closeOv(ya) {
+    var host = $('#ovHost'), nodos = [].slice.call(host.children);
+    if (ya === true || !nodos.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { host.innerHTML = ''; return; }
+    nodos.forEach(function (n) { n.classList.add('out'); setTimeout(function () { if (n.parentNode) n.remove(); }, 200); });
+  }
 
   /* ---------- vista Pasaporte ---------- */
   function renderIni() {
@@ -42,7 +57,10 @@
       '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
     h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.check + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
-      '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Puntos</div><div><div class="n">' + pts(c3.puntos) + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
+      '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Puntos</div><div><div class="n">' + cu(c3.puntos, 'tot') + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
+    h += '<div class="card jq"><div class="kpi"><h2>Juegos</h2><button class="lnk" id="jAll">Ver todos</button></div><p class="sb2">Toca un juego para empezar. Ganas el sticker de la marca y hasta 600 puntos.</p><div class="qg">';
+    C.MARCAS.forEach(function (m) { h += '<button class="qj" data-j="' + m.id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><img src="img/marcas/' + m.id + '.png" alt=""><b>' + esc(C.JUEGOS[m.id].nombre) + '</b><small>' + (T.mejor(m.id) ? T.mejor(m.id) + ' pts' : 'Jugar') + '</small></button>'; });
+    h += '</div></div>';
     h += '<div class="card how"><h2>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca (2 intentos, cuenta tu mejor partida): ganas el sello y hasta 600 puntos.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca (opcional): da 1.000 puntos, el mayor puntaje, y vuelve dorado tu sello.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
     h += '<div class="card"><div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
     pr.forEach(function (x) {
@@ -56,6 +74,9 @@
     if (API.activo()) h += '<div class="net" id="net"></div>';
     root.innerHTML = h;
     $('#bOut').onclick = confirmOut;
+    $('#jAll').onclick = function () { tab('jue'); };
+    [].forEach.call(root.querySelectorAll('.qj'), function (b) { b.onclick = function () { abrirJuego(b.dataset.j); }; });
+    animNums(root);
     var net = $('#net'); if (net) net.textContent = T.cola.length ? 'Pendiente de sincronizar: ' + T.cola.length : 'Sincronizado';
   }
   function renderMar() {
@@ -65,7 +86,7 @@
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
       ['juego', 'compra'].forEach(function (t) { dd += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
       var fecha = ok ? fmt(Math.max.apply(null, ['juego'].map(function (t) { return T.sellos[m.id + '-' + t]; }))) : '';
-      h += '<div class="marca" data-m="' + m.id + '"><div class="h" style="--c1:' + m.color + '33;--c2:' + m.color + '1f"><div><h3 style="color:' + m.color + '">' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + pts(T.puntos(m.id)) + ' pts</div></div>' +
+      h += '<div class="marca" data-m="' + m.id + '"><div class="h" style="--c1:' + m.color + '33;--c2:' + m.color + '1f"><div><h3 style="color:' + m.color + '">' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + cu(T.puntos(m.id), 'm-' + m.id) + ' pts</div></div>' +
         '<div class="sbig"><div class="stw">' + ST.svg(m.id, 104, ok ? 'on' : 'vacio', fecha) + '</div><div class="stx"><b>' + (ok ? (T.dorado(m.id) ? 'Sello dorado' : 'Sello conseguido') : 'Sello pendiente') + '</b><span>' + (ok ? (T.dorado(m.id) ? 'Juego y compra registrados' : 'Con tu compra suma 1.000 puntos y lo vuelves dorado') : 'Juega ' + esc(C.JUEGOS[m.id].nombre) + ' para ganar el sello') + '</span><div class="dots">' + dd + '</div></div></div><ul class="acts">';
       ['juego', 'compra'].forEach(function (t) {
         var d = T.has(m.id, t), a = m.acts[t];
@@ -75,6 +96,28 @@
     });
     root.innerHTML = h;
     [].forEach.call(root.querySelectorAll('.act'), function (b) { b.onclick = function () { actSheet(b.dataset.m, b.dataset.a); }; });
+    animNums(root);
+  }
+  /* ---------- vista Juegos ---------- */
+  var GP = { ogx: ['#073F49', '#12828C'], cluny: ['#0A3AAE', '#1E63E8'], mossy: ['#4FC3CC', '#9B84E0'], cacao: ['#B8707C', '#7A3E4C'] };
+  function abrirJuego(mid) {
+    if (!T.cuenta) { showReg(); return; }
+    if (!window.PV_JUEGOS || !PV_JUEGOS.existe(mid)) { toast('El juego no está disponible'); return; }
+    PV_JUEGOS.abrir(mid);
+  }
+  function renderJue() {
+    var root = $('#v-jue'); if (!T.cuenta) { root.innerHTML = ''; return; }
+    var h = '<h1 class="t">Juegos</h1><p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida.</p>';
+    C.MARCAS.forEach(function (m) {
+      var J = C.JUEGOS[m.id], q = C.INTENTOS - T.intentos(m.id), mejor = T.mejor(m.id), ok = T.completa(m.id), dots = '';
+      for (var i = 0; i < C.INTENTOS; i++) dots += '<i class="' + (i < T.intentos(m.id) ? 'used' : '') + '"></i>';
+      h += '<div class="jg" data-m="' + m.id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + esc(J.nombre) + '</b><span>' + esc(m.nombre) + '</span></div><div class="js"><em>' + (ok ? cu(mejor, 'j-' + m.id) : '0') + '</em><small>mejor partida</small></div></div>' +
+        '<p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
+        '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : 'Intentos agotados') + '</button></div>';
+    });
+    root.innerHTML = h;
+    [].forEach.call(root.querySelectorAll('.jb'), function (b) { b.onclick = function () { abrirJuego(b.dataset.j); }; });
+    animNums(root);
   }
   function showQr() {
     var c = T.cuenta; if (!c) return;
@@ -96,7 +139,7 @@
     var demo = !API.activo() ? '<div class="demo">Modo local: tus datos quedan solo en este teléfono.</div>' : '';
     var h;
     if (mode === 'reg') {
-      h = '<h2>Crea tu pasaporte</h2><p>Regístrate una vez. Tu cuenta queda guardada en este teléfono y tus sellos siempre aparecen aquí.</p>' + demo + '<div id="em"></div>' +
+      h = '<h2>Crea tu pasaporte</h2><p>Regístrate una vez. Tu cuenta queda guardada en este teléfono y tus sellos, puntos y juegos siempre aparecen aquí. Si cambias de teléfono o navegador, entra con tu correo y teléfono.</p>' + demo + (enApp() ? '<div class="demo" style="background:#FFF1E0;color:#8A4B00">Estás en un navegador dentro de otra app. Para que tu cuenta no se pierda, abre este enlace en Chrome o Safari.</div>' : '') + '<div id="em"></div>' +
         fld('nombre', 'Nombre completo', 'text', 'Ej: María Fernanda Soto', 'name') + fld('correo', 'Correo', 'email', 'tucorreo@ejemplo.cl', 'email') + fld('tel', 'Número de teléfono', 'tel', '+56 9 1234 5678', 'tel') +
         '<label class="cons"><input type="checkbox" id="cons"><span>Acepto que Salcobrand use mis datos para administrar mi pasaporte, los sorteos y las bases de la campaña.</span></label>' +
         '<button class="btn w" id="go">Crear mi pasaporte</button><div class="alt">¿Ya tienes cuenta? <button id="sw">Entrar</button></div>';
@@ -150,21 +193,24 @@
     busy(o, true, 'Buscando');
     API.entrar(correo, normTel(tel)).then(function (r) {
       busy(o, false);
-      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now() }); T.merge(r.sellos, r.juegos); closeOv(); afterLogin(false); }
+      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now() }); T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); closeOv(); afterLogin(false); }
       else $('#em', o).innerHTML = '<div class="errmsg">No encontramos un pasaporte con esos datos.</div>';
     }).catch(function () { busy(o, false); $('#em', o).innerHTML = '<div class="errmsg">Sin conexión. Intenta de nuevo.</div>'; });
   }
   function afterLogin(nueva) {
     render();
-    if (nueva) toast('Pasaporte creado');
+    if (nueva) toast('Pasaporte creado. Tu cuenta queda guardada'); else toast('¡Qué bueno verte de nuevo!');
+    guardarAcceso();
     var p = sessionStorage.getItem('pv_pend');
     if (p) { sessionStorage.removeItem('pv_pend'); var q = SC.parse(p); if (q && q.tipo === 'actividad') return ganar(q.marca, q.act); }
     var v = sessionStorage.getItem('pv_view'); if (v) { sessionStorage.removeItem('pv_view'); verPasaporte(v.toUpperCase()); }
     syncEstado();
   }
+  /* pide al navegador que no borre los datos de la cuenta cuando falte espacio */
+  function guardarAcceso() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
   function syncEstado() {
     if (!API.activo() || !T.cuenta) return;
-    API.flush().then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos, r.juegos); render(); } }).catch(function () {});
+    API.flush().then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); render(); } }).catch(function () {});
   }
 
   /* ---------- actividades ---------- */
@@ -182,7 +228,7 @@
     h += '<div class="row2"><button class="btn w" id="bX" style="background:#E8EFFF;color:#2F6BFF;box-shadow:none">Cerrar</button></div>';
     var o = overlay(h);
     $('#bX', o).onclick = closeOv;
-    if ($('#bJugar', o)) $('#bJugar', o).onclick = function () { closeOv(); PV_JUEGOS.abrir(mid); };
+    if ($('#bJugar', o)) $('#bJugar', o).onclick = function () { closeOv(true); abrirJuego(mid); };
     if ($('#bTest', o)) $('#bTest', o).onclick = function () { if (done) { T.unmark(mid, t); closeOv(); render(); } else { closeOv(); ganar(mid, t); } };
     if ($('#bEnv', o)) $('#bEnv', o).onclick = function () {
       var em = $('#em', o), btn = $('#bEnv', o), valor, llamada;
@@ -306,9 +352,11 @@
     if (t === 'scan') { if (T.cuenta) startCam(); } else { camGen++; SC.stop(); if (window.PV_MIND) PV_MIND.stop(); }
     if (t === 'pas') renderIni();
     if (t === 'mar') renderMar();
+    if (t === 'jue') renderJue();
+    var vw = $('#v-' + t); if (vw && t !== 'scan') { vw.classList.remove('enter'); void vw.offsetWidth; vw.classList.add('enter'); clearTimeout(vw._et); vw._et = setTimeout(function () { vw.classList.remove('enter'); }, 1100); }
     window.scrollTo(0, 0);
   }
-  function render() { renderIni(); renderMar(); $('#tagPrueba').classList.toggle('hide', !T.prueba()); }
+  function render() { renderIni(); renderMar(); renderJue(); $('#tagPrueba').classList.toggle('hide', !T.prueba()); }
 
   /* ---------- inicio ---------- */
   function init() {
@@ -319,6 +367,7 @@
     var a = P.get('a'), p = P.get('p');
     if (!T.prueba()) { a = null; p = null; } /* los enlaces ?a= y ?p= solo funcionan en modo prueba: si no, cualquiera regalaría actividades compartiendo un enlace */
     if (clean || a || p) history.replaceState(null, '', location.pathname);
+    if (T.cuenta) guardarAcceso();
     window.addEventListener('pv-stamps', function () { if (T.cuenta && !$('.ov')) render(); });
     render();
     if (!T.cuenta) { if (a) sessionStorage.setItem('pv_pend', '?a=' + a); showReg(); }

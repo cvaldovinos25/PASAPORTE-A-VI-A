@@ -1,9 +1,11 @@
 /* Estado local del teléfono + cola de envíos al servidor. */
 (function () {
-  var KEY = 'pv_estado', KP = 'pv_prueba';
+  var KEY = 'pv_estado', KB = 'pv_estado_bk', KP = 'pv_prueba';
   var S = { cuenta: null, sellos: {}, cola: [], est: {}, juegos: {}, intentos: {}, pegados: {} };
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) S = Object.assign(S, o); } catch (e) {} }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  /* la cuenta se guarda dos veces (principal y respaldo): si una copia se corrompe o falta, se recupera de la otra */
+  function leer(k) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
+  function load() { var o = leer(KEY); if (!o || !o.cuenta) { var b = leer(KB); if (b && b.cuenta) o = b; } if (o) S = Object.assign(S, o); }
+  function save() { try { var j = JSON.stringify(S); localStorage.setItem(KEY, j); localStorage.setItem(KB, j); } catch (e) {} }
   load();
   var T = window.PV_STORE = {
     get cuenta() { return S.cuenta; },
@@ -11,6 +13,8 @@
     get cola() { return S.cola; },
     setCuenta: function (c) { S.cuenta = c; save(); },
     logout: function () { S = { cuenta: null, sellos: {}, cola: [], est: {}, juegos: {}, intentos: {}, pegados: {} }; save(); },
+    /* el servidor manda cuántas partidas lleva cada juego: se usa el mayor para no regalar intentos al cambiar de teléfono */
+    setIntentos: function (obj) { S.intentos = S.intentos || {}; Object.keys(obj || {}).forEach(function (m) { if ((obj[m] | 0) > (S.intentos[m] || 0)) S.intentos[m] = obj[m] | 0; }); save(); },
     has: function (marca, act) { return !!S.sellos[marca + '-' + act]; },
     mark: function (marca, act, ts) { var k = marca + '-' + act; if (S.sellos[k]) return false; S.sellos[k] = ts || Date.now(); save(); return true; },
     unmark: function (marca, act) { delete S.sellos[marca + '-' + act]; save(); },
