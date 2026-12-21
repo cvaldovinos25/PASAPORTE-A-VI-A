@@ -14,7 +14,8 @@ Al realizar la compra, en caja se entregan los 3 stickers de la marca. La person
 1. Sube el CONTENIDO de la carpeta `pasaporte/` a la raíz del repositorio (no la carpeta misma).
 2. Espera a que GitHub Pages publique y revisa el número de versión.
 3. En `js/config.js` pega la URL de tu Apps Script (`API_URL`) y cambia `CLAVE_PRUEBA` antes del lanzamiento.
-4. Publica `apps-script/Code.gs` como aplicación web (acceso: cualquiera) y vuelve a implementarla cada vez que lo edites.
+4. Hoja **Cuentas** (contacto, nombre y actividades hechas o pendientes por cuenta): al pegar `Code.gs`, ejecuta `preparar` una vez desde el editor. Se actualiza sola.
+5. Publica `apps-script/Code.gs` como aplicación web (acceso: cualquiera) y vuelve a implementarla cada vez que lo edites.
 
 ## Modo prueba
 Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese modo funcionan los enlaces `?a=marca-actividad` y `?p=ID`. Sin modo prueba están desactivados (si no, compartir un enlace regalaría actividades).

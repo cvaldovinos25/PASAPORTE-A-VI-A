@@ -101,9 +101,52 @@ function sello_(d) {
   return { ok: true, sello_completo: completo };
 }
 
-/** Ejecutar una vez a mano: crea las hojas y la hoja Resumen. */
+
+/**
+ * Hoja "Cuentas": una fila por cuenta creada, con contacto, nombre y el estado de cada actividad
+ * (Hecha o Pendiente). Se calcula sola con fórmulas desde Personas y Sellos: no escribas en ella.
+ * Columnas: A id, B creada, C nombre, D correo, E teléfono, F último acceso, G a R las 12 actividades
+ * (por marca: juego, post, compra), S hechas, T por realizar, U sellos de marca completos.
+ */
+function cuentas_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName('Cuentas') || ss.insertSheet('Cuentas', 0);
+  h.clear(); h.clearConditionalFormatRules();
+  var NOM = { ogx: 'OGX', cluny: 'Cluny', mossy: 'Mossy', cacao: 'Cacao Butter' }, TXT = { juego: 'Juego', social: 'Historia', compra: 'Compra' };
+  var enc = ['ID pasaporte', 'Cuenta creada', 'Nombre', 'Correo', 'Teléfono', 'Último acceso'], f = [], cols = [], m, a, c = 7;
+  for (m = 0; m < MARCAS.length; m++) for (a = 0; a < ACTS.length; a++) { enc.push(NOM[MARCAS[m]] + ' · ' + TXT[ACTS[a]]); cols.push(c++); }
+  enc.push('Actividades hechas', 'Por realizar', 'Sellos completos');
+  h.getRange(1, 1, 1, enc.length).setValues([enc]).setFontWeight('bold').setBackground('#0A1F4D').setFontColor('#FFFFFF').setWrap(true).setVerticalAlignment('middle');
+  h.setFrozenRows(1); h.setFrozenColumns(3);
+  var base = ['A', 'B', 'C', 'D', 'E', 'F'], i;
+  var src = ['A', 'B', 'C', 'D', 'E', 'G'];
+  for (i = 0; i < 6; i++) h.getRange(2, i + 1).setFormula('=ARRAYFORMULA(IF(Personas!$A$2:$A="","",Personas!' + src[i] + '$2:' + src[i] + '))');
+  /* actividades: "Hecha" o "Pendiente" */
+  for (m = 0; m < MARCAS.length; m++) for (a = 0; a < ACTS.length; a++) {
+    var crit = 'Sellos!$B$2:$B,$A$2:$A,Sellos!$C$2:$C,"' + MARCAS[m] + '",Sellos!$D$2:$D,"' + ACTS[a] + '"';
+    h.getRange(2, 7 + m * 3 + a).setFormula('=ARRAYFORMULA(IF($A$2:$A="","",IF(COUNTIFS(' + crit + ')>0,"Hecha","Pendiente")))');
+  }
+  var L = function (n) { return String.fromCharCode(64 + n); }, hechas = cols.map(function (n) { return '(' + L(n) + '$2:' + L(n) + '="Hecha")'; }).join('+');
+  h.getRange(2, 19).setFormula('=ARRAYFORMULA(IF($A$2:$A="","",' + hechas + '))');
+  h.getRange(2, 20).setFormula('=ARRAYFORMULA(IF($A$2:$A="","",12-S$2:S))');
+  var comp = [], k; for (m = 0; m < MARCAS.length; m++) comp.push('(' + L(7 + m * 3) + '$2:' + L(7 + m * 3) + '="Hecha")*(' + L(8 + m * 3) + '$2:' + L(8 + m * 3) + '="Hecha")*(' + L(9 + m * 3) + '$2:' + L(9 + m * 3) + '="Hecha")');
+  h.getRange(2, 21).setFormula('=ARRAYFORMULA(IF($A$2:$A="","",' + comp.join('+') + '))');
+  /* formato */
+  h.getRange('B2:B').setNumberFormat('dd/mm/yyyy hh:mm'); h.getRange('F2:F').setNumberFormat('dd/mm/yyyy hh:mm');
+  h.getRange('G2:U').setHorizontalAlignment('center');
+  h.setColumnWidth(1, 110); h.setColumnWidth(2, 125); h.setColumnWidth(3, 190); h.setColumnWidth(4, 220); h.setColumnWidth(5, 120); h.setColumnWidth(6, 125);
+  h.setColumnWidths(7, 12, 92); h.setColumnWidths(19, 3, 100); h.setRowHeight(1, 46);
+  var rg = h.getRange('G2:R'), reglas = [
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Hecha').setBackground('#D9F2E6').setFontColor('#0B6B45').setRanges([rg]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Pendiente').setBackground('#FFF1D6').setFontColor('#8A5A00').setRanges([rg]).build()
+  ];
+  h.setConditionalFormatRules(reglas);
+  h.getRange('A1').setNote('Hoja automática: se llena sola desde Personas y Sellos. No escribas aquí.');
+}
+
+/** Ejecutar una vez a mano: crea las hojas, la hoja Cuentas y la hoja Resumen. */
 function preparar() {
   Object.keys(HOJAS).forEach(hoja_);
+  cuentas_();
   var ss = SpreadsheetApp.getActiveSpreadsheet(), r = ss.getSheetByName('Resumen') || ss.insertSheet('Resumen');
   r.clear();
   r.getRange('A1:B1').setValues([['Marca-actividad', 'Sellos']]);
