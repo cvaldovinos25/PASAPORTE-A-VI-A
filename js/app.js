@@ -7,7 +7,9 @@
     trofeo: '<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>',
     go: '<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
   };
-  var TIPO_TXT = { juego: 'Paso 1 · Juego virtual', social: 'Paso 2 · Historia en redes', compra: 'Paso 3 · Compra +$5.000 · última' };
+  var TIPO_TXT = { juego: 'Juego virtual · hasta 600 pts', compra: 'Compra +$5.000 · 1.000 pts' };
+  var ESTADO_TXT = { 'por validar': 'en validación', 'confirmado': 'confirmada', 'rechazado': 'rechazada' };
+  function pts(n) { return Number(n).toLocaleString('es-CL'); }
   var marca = function (id) { return C.MARCAS.filter(function (m) { return m.id === id; })[0]; };
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
 
@@ -23,13 +25,13 @@
   function renderIni() {
     var c = T.cuenta, root = $('#v-pas');
     if (!c) { root.innerHTML = ''; return; }
-    var c3 = T.counts(), pr = premios(), nAct = c3.juego + c3.social + c3.compra;
+    var c3 = T.counts(), pr = premios();
     var h = '<div class="pass"><div class="tp"><span>PASAPORTE · VIÑA 27</span><span class="chip">' + esc(c.id) + '</span></div>' +
       '<div class="row big"><small>Nombre completo</small><span>' + esc(c.nombre) + '</span></div>' +
       '<div class="cup"><b>' + c3.sellos + '</b><span>de 4 sellos conseguidos</span></div><div class="dm">';
     C.MARCAS.forEach(function (m) {
       h += '<div class="g"><div class="c">';
-      ['juego', 'social', 'compra'].forEach(function (t) { h += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
+      ['juego', 'compra'].forEach(function (t) { h += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
       h += '</div></div>';
     });
     h += '</div><div class="dml">';
@@ -40,8 +42,8 @@
       '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
     h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.check + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
-      '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Actividades</div><div><div class="n">' + nAct + '<small>/12</small></div><div class="s">actividades realizadas</div></div></div></div>';
-    h += '<div class="card how"><h2>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca.</li><li><b>Sube una historia</b> a tus redes con la marca.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca: es la última actividad.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
+      '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Puntos</div><div><div class="n">' + pts(c3.puntos) + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
+    h += '<div class="card how"><h2>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca (2 intentos, cuenta tu mejor partida): ganas el sello y hasta 600 puntos.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca (opcional): da 1.000 puntos, el mayor puntaje, y vuelve dorado tu sello.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
     h += '<div class="card"><div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
     pr.forEach(function (x) {
       var n = x.p.total, on = Math.round(x.prog * n), d = '';
@@ -58,16 +60,16 @@
   }
   function renderMar() {
     var root = $('#v-mar'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello cuando completas sus 3 actividades. La compra es siempre la última.</p><div class="aviso box">' + esc(C.AVISO) + '</div>';
+    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello. Juega para ganarlo; la compra da el mayor puntaje.</p><div class="aviso box">' + esc(C.AVISO) + '</div>';
     C.MARCAS.forEach(function (m) {
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
-      for (var i = 0; i < 3; i++) dd += '<i class="' + (i < n ? 'on' : '') + '"></i>';
-      var fecha = ok ? fmt(Math.max.apply(null, ['juego', 'social', 'compra'].map(function (t) { return T.sellos[m.id + '-' + t]; }))) : '';
-      h += '<div class="marca" data-m="' + m.id + '"><div class="h" style="--c1:' + m.color + '33;--c2:' + m.color + '1f"><div><h3 style="color:' + m.color + '">' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + n + '/3</div></div>' +
-        '<div class="sbig"><div class="stw">' + ST.svg(m.id, 104, ok ? 'on' : 'vacio', fecha) + '</div><div class="stx"><b>' + (ok ? 'Sello conseguido' : 'Sello pendiente') + '</b><span>' + (ok ? 'Completaste las 3 actividades' : 'Te faltan ' + (3 - n) + ' actividad' + (3 - n > 1 ? 'es' : '')) + '</span><div class="dots">' + dd + '</div></div></div><ul class="acts">';
-      ['juego', 'social', 'compra'].forEach(function (t) {
+      ['juego', 'compra'].forEach(function (t) { dd += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
+      var fecha = ok ? fmt(Math.max.apply(null, ['juego'].map(function (t) { return T.sellos[m.id + '-' + t]; }))) : '';
+      h += '<div class="marca" data-m="' + m.id + '"><div class="h" style="--c1:' + m.color + '33;--c2:' + m.color + '1f"><div><h3 style="color:' + m.color + '">' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + pts(T.puntos(m.id)) + ' pts</div></div>' +
+        '<div class="sbig"><div class="stw">' + ST.svg(m.id, 104, ok ? 'on' : 'vacio', fecha) + '</div><div class="stx"><b>' + (ok ? (T.dorado(m.id) ? 'Sello dorado' : 'Sello conseguido') : 'Sello pendiente') + '</b><span>' + (ok ? (T.dorado(m.id) ? 'Juego y compra registrados' : 'Con tu compra suma 1.000 puntos y lo vuelves dorado') : 'Juega ' + esc(C.JUEGOS[m.id].nombre) + ' para ganar el sello') + '</span><div class="dots">' + dd + '</div></div></div><ul class="acts">';
+      ['juego', 'compra'].forEach(function (t) {
         var d = T.has(m.id, t), a = m.acts[t];
-        h += '<li><button class="act' + (d ? ' done' : '') + '" data-m="' + m.id + '" data-a="' + t + '"><span class="chk">' + (d ? IC.check : '') + '</span><span class="tx"><b>' + esc(a.titulo) + '</b><small>' + TIPO_TXT[t].toUpperCase() + '</small></span><span class="go">' + IC.go + '</span></button></li>';
+        h += '<li><button class="act' + (d ? ' done' : '') + '" data-m="' + m.id + '" data-a="' + t + '"><span class="chk">' + (d ? IC.check : '') + '</span><span class="tx"><b>' + esc(a.titulo) + '</b><small>' + TIPO_TXT[t].toUpperCase() + (d && T.estado(m.id, t) && t !== 'juego' ? ' · ' + ESTADO_TXT[T.estado(m.id, t)].toUpperCase() : '') + '</small></span><span class="go">' + IC.go + '</span></button></li>';
       });
       h += '</ul></div>';
     });
@@ -148,7 +150,7 @@
     busy(o, true, 'Buscando');
     API.entrar(correo, normTel(tel)).then(function (r) {
       busy(o, false);
-      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now() }); T.merge(r.sellos); closeOv(); afterLogin(false); }
+      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now() }); T.merge(r.sellos, r.juegos); closeOv(); afterLogin(false); }
       else $('#em', o).innerHTML = '<div class="errmsg">No encontramos un pasaporte con esos datos.</div>';
     }).catch(function () { busy(o, false); $('#em', o).innerHTML = '<div class="errmsg">Sin conexión. Intenta de nuevo.</div>'; });
   }
@@ -162,39 +164,61 @@
   }
   function syncEstado() {
     if (!API.activo() || !T.cuenta) return;
-    API.flush().then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos); render(); } }).catch(function () {});
+    API.flush().then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos, r.juegos); render(); } }).catch(function () {});
   }
 
   /* ---------- actividades ---------- */
   function actSheet(mid, t) {
-    var m = marca(mid), a = m.acts[t], done = T.has(mid, t), prueba = T.prueba();
+    var m = marca(mid), a = m.acts[t], done = T.has(mid, t), prueba = T.prueba(), est = T.estado(mid, t);
     var h = '<div class="ico">' + ST.svg(mid, 80, T.completa(mid) ? 'on' : 'vacio', '') + '</div><h2 style="text-align:center">' + esc(a.titulo) + '</h2>' +
       '<p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + TIPO_TXT[t] + '</p><p>' + esc(a.desc) + '</p>';
-    if (done) h += '<div class="demo" style="background:#E3F8EE;color:#0B6B45">Actividad realizada el ' + fmt(T.sellos[mid + '-' + t]) + '.</div>';
-    if (a.url && !done) h += '<button class="btn w" id="bOpen" style="margin-bottom:8px">Abrir experiencia</button>';
-    if (!done) h += '<button class="btn w" id="bScan">Ir a escanear</button>';
+    if (done) {
+      var txt = t === 'juego' ? 'Mejor partida: ' + pts(T.mejor(mid)) + ' puntos.' : 'Registrada el ' + fmt(T.sellos[mid + '-' + t]) + (est ? ' (' + ESTADO_TXT[est] + ').' : '.');
+      h += '<div class="demo" style="background:#E3F8EE;color:#0B6B45">' + txt + '</div>';
+    }
+    if (t === 'juego') { var qd = C.INTENTOS - T.intentos(mid); h += qd > 0 && window.PV_JUEGOS ? '<button class="btn w" id="bJugar" style="margin-bottom:8px">' + (done ? 'Jugar de nuevo' : 'Jugar') + ' (' + qd + ' de ' + C.INTENTOS + ' intentos)</button>' : '<div class="demo">Ya usaste tus ' + C.INTENTOS + ' intentos.</div>'; }
+    if (!done && t === 'compra') h += '<label class="fld"><small>N° de folio de la boleta</small><input id="fFol" placeholder="Ej: 1234567" inputmode="numeric" autocomplete="off" maxlength="14"></label><div id="em"></div><button class="btn w" id="bEnv">Registrar compra</button>';
     if (prueba) h += '<button class="btn gold w" id="bTest" style="margin-top:8px">' + (done ? 'Desmarcar (prueba)' : 'Marcar como hecha (prueba)') + '</button>';
     h += '<div class="row2"><button class="btn w" id="bX" style="background:#E8EFFF;color:#2F6BFF;box-shadow:none">Cerrar</button></div>';
     var o = overlay(h);
     $('#bX', o).onclick = closeOv;
-    if ($('#bOpen', o)) $('#bOpen', o).onclick = function () { window.open(a.url, '_blank'); };
-    if ($('#bScan', o)) $('#bScan', o).onclick = function () { closeOv(); tab('scan'); };
+    if ($('#bJugar', o)) $('#bJugar', o).onclick = function () { closeOv(); PV_JUEGOS.abrir(mid); };
     if ($('#bTest', o)) $('#bTest', o).onclick = function () { if (done) { T.unmark(mid, t); closeOv(); render(); } else { closeOv(); ganar(mid, t); } };
+    if ($('#bEnv', o)) $('#bEnv', o).onclick = function () {
+      var em = $('#em', o), btn = $('#bEnv', o), valor, llamada;
+      function err(x) { em.innerHTML = '<div class="errmsg">' + x + '</div>'; btn.disabled = false; }
+      em.innerHTML = '';
+      { valor = $('#fFol', o).value.replace(/\D/g, ''); if (valor.length < 3 || valor.length > 14) return err('Escribe solo los números del folio de tu boleta.'); }
+      function listo(estado) { T.setEstado(mid, t, estado || 'por validar'); closeOv(); ganar(mid, t, false, true); }
+      if (!API.activo()) return listo('por validar');
+      btn.disabled = true;
+      API.compra(mid, valor).then(function (r) {
+        if (r && r.ok) return listo(r.estado);
+        var e = r && r.error;
+        err(e === 'folio_repetido' ? 'Ese folio ya fue registrado.' : e === 'folio_invalido' ? 'Escribe solo los números del folio de tu boleta.' : e === 'no_existe' ? 'Tu cuenta aún no está en el servidor. Intenta de nuevo en unos minutos.' : 'No pudimos registrarlo. Intenta de nuevo.');
+      }).catch(function () { err('Sin conexión. Para registrar una compra necesitas internet.'); });
+    };
   }
-  function ganar(mid, t, scan) {
+  function ganar(mid, t, scan, noApi) {
     if (!T.cuenta) { sessionStorage.setItem('pv_pend', mid + '-' + t); showReg(); return; }
     var m = marca(mid);
     if (T.has(mid, t)) { if (scan) camMsg(marca(mid).nombre + ' · ya tienes este sticker'); else toast('Ya hiciste esta actividad'); return; }
     var antes = premios().map(function (x) { return x.ok; });
-    T.mark(mid, t); API.sello(mid, t); var okAhora = T.completa(mid); if (okAhora) setTimeout(beep, 380); else beep(); render();
+    T.mark(mid, t); if (!noApi) API.sello(mid, t); var okAhora = T.completa(mid); if (okAhora) setTimeout(beep, 380); else beep(); render();
     var ok = T.completa(mid), n = T.hechas(mid), nuevo = premios().filter(function (x, i) { return x.ok && !antes[i]; }), h;
+    if (t === 'compra') {
+      h = '<div class="ico">' + ST.svg(mid, 84, ok ? 'on' : 'vacio', ok ? fmt(Date.now()) : '') + '</div><h2 style="text-align:center">¡Compra registrada!</h2><p style="text-align:center">Sumaste ' + pts(C.PUNTOS.compra) + ' puntos en <b style="color:' + m.color + '">' + m.nombre + '</b>. Quedó en validación: la revisamos antes de entregar premios.</p>' + (ok ? '' : '<div class="demo" style="text-align:center">Para el sello de ' + esc(m.nombre) + ' te falta jugar y subir tu historia.</div>');
+      nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>Desbloqueaste: ' + x.p.titulo + '</b></div>'; });
+      h += '<button class="btn w" id="bOk">Seguir</button>';
+      var oc = overlay(h, true); $('#bOk', oc).onclick = function () { closeOv(); tab('mar'); }; return;
+    }
     if (scan && !ok) { if (navigator.vibrate) navigator.vibrate(30); camMsg(m.nombre + ' · ' + m.acts[t].titulo.split(' ')[0] + ' listo (' + n + ' de 3)'); toast(m.nombre + ': ' + n + ' de 3 actividades'); return; }
     if (ok) {
       var splat = ''; for (var q = 0; q < 12; q++) splat += '<i style="--a:' + (q * 30 + 10) + 'deg;--d:' + (78 + (q % 3) * 14) + 'px;background:' + m.color + '"></i>';
-      h = '<div class="stampbig"><span class="disc"></span><span class="ring"></span><span class="ring r2"></span><div class="splat">' + splat + '</div><div class="slam">' + ST.svg(mid, 150, 'on', fmt(Date.now())) + '</div></div><h2 style="text-align:center">¡Sello de ' + m.nombre + '!</h2><p style="text-align:center">Completaste las 3 actividades de <b style="color:' + m.color + '">' + m.nombre + '</b>.</p>';
+      h = '<div class="stampbig"><span class="disc"></span><span class="ring"></span><span class="ring r2"></span><div class="splat">' + splat + '</div><div class="slam">' + ST.svg(mid, 150, 'on', fmt(Date.now())) + '</div></div><h2 style="text-align:center">¡Sticker de ' + m.nombre + '!</h2><p style="text-align:center">Ganaste el sticker virtual de <b style="color:' + m.color + '">' + m.nombre + '</b>. Escanea tu pasaporte para verlo pegarse en su lugar.</p>';
     } else {
-      var dd = ''; for (var i = 0; i < 3; i++) dd += '<i class="' + (i < n ? 'on' : '') + '"></i>';
-      h = '<div class="ico">' + ST.svg(mid, 84, 'vacio', '') + '</div><h2 style="text-align:center">¡Actividad lista!</h2><p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + esc(m.acts[t].titulo) + '<br>Llevas ' + n + ' de 3 para el sello de ' + m.nombre + '.</p><div class="dots" style="justify-content:center;margin:0 0 14px">' + dd + '</div>';
+      var dd = ''; for (var i = 0; i < 2; i++) dd += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+      h = '<div class="ico">' + ST.svg(mid, 84, 'vacio', '') + '</div><h2 style="text-align:center">¡Actividad lista!</h2><p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + esc(m.acts[t].titulo) + '<br>Llevas ' + n + ' de 2 para el sello de ' + m.nombre + '.</p><div class="dots" style="justify-content:center;margin:0 0 14px">' + dd + '</div>';
     }
     nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>Desbloqueaste: ' + x.p.titulo + '</b></div>'; });
     h += '<button class="btn w" id="bOk">' + (ok ? (scan ? 'Ver el sello' : 'Ver mi pasaporte') : 'Seguir') + '</button>';
@@ -202,11 +226,23 @@
     if (ok) setTimeout(function () { var sh = $('.sheet', o); if (sh) { sh.classList.add('shake'); setTimeout(function () { sh.classList.remove('shake'); }, 400); } }, 380);
   }
 
+  /* Los juegos llaman a esto al terminar una partida: PV_JUEGO.terminar('ogx', 450). Maximo 2 intentos por marca (lo hace cumplir el servidor). */
+  window.PV_JUEGO = {
+    /* al terminar la partida: guarda el puntaje (local y servidor) */
+    guardar: function (m, puntos) { if (!T.cuenta || !marca(m)) return; T.setJuego(m, puntos); API.puntaje(m, puntos); },
+    /* al cerrar el juego: marca la actividad y muestra el sello si corresponde. yaGuardado evita enviar dos veces */
+    terminar: function (m, puntos, yaGuardado) {
+      if (!T.cuenta || !marca(m)) return;
+      if (!yaGuardado) this.guardar(m, puntos);
+      if (!T.has(m, 'juego')) ganar(m, 'juego', false, true); else { render(); toast('Puntaje guardado'); }
+    }
+  };
+
   /* ---------- escáner ---------- */
   function camMsg(t) { $('#camMsg').textContent = t; }
   function sellosAR() {
     return C.MARCAS.filter(function (m) { return T.completa(m.id); }).map(function (m) {
-      var f = Math.max.apply(null, ['juego', 'social', 'compra'].map(function (t) { return T.sellos[m.id + '-' + t]; }));
+      var f = Math.max.apply(null, ['juego'].map(function (t) { return T.sellos[m.id + '-' + t]; }));
       return { marca: m.id, fecha: fmt(f) };
     });
   }
@@ -222,10 +258,13 @@
     function go() {
       PV_MIND.start($('#mind'), {
         sellos: sellosAR,
-        onFound: function (n) { camMsg(n ? n + ' de 4 sellos' : 'Aún sin sellos'); },
+        pegado: function (m) { return T.pegado(m); },
+        onPegado: function (m) { T.pegar(m); camMsg(marca(m).nombre + ' · sticker pegado'); },
+        onImpacto: function () { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); },
+        onFound: function (n, nuevos) { camMsg(nuevos ? 'Pegando tu sticker de ' + (nuevos > 1 ? nuevos + ' marcas' : 'la marca') : n ? n + ' de 4 stickers pegados' : 'Juega para ganar tu primer sticker'); },
         onLost: function () { camMsg('Apunta al pasaporte'); },
-        onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre + ', quieto'); },
-        onSticker: function (id) { var q = id.split('-'); ganar(q[0], q[1], true); }
+        onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre); },
+        onSticker: function (id) { var q = id.split('-'); camMsg(marca(q[0]).nombre + ' · sticker coleccionado'); if (navigator.vibrate) navigator.vibrate(30); }
       }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
@@ -242,7 +281,7 @@
     function pinta(nombre, sellos) {
       var set = {}; sellos.forEach(function (x) { set[x.marca + '-' + x.actividad] = 1; });
       var tot = 0, h = '<div class="vwho"><div><small style="font-size:10px;letter-spacing:.12em;color:#6B7794;font-weight:600">PASAPORTE ' + esc(id) + '</small><br><b>' + esc(nombre) + '</b></div></div><div class="mini">';
-      C.MARCAS.forEach(function (m) { var ok = ['juego', 'social', 'compra'].every(function (t) { return set[m.id + '-' + t]; }); if (ok) tot++; h += '<div>' + ST.svg(m.id, 56, ok ? 'on' : 'vacio', '') + '<div style="color:' + m.color + '">' + m.nombre + '</div><div class="dots">'; ['juego', 'social', 'compra'].forEach(function (t) { h += '<i class="' + (set[m.id + '-' + t] ? 'on' : '') + '"></i>'; }); h += '</div></div>'; });
+      C.MARCAS.forEach(function (m) { var ok = ['juego', 'compra'].every(function (t) { return set[m.id + '-' + t]; }); if (ok) tot++; h += '<div>' + ST.svg(m.id, 56, ok ? 'on' : 'vacio', '') + '<div style="color:' + m.color + '">' + m.nombre + '</div><div class="dots">'; ['juego', 'compra'].forEach(function (t) { h += '<i class="' + (set[m.id + '-' + t] ? 'on' : '') + '"></i>'; }); h += '</div></div>'; });
       h += '</div><div style="margin-top:10px;font-size:12px;color:#4C5A7C">' + tot + ' de 4 sellos</div>';
       var o = overlay(h); var b = document.createElement('div'); b.className = 'row2'; b.innerHTML = '<button class="btn w" style="background:#E8EFFF;color:#2F6BFF;box-shadow:none">Cerrar</button>'; $('.sheet', o).appendChild(b); b.firstChild.onclick = closeOv;
     }

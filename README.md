@@ -1,21 +1,25 @@
-# Pasaporte a Viña (Salcobrand) · versión 15
+# Pasaporte a Viña (Salcobrand) · versión 18
 
 App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara reconoce el pasaporte impreso y los stickers por su diseño (sin QR) con MindAR.
 
-## Cómo se consigue un sello (regla de la campaña)
-Cada marca (OGX, Cluny, Mossy, Cacao Butter) entrega 1 sello con 3 actividades, siempre en este orden:
-1. Jugar el juego virtual de la marca.
-2. Subir una historia en redes con la marca.
-3. Comprar sobre $5.000 en la marca (la última actividad).
+## Reglas actuales (v18)
+- Sello de marca = jugar el juego virtual de la marca (2 intentos, cuenta la mejor partida). Ya no hay historias en redes.
+- Puntos por marca: juego hasta 600 y compra 1.000 (máximo 6.400). La compra es opcional: da el mayor puntaje, vuelve dorado el sello y se registra con el folio de la boleta ("por validar" hasta que TI la confirme en la hoja Puntos).
+- Premios: 2 o 3 sellos dorados = 50% de descuento en esas marcas; 4 sellos = principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Se valida solo a los ganadores.
+- Los stickers físicos son solo coleccionables (no dan puntos).
 
-Al realizar la compra, en caja se entregan los 3 stickers de la marca. La persona los pega en su pasaporte y los escanea con la app: eso desbloquea el sello. El aviso aparece en Inicio, en Marcas, en cada actividad y sobre la cámara (`AVISO` en `js/config.js`).
+## Sticker virtual en el pasaporte
+Al jugar por primera vez una marca se gana su sticker virtual. Al escanear el pasaporte, el sticker hace una animación de pegado (llega desde la cámara, se estampa con golpe, sombra y onda) y queda fijo para siempre: se guarda en `pegados` del estado local (`PV_STORE.pegar`) y no vuelve a animarse, aunque se juegue de nuevo. La fecha del sticker es la del primer juego. El estado `pegados` vive en el teléfono: si la persona entra desde otro dispositivo, verá la animación una vez más. `PV_MIND._forzar()` es solo un gancho para pruebas.
+
+## Juegos (v18)
+`js/juegos.js` trae 4 juegos sin internet, de 0 a 600 puntos: OGX Escudo, Cluny Barrera, Mossy Rulos y Cocoa Butter Memo. Diseño plano y minimalista con la paleta y el logo de cada Key Visual (`img/marcas/`), música de fondo y sonidos sintetizados con WebAudio (sin archivos; botón de silencio recordado), cuenta regresiva, mensajes durante la partida, resultado con estrellas, récord y confeti. Nombres y textos de ayuda en `JUEGOS` de `js/config.js`. Cada cuenta tiene 2 intentos por juego (el servidor también lo exige) y cuenta la mejor partida.
 
 ## Publicar
 1. Sube el CONTENIDO de la carpeta `pasaporte/` a la raíz del repositorio (no la carpeta misma).
 2. Espera a que GitHub Pages publique y revisa el número de versión.
 3. En `js/config.js` pega la URL de tu Apps Script (`API_URL`) y cambia `CLAVE_PRUEBA` antes del lanzamiento.
-4. Hoja **Cuentas** (contacto, nombre y actividades hechas o pendientes por cuenta): al pegar `Code.gs`, ejecuta `preparar` una vez desde el editor. Se actualiza sola.
-5. Hojas **Ranking juegos** y **Finalistas** (se crean con `preparar`): el ranking usa el mejor puntaje de cada persona en el juego de cada marca; Finalistas lista a quienes tienen al menos N sellos de marca (N en la celda B1, por defecto 4), ordenados por puntaje total. Los juegos aún no están integrados: cuando existan, llamar `PV_API.puntaje('ogx', puntos)` al terminar una partida.
+4. Hoja **Cuentas** (contacto, nombre y juego/compra hechos o pendientes por cuenta): al pegar `Code.gs`, ejecuta `preparar` una vez desde el editor. Se actualiza sola.
+5. Hojas **Ranking juegos** y **Finalistas** (se crean con `preparar`): el ranking usa el mejor puntaje de cada persona en el juego de cada marca; Finalistas lista a quienes tienen al menos N sellos de marca (N en la celda B1, por defecto 4), ordenados por puntaje total. Cada juego permite 2 intentos por cuenta (`MAX_INTENTOS` en `Code.gs`) y cuenta la mejor partida. Los juegos aún no están integrados: cuando existan, llamar `PV_API.puntaje('ogx', puntos)` al terminar una partida.
 6. Publica `apps-script/Code.gs` como aplicación web (acceso: cualquiera) y vuelve a implementarla cada vez que lo edites.
 
 ## Modo prueba

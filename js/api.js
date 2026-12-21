@@ -30,6 +30,8 @@
     sello: function (marca, act) { var c = T.cuenta; return A.enviar({ accion: 'sello', id: c.id, marca: marca, actividad: act, origen: T.prueba() ? 'prueba' : 'app' }); },
     /* Para los juegos virtuales (aun no integrados): API.puntaje('ogx', 1250) guarda una partida; el ranking usa el mejor puntaje por marca. */
     puntaje: function (marca, puntos) { var c = T.cuenta; if (!c) return Promise.resolve(); return A.enviar({ accion: 'puntaje', id: c.id, marca: marca, puntaje: puntos, origen: T.prueba() ? 'prueba' : 'app' }); },
+    /* la compra se envia en el momento (no en cola) para poder avisar errores como folio repetido */
+    compra: function (marca, folio) { var c = T.cuenta; return post({ accion: 'compra', id: c.id, marca: marca, folio: folio, origen: T.prueba() ? 'prueba' : 'app' }); },
     evento: function (ev, det) { var c = T.cuenta; if (!C.URL) return; A.enviar({ accion: 'evento', id: c ? c.id : '', evento: ev, detalle: det || '' }); }
   };
   window.addEventListener('online', function () { A.flush(); });

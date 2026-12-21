@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '15',
+  VERSION: '18',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
@@ -9,36 +9,40 @@ window.PV = {
   CLAVE_PRUEBA: 'pasaporte-prueba',
   FESTIVAL: 'Festival de Viña 2027',
   CIERRE: '19 de febrero',
-  /* Cada marca da 1 SELLO al completar 3 actividades, en este orden: 1) juego virtual, 2) historia en redes, 3) compra sobre $5.000 en esa marca (la ULTIMA).
-     Los 3 stickers de la marca se entregan en caja al hacer la compra. */
-  AVISO: 'Juega el juego virtual y sube tu historia. Al realizar la compra te entregarán los 3 stickers que desbloquean el sello de la marca.',
+  /* REGLAS: el sello de cada marca se gana jugando su juego virtual (2 intentos, cuenta la mejor partida: hasta 600 puntos).
+     La compra NO es necesaria: da el mayor puntaje (1.000) y vuelve dorado el sello. Los premios se entregan tras validar las compras. */
+  AVISO: 'Juega el juego de cada marca para ganar su sello y sumar puntos. Tu compra los potencia: da el mayor puntaje y vuelve dorado el sello.',
+  PUNTOS: { juego: 600, compra: 1000 },
+  INTENTOS: 2, /* partidas por juego y por cuenta (el servidor tambien lo hace cumplir) */
+  /* Nombre corto y ayuda de cada juego (uno por marca). Edita aqui para renombrar. */
+  JUEGOS: {
+    ogx: { nombre: 'Escudo', ayuda: 'Mueve el escudo dorado con el dedo y atrapa las gotas de daño. Las atrapadas seguidas multiplican tus puntos.' },
+    cluny: { nombre: 'Barrera', ayuda: 'Desliza una ceramida para cambiarla con la de al lado y une 3 o más del mismo número. Junta las 5 ceramidas para completar la barrera y ganar un bono. Tienes 60 segundos.' },
+    mossy: { nombre: 'Rulos', ayuda: 'Mira la secuencia de frascos y repítela en el mismo orden. Cada ronda es más larga. Tienes 2 vidas.' },
+    cacao: { nombre: 'Memo', ayuda: 'Da vuelta las cartas y encuentra los 8 pares. Menos errores y menos tiempo dan más puntos. Tienes 60 segundos.' }
+  },
   MONTO_COMPRA: '$5.000',
   TIPOS: {
     juego: { nombre: 'Juego virtual' },
-    social: { nombre: 'Historia en redes' },
     compra: { nombre: 'Compra sobre $5.000' }
   },
   MARCAS: [
     { id: 'ogx', nombre: 'OGX', color: '#7B5CFF', tag: 'Tu look de Quinta', desde: '10 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de OGX', desc: 'Paso 1. Juega el juego virtual de OGX. Aquí aún no recibes sticker: los 3 stickers de la marca te los entregan al hacer la compra (paso 3).', url: '' },
-        social: { titulo: 'Sube una historia con OGX', desc: 'Paso 2. Sube una historia a tus redes con OGX y guárdala: la muestras en caja al comprar. Aquí aún no recibes sticker: te lo entregan con la compra (paso 3).', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en OGX', desc: 'Paso 3, la última actividad. Compra sobre $5.000 en OGX en Salcobrand, muestra que jugaste y subiste tu historia, y en caja te entregan los 3 stickers que desbloquean el sello de OGX. Pégalos en tu pasaporte y escanéalos con la cámara.', url: '' } } },
+        juego: { titulo: 'Juega Escudo de OGX', desc: 'Juega Escudo, el juego virtual de OGX. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en OGX', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de OGX. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
     { id: 'cluny', nombre: 'Cluny', color: '#F5A623', tag: 'Verano en Viña', desde: '17 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de Cluny', desc: 'Paso 1. Juega el juego virtual de Cluny. Aquí aún no recibes sticker: los 3 stickers de la marca te los entregan al hacer la compra (paso 3).', url: '' },
-        social: { titulo: 'Sube una historia con Cluny', desc: 'Paso 2. Sube una historia a tus redes con Cluny y guárdala: la muestras en caja al comprar. Aquí aún no recibes sticker: te lo entregan con la compra (paso 3).', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en Cluny', desc: 'Paso 3, la última actividad. Compra sobre $5.000 en Cluny en Salcobrand, muestra que jugaste y subiste tu historia, y en caja te entregan los 3 stickers que desbloquean el sello de Cluny. Pégalos en tu pasaporte y escanéalos con la cámara.', url: '' } } },
+        juego: { titulo: 'Juega Barrera de Cluny', desc: 'Juega Barrera, el juego virtual de Cluny. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en Cluny', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Cluny. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
     { id: 'mossy', nombre: 'Mossy', color: '#22A06B', tag: 'Style Battle', desde: '24 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de Mossy', desc: 'Paso 1. Juega el juego virtual de Mossy. Aquí aún no recibes sticker: los 3 stickers de la marca te los entregan al hacer la compra (paso 3).', url: '' },
-        social: { titulo: 'Sube una historia con Mossy', desc: 'Paso 2. Sube una historia a tus redes con Mossy y guárdala: la muestras en caja al comprar. Aquí aún no recibes sticker: te lo entregan con la compra (paso 3).', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en Mossy', desc: 'Paso 3, la última actividad. Compra sobre $5.000 en Mossy en Salcobrand, muestra que jugaste y subiste tu historia, y en caja te entregan los 3 stickers que desbloquean el sello de Mossy. Pégalos en tu pasaporte y escanéalos con la cámara.', url: '' } } },
+        juego: { titulo: 'Juega Rulos de Mossy', desc: 'Juega Rulos, el juego virtual de Mossy. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en Mossy', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Mossy. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
     { id: 'cacao', nombre: 'Cacao Butter', color: '#B5603B', tag: 'Beso de verano', desde: '31 Ene',
       acts: {
-        juego: { titulo: 'Juega el juego virtual de Cacao Butter', desc: 'Paso 1. Juega el juego virtual de Cacao Butter. Aquí aún no recibes sticker: los 3 stickers de la marca te los entregan al hacer la compra (paso 3).', url: '' },
-        social: { titulo: 'Sube una historia con Cacao Butter', desc: 'Paso 2. Sube una historia a tus redes con Cacao Butter y guárdala: la muestras en caja al comprar. Aquí aún no recibes sticker: te lo entregan con la compra (paso 3).', url: '' },
-        compra: { titulo: 'Compra sobre $5.000 en Cacao Butter', desc: 'Paso 3, la última actividad. Compra sobre $5.000 en Cacao Butter en Salcobrand, muestra que jugaste y subiste tu historia, y en caja te entregan los 3 stickers que desbloquean el sello de Cacao Butter. Pégalos en tu pasaporte y escanéalos con la cámara.', url: '' } } }
+        juego: { titulo: 'Juega Memo de Cacao Butter', desc: 'Juega Memo, el juego virtual de Cacao Butter. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        compra: { titulo: 'Compra sobre $5.000 en Cacao Butter', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Cacao Butter. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } }
   ],
   /* Página del pasaporte (marcador de realidad aumentada). Compílala en tools/compilar.html y guarda el .mind en targets/.
      sellos: posición de cada sello como fracción de la página (x, y desde la esquina superior izquierda) y giro en grados,
@@ -52,30 +56,32 @@ window.PV = {
   STICKER_MS: 1000, /* tiempo que debe verse el sticker antes de validarlo */
   /* Preguntas frecuentes (seccion Ayuda en Inicio). Editable: [pregunta, respuesta]. */
   FAQ: [
-    ['¿Cómo consigo un sello?', 'Cada marca entrega 1 sello. Juega el juego virtual, sube una historia en redes con la marca y, por último, compra sobre $5.000 en esa marca. Al realizar la compra te entregan los 3 stickers que desbloquean el sello.'],
-    ['¿Cuándo me entregan los stickers?', 'Solo al hacer la compra, en caja. Por eso la compra es la última actividad de cada marca. Muestra en caja que jugaste y que subiste tu historia.'],
-    ['¿Cómo escaneo mis stickers?', 'Pega los 3 stickers en su espacio del pasaporte, abre la pestaña Escanear y apunta la cámara al pasaporte abierto, con buena luz y sin reflejos. Mantén el teléfono quieto cerca de un segundo.'],
-    ['El sello no aparece sobre mi pasaporte', 'Revisa que tengas los 3 stickers de esa marca escaneados (Marcas muestra el avance). Si ya están, aleja un poco el teléfono para que se vea la página completa y evita sombras sobre el papel.'],
+    ['¿Cómo consigo un sello?', 'Cada marca entrega 1 sello. Se gana jugando el juego virtual de la marca (2 intentos, cuenta tu mejor partida). Son 4 marcas y 4 sellos.'],
+    ['¿La compra es obligatoria?', 'No. Pero es la actividad que más puntos da (1.000 por marca) y vuelve dorado tu sello. Ingresa el folio de tu boleta en la actividad de compra. Cuenta una boleta por marca y se valida antes de entregar premios.'],
+    ['¿Cómo se calcula mi puntaje?', 'Por cada marca: juego hasta 600 (tu mejor partida de 2) y compra 1.000. Puedes ver tu puntaje total en Inicio.'],
+    ['¿Para qué sirven el pasaporte y los stickers?', 'Son coleccionables. Escanea tu pasaporte con la cámara para ver tus sellos en realidad aumentada. No dan puntos: todo se guarda en tu cuenta.'],
     ['La cámara no se activa', 'Acepta el permiso de cámara cuando el navegador lo pida. Si lo rechazaste, actívalo en los ajustes del sitio. Si abriste el enlace desde Instagram, WhatsApp o TikTok, ábrelo en Chrome o Safari.'],
-    ['¿Puedo escanear dos veces el mismo sticker?', 'No. Cada actividad cuenta una sola vez por pasaporte. Si lo vuelves a escanear, la app solo te avisa que ya lo tienes.'],
+    ['¿Cuántas veces puedo jugar?', 'Cada juego tiene 2 intentos por cuenta y cuenta tu mejor partida.'],
     ['Cambié de teléfono o cerré sesión', 'Toca Entrar e ingresa tu número de pasaporte (aparece en Inicio, por ejemplo SB-27-XXXXX). Tus sellos se recuperan desde el servidor.'],
-    ['¿Funciona sin internet?', 'Puedes escanear, pero los sellos se envían cuando vuelva la conexión. En Inicio ves si hay algo pendiente de sincronizar.'],
-    ['¿Qué premios hay?', 'Con 2 o 3 sellos obtienes 50% de descuento en esas marcas. Con 4 sellos quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027. Revisa las bases completas antes de participar.'],
-    ['¿Se me dañó o perdí un sticker?', 'Acércate a una tienda Salcobrand con tu compra y tu pasaporte para que el equipo revise tu caso.']
+    ['¿Funciona sin internet?', 'Los juegos funcionan sin internet y tus puntajes se envían cuando vuelva la señal. Para registrar una compra necesitas conexión, porque se valida en el momento.'],
+    ['¿Qué premios hay?', 'Con 2 o 3 sellos dorados (compra validada en esas marcas) obtienes 50% de descuento en ellas. Con 4 sellos quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Antes de premiar se validan compras e historias.'],
+    ['¿Qué pasa si mi compra es rechazada?', 'Deja de sumar sus 1.000 puntos y tu sello deja de ser dorado. Si crees que fue un error, acércate a una tienda Salcobrand con tu boleta.']
   ],
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
   BASES: [
     'Participan personas mayores de 18 años con pasaporte registrado.',
     'Vigencia: del 10 de enero al 18 de febrero. Cierre el 19 de febrero.',
-    'Cada marca entrega 1 sello. Pasos por marca: 1) jugar el juego virtual, 2) subir una historia en redes y 3) comprar sobre $5.000 en esa marca. La compra es siempre la última actividad.',
-    'Al realizar la compra te entregarán los 3 stickers de la marca. Pégalos en tu pasaporte y escanéalos para desbloquear el sello.',
-    '2 o 3 sellos: 50% de descuento en las marcas de las que tienes el sello.',
+    'Cada marca entrega 1 sello: se gana jugando su juego virtual (2 intentos, cuenta tu mejor partida). Son 4 marcas, 4 sellos.',
+    'La compra sobre $5.000 en una marca no es obligatoria: es la actividad que más puntos da (1.000) y vuelve dorado el sello de esa marca. Se cuenta una boleta por marca.',
+    'El puntaje total suma juegos (hasta 600 por marca) y compras (1.000). Con 4 sellos quedas en la lista de finalistas, ordenada por puntaje.',
+    'Los stickers y el pasaporte impreso son coleccionables: no dan puntos.',
+    '2 o 3 sellos dorados (compra validada): 50% de descuento en esas marcas.',
     '4 sellos: quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027.',
-    'En caja se verifica el juego y la historia antes de entregar los stickers. Sujeto a las bases legales completas.'
+    'Antes de entregar premios se validan las compras (folio de boleta). Una actividad rechazada deja de sumar puntos. Sujeto a las bases legales completas.'
   ],
   /* Premios por sellos completos (editable). c.sellos = marcas completadas (0 a 4). */
   PREMIOS: [
-    { id: 'dcto', titulo: '50% de descuento', regla: '2 o 3 sellos: en las marcas donde tienes sello', total: 2, ok: function (c) { return c.sellos >= 2; }, prog: function (c) { return Math.min(c.sellos, 2) / 2; } },
+    { id: 'dcto', titulo: '50% de descuento', regla: '2 o 3 sellos dorados: en las marcas donde compraste', total: 2, ok: function (c) { return c.dorados >= 2; }, prog: function (c) { return Math.min(c.dorados, 2) / 2; } },
     { id: 'entradas', titulo: '2 entradas al Festival de Viña 2027', regla: '4 sellos: estás entre los principales concursantes', total: 4, ok: function (c) { return c.sellos >= 4; }, prog: function (c) { return Math.min(c.sellos, 4) / 4; } }
   ]
 };
