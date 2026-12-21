@@ -64,7 +64,7 @@ window.PV = {
     ['¿Cuántas veces puedo jugar?', 'Cada juego tiene 2 intentos por cuenta y cuenta tu mejor partida.'],
     ['Cambié de teléfono o cerré sesión', 'Toca Entrar e ingresa tu número de pasaporte (aparece en Inicio, por ejemplo SB-27-XXXXX). Tus sellos se recuperan desde el servidor.'],
     ['¿Funciona sin internet?', 'Los juegos funcionan sin internet y tus puntajes se envían cuando vuelva la señal. Para registrar una compra necesitas conexión, porque se valida en el momento.'],
-    ['¿Qué premios hay?', 'Con 2 o 3 sellos dorados (compra validada en esas marcas) obtienes 50% de descuento en ellas. Con 4 sellos quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Antes de premiar se validan compras e historias.'],
+    ['¿Qué premios hay?', 'Con los 4 sellos quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Antes de premiar se validan las compras de los ganadores.'],
     ['¿Qué pasa si mi compra es rechazada?', 'Deja de sumar sus 1.000 puntos y tu sello deja de ser dorado. Si crees que fue un error, acércate a una tienda Salcobrand con tu boleta.']
   ],
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
@@ -75,13 +75,11 @@ window.PV = {
     'La compra sobre $5.000 en una marca no es obligatoria: es la actividad que más puntos da (1.000) y vuelve dorado el sello de esa marca. Se cuenta una boleta por marca.',
     'El puntaje total suma juegos (hasta 600 por marca) y compras (1.000). Con 4 sellos quedas en la lista de finalistas, ordenada por puntaje.',
     'Los stickers y el pasaporte impreso son coleccionables: no dan puntos.',
-    '2 o 3 sellos dorados (compra validada): 50% de descuento en esas marcas.',
     '4 sellos: quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027.',
     'Antes de entregar premios se validan las compras (folio de boleta). Una actividad rechazada deja de sumar puntos. Sujeto a las bases legales completas.'
   ],
   /* Premios por sellos completos (editable). c.sellos = marcas completadas (0 a 4). */
   PREMIOS: [
-    { id: 'dcto', titulo: '50% de descuento', regla: '2 o 3 sellos dorados: en las marcas donde compraste', total: 2, ok: function (c) { return c.dorados >= 2; }, prog: function (c) { return Math.min(c.dorados, 2) / 2; } },
     { id: 'entradas', titulo: '2 entradas al Festival de Viña 2027', regla: '4 sellos: estás entre los principales concursantes', total: 4, ok: function (c) { return c.sellos >= 4; }, prog: function (c) { return Math.min(c.sellos, 4) / 4; } }
   ]
 };

@@ -1,11 +1,11 @@
-# Pasaporte a Viña (Salcobrand)
+# Pasaporte a Viña (Salcobrand) · versión 18
 
 App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara reconoce el pasaporte impreso y los stickers por su diseño (sin QR) con MindAR.
 
 ## Reglas actuales (v18)
 - Sello de marca = jugar el juego virtual de la marca (2 intentos, cuenta la mejor partida). Ya no hay historias en redes.
 - Puntos por marca: juego hasta 600 y compra 1.000 (máximo 6.400). La compra es opcional: da el mayor puntaje, vuelve dorado el sello y se registra con el folio de la boleta ("por validar" hasta que TI la confirme en la hoja Puntos).
-- Premios: 2 o 3 sellos dorados = 50% de descuento en esas marcas; 4 sellos = principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Se valida solo a los ganadores.
+- Premio: 4 sellos = principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Se valida solo a los ganadores.
 - Los stickers físicos son solo coleccionables (no dan puntos).
 
 ## Sticker virtual en el pasaporte
