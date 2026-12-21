@@ -7,7 +7,7 @@
     trofeo: '<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>',
     go: '<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
   };
-  var TIPO_TXT = { juego: 'Juego virtual', social: 'Post en redes', compra: 'Compra +$5.000' };
+  var TIPO_TXT = { juego: 'Paso 1 · Juego virtual', social: 'Paso 2 · Historia en redes', compra: 'Paso 3 · Compra +$5.000 · última' };
   var marca = function (id) { return C.MARCAS.filter(function (m) { return m.id === id; })[0]; };
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
 
@@ -41,13 +41,16 @@
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
     h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.check + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
       '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Actividades</div><div><div class="n">' + nAct + '<small>/12</small></div><div class="s">actividades realizadas</div></div></div></div>';
+    h += '<div class="card how"><h2>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca.</li><li><b>Sube una historia</b> a tus redes con la marca.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca: es la última actividad.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
     h += '<div class="card"><div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
     pr.forEach(function (x) {
       var n = x.p.total, on = Math.round(x.prog * n), d = '';
       for (var i = 0; i < n; i++) d += '<i class="' + (i < on ? 'on' : '') + '"></i>';
       h += '<div class="pr' + (x.ok ? ' ok' : '') + '"><div class="t"><span>' + x.p.titulo + '</span>' + (x.ok ? '<em>DESBLOQUEADO</em>' : '<span class="p">' + Math.round(x.prog * 100) + '%</span>') + '</div><div class="r">' + x.p.regla + '</div><div class="dots">' + d + '</div>' + (x.p.id === 'dcto' && x.ok ? '<div class="dc">Válido en: ' + C.MARCAS.filter(function (m) { return T.completa(m.id); }).map(function (m) { return m.nombre; }).join(', ') + '</div>' : '') + '</div>';
     });
-    h += '</div><div class="card bases"><h2>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small></div>';
+    h += '</div>';
+    h += '<div class="card faq"><h2>Ayuda · Preguntas frecuentes</h2>' + C.FAQ.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div>';
+    h += '<div class="card bases"><h2>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small></div>';
     if (API.activo()) h += '<div class="net" id="net"></div>';
     root.innerHTML = h;
     $('#bOut').onclick = confirmOut;
@@ -55,7 +58,7 @@
   }
   function renderMar() {
     var root = $('#v-mar'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello cuando completas sus 3 actividades. Toca una actividad para ver cómo hacerla.</p>';
+    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello cuando completas sus 3 actividades. La compra es siempre la última.</p><div class="aviso box">' + esc(C.AVISO) + '</div>';
     C.MARCAS.forEach(function (m) {
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
       for (var i = 0; i < 3; i++) dd += '<i class="' + (i < n ? 'on' : '') + '"></i>';
@@ -181,7 +184,7 @@
   function ganar(mid, t, scan) {
     if (!T.cuenta) { sessionStorage.setItem('pv_pend', mid + '-' + t); showReg(); return; }
     var m = marca(mid);
-    if (T.has(mid, t)) { toast('Ya hiciste esta actividad'); return; }
+    if (T.has(mid, t)) { if (scan) camMsg(marca(mid).nombre + ' · ya tienes este sticker'); else toast('Ya hiciste esta actividad'); return; }
     var antes = premios().map(function (x) { return x.ok; });
     T.mark(mid, t); API.sello(mid, t); var okAhora = T.completa(mid); if (okAhora) setTimeout(beep, 380); else beep(); render();
     var ok = T.completa(mid), n = T.hechas(mid), nuevo = premios().filter(function (x, i) { return x.ok && !antes[i]; }), h;
@@ -223,11 +226,12 @@
         onLost: function () { camMsg('Apunta al pasaporte'); },
         onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre + ', quieto'); },
         onSticker: function (id) { var q = id.split('-'); ganar(q[0], q[1], true); }
-      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); SC.attach(video, onCode); }).catch(fallo);
+      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
   }
   function onCode(txt) {
+    if (!T.prueba()) return;
     var q = SC.parse(txt);
     if (!q) return;
     if (q.tipo === 'actividad') { if (navigator.vibrate) navigator.vibrate(30); ganar(q.marca, q.act, true); }
@@ -274,6 +278,7 @@
     var P = new URLSearchParams(location.search), clean = false;
     if (P.get('prueba') != null) { if (P.get('prueba') === C.CLAVE_PRUEBA) T.setPrueba(true); else if (P.get('prueba') === 'off') T.setPrueba(false); clean = true; }
     var a = P.get('a'), p = P.get('p');
+    if (!T.prueba()) { a = null; p = null; } /* los enlaces ?a= y ?p= solo funcionan en modo prueba: si no, cualquiera regalaría actividades compartiendo un enlace */
     if (clean || a || p) history.replaceState(null, '', location.pathname);
     window.addEventListener('pv-stamps', function () { if (T.cuenta && !$('.ov')) render(); });
     render();

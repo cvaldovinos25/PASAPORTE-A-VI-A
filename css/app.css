@@ -211,3 +211,32 @@ h1.t{font-size:24px;margin:4px 0 4px;font-weight:700}
 #v-scan .manual.hide{display:none}
 #app:has(#v-scan.on){max-width:none}
 @media (orientation:landscape) and (max-height:560px){.tabs button{height:44px;min-width:76px}#v-scan .cam{border-radius:20px}}
+
+.how ol{margin:8px 0 10px;padding-left:20px;font-size:13px;line-height:1.55;color:#2B3A5E}
+.how li{margin-bottom:3px}
+.aviso{margin:0;font-size:12.5px;line-height:1.5;font-weight:600;color:#7A5A00;background:#FFF6E0;border-radius:14px;padding:10px 12px}
+.aviso.box{margin:0 0 14px}
+.cam .tip{position:absolute;left:12px;right:12px;top:54px;max-width:calc(100% - 100px);z-index:3;background:rgba(10,31,77,.72);color:#fff;padding:8px 12px;border-radius:16px;font-size:11.5px;font-weight:600;text-align:center;line-height:1.35;pointer-events:none}
+
+.faq details{border-top:1px solid #E6ECF7;padding:10px 0}
+.faq details:first-of-type{margin-top:8px}
+.faq summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:18px;color:#2F6BFF;line-height:1}
+.faq details[open] summary::after{content:'\2212'}
+.faq details p{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#4C5A7C}
+
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(70% 55% at 15% 10%,#DCEBFF,transparent 70%),radial-gradient(60% 50% at 90% 95%,#FFF0D2,transparent 70%),#fff;transition:opacity .45s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-in{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;text-align:center}
+#splash .sp-vina{width:min(72vw,320px);height:auto;animation:spIn .8s ease both}
+#splash .sp-sb{width:min(26vw,96px);height:auto;animation:spIn .8s .25s ease both,spFloat 2.4s 1s ease-in-out infinite}
+#splash .sp-dots{display:flex;gap:8px;margin-top:6px}
+#splash .sp-dots i{width:9px;height:9px;border-radius:50%;background:#2F6BFF;animation:spDot 1s ease-in-out infinite}
+#splash .sp-dots i:nth-child(2){animation-delay:.15s;background:#F2B84B}
+#splash .sp-dots i:nth-child(3){animation-delay:.3s;background:#2F6BFF}
+#splash .sp-tx{margin:0;font-size:14px;font-weight:600;color:#4C5A7C;letter-spacing:.04em}
+@keyframes spIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes spFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes spDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-7px);opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
