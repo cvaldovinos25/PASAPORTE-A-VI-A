@@ -7,7 +7,8 @@ var HOJAS = {
   Personas: ['id', 'fecha', 'nombre', 'correo', 'telefono', 'origen', 'ultimo_acceso'],
   Sellos: ['fecha', 'id', 'marca', 'actividad', 'tipo', 'origen'],
   Eventos: ['fecha', 'id', 'evento', 'detalle'],
-  Completos: ['fecha', 'id', 'marca']
+  Completos: ['fecha', 'id', 'marca'],
+  Puntajes: ['fecha', 'id', 'marca', 'puntaje', 'origen']
 };
 var MARCAS = ['ogx', 'cluny', 'mossy', 'cacao'];
 var ACTS = ['juego', 'social', 'compra'];
@@ -55,6 +56,7 @@ function doPost(e) {
     if (a === 'registrar') return salida_(registrar_(d));
     if (a === 'entrar') return salida_(entrar_(d));
     if (a === 'sello') return salida_(sello_(d));
+    if (a === 'puntaje') return salida_(puntaje_(d));
     if (a === 'evento') { ev_(d.id, d.evento, d.detalle); return salida_({ ok: true }); }
     return salida_({ ok: false, error: 'accion_invalida' });
   } catch (err) {
@@ -97,7 +99,7 @@ function sello_(d) {
   var hechas = {}; hechas[act] = 1;
   for (i = 1; i < v.length; i++) if (v[i][1] === id && v[i][2] === marca) hechas[v[i][3]] = 1;
   var completo = ACTS.every(function (a) { return hechas[a]; });
-  if (completo) hoja_('Completos').appendRow([new Date(), id, marca]);
+  if (completo) { hoja_('Completos').appendRow([new Date(), id, marca]); finalistas_(); }
   return { ok: true, sello_completo: completo };
 }
 
@@ -143,10 +145,97 @@ function cuentas_() {
   h.getRange('A1').setNote('Hoja automática: se llena sola desde Personas y Sellos. No escribas aquí.');
 }
 
+
+/* ---------- Puntajes de los juegos virtuales y rankings ---------- */
+var NOMBRE_MARCA = { ogx: 'OGX', cluny: 'Cluny', mossy: 'Mossy', cacao: 'Cacao Butter' };
+
+/** Registra el puntaje de una partida: { accion:'puntaje', id, marca, puntaje }. Cada partida queda guardada; el ranking usa el mejor puntaje por marca. */
+function puntaje_(d) {
+  var id = String(d.id || '').toUpperCase(), marca = norm_(d.marca), pts = Number(d.puntaje);
+  if (MARCAS.indexOf(marca) < 0 || !isFinite(pts) || pts < 0 || pts > 1000000000) return { ok: false, error: 'datos_invalidos' };
+  if (!buscar_(hoja_('Personas'), 0, id)) return { ok: false, error: 'no_existe' };
+  hoja_('Puntajes').appendRow([new Date(), id, marca, Math.round(pts), d.origen === 'prueba' ? 'prueba' : 'app']);
+  ranking_(); finalistas_();
+  return { ok: true };
+}
+
+/** Lógica pura (se puede probar sin Sheets). personas: filas de Personas; sellos: filas de Sellos; puntajes: filas de Puntajes (sin encabezado). */
+function calcular_(personas, sellos, puntajes) {
+  var por = {}, i, k;
+  personas.forEach(function (p) { if (p[0]) por[p[0]] = { id: p[0], nombre: p[2], correo: p[3], telefono: String(p[4] || '').replace(/^'/, ''), mejor: {}, tmejor: {}, partidas: 0, acts: {}, completos: [] }; });
+  puntajes.forEach(function (r) {
+    var u = por[r[1]]; if (!u) return;
+    var m = r[2], v = Number(r[3]), t = new Date(r[0]).getTime();
+    u.partidas++;
+    if (u.mejor[m] === undefined || v > u.mejor[m]) { u.mejor[m] = v; u.tmejor[m] = t; }
+  });
+  sellos.forEach(function (r) { var u = por[r[1]]; if (!u) return; u.acts[r[2] + '-' + r[3]] = new Date(r[0]).getTime(); });
+  var lista = Object.keys(por).map(function (id) {
+    var u = por[id], tot = 0, tiempo = 0, t = 0;
+    MARCAS.forEach(function (m) { if (u.mejor[m] !== undefined) { tot += u.mejor[m]; tiempo = Math.max(tiempo, u.tmejor[m]); } });
+    u.total = tot; u.tiempo = tiempo;
+    u.sellos = 0; u.fcompleto = 0;
+    MARCAS.forEach(function (m) {
+      var ok = ACTS.every(function (a) { return u.acts[m + '-' + a] !== undefined; });
+      if (ok) { u.sellos++; u.fcompleto = Math.max(u.fcompleto, Math.max.apply(null, ACTS.map(function (a) { return u.acts[m + '-' + a]; }))); }
+    });
+    return u;
+  });
+  var ranking = lista.filter(function (u) { return u.partidas > 0; }).sort(function (a, b) { return (b.total - a.total) || (a.tiempo - b.tiempo) || String(a.nombre).localeCompare(String(b.nombre)); });
+  return { ranking: ranking, lista: lista };
+}
+function datos_() {
+  var f = function (n) { var v = hoja_(n).getDataRange().getValues(); v.shift(); return v; };
+  return calcular_(f('Personas'), f('Sellos'), f('Puntajes'));
+}
+function encabezado_(h, fila, textos) {
+  h.getRange(fila, 1, 1, textos.length).setValues([textos]).setFontWeight('bold').setBackground('#0A1F4D').setFontColor('#FFFFFF').setWrap(true).setVerticalAlignment('middle');
+  h.setRowHeight(fila, 44);
+}
+
+/** Hoja "Ranking juegos": mejor puntaje de cada jugador en el juego de cada marca y puntaje total. Se reescribe sola. */
+function ranking_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName('Ranking juegos') || ss.insertSheet('Ranking juegos');
+  var r = datos_().ranking;
+  h.clear(); h.setFrozenRows(1);
+  encabezado_(h, 1, ['Puesto', 'ID pasaporte', 'Nombre', 'OGX', 'Cluny', 'Mossy', 'Cacao Butter', 'Puntaje total', 'Partidas']);
+  if (r.length) {
+    var filas = r.map(function (u, i) { return [i + 1, u.id, u.nombre].concat(MARCAS.map(function (m) { return u.mejor[m] === undefined ? '' : u.mejor[m]; })).concat([u.total, u.partidas]); });
+    h.getRange(2, 1, filas.length, 9).setValues(filas);
+    h.getRange(2, 4, filas.length, 5).setNumberFormat('#,##0'); h.getRange(2, 1, filas.length, 1).setHorizontalAlignment('center'); h.getRange(2, 4, filas.length, 6).setHorizontalAlignment('center');
+    h.getRange(2, 8, filas.length, 1).setFontWeight('bold').setBackground('#E8EFFF');
+  }
+  h.setColumnWidth(1, 60); h.setColumnWidth(2, 110); h.setColumnWidth(3, 200); h.setColumnWidths(4, 6, 105);
+  h.getRange('K1').setValue('Mejor puntaje por marca. Total = suma de los 4 mejores. Empate: gana quien lo logró antes.').setFontColor('#6B7A99');
+}
+
+/** Hoja "Finalistas": quienes completaron al menos N sellos de marca (por defecto 4), ordenados por puntaje total de los juegos.
+ *  Cambia el mínimo en la celda B1 y se vuelve a calcular con el siguiente puntaje o sello. */
+function finalistas_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName('Finalistas') || ss.insertSheet('Finalistas');
+  var min = Number(h.getRange('B1').getValue()); if (!(min >= 1 && min <= 4)) min = 4;
+  var l = datos_().lista.filter(function (u) { return u.sellos >= min; })
+    .sort(function (a, b) { return (b.total - a.total) || (a.fcompleto - b.fcompleto) || String(a.nombre).localeCompare(String(b.nombre)); });
+  h.clear(); h.setFrozenRows(3);
+  h.getRange('A1').setValue('Mínimo de sellos de marca:').setFontWeight('bold'); h.getRange('B1').setValue(min).setBackground('#FFF1D6').setFontWeight('bold').setHorizontalAlignment('center');
+  h.getRange('C1').setValue('Cambia este número (1 a 4). Se actualiza con el próximo puntaje o sello. Orden: puntaje total de los juegos; empate gana quien completó antes.').setFontColor('#6B7A99');
+  h.getRange('A2').setValue('Personas que cumplen:').setFontColor('#6B7A99'); h.getRange('B2').setValue(l.length).setHorizontalAlignment('center').setFontColor('#6B7A99');
+  encabezado_(h, 3, ['Puesto', 'ID pasaporte', 'Nombre', 'Correo', 'Teléfono', 'Sellos completos', 'Puntaje total juegos', 'Completó el', 'Partidas']);
+  if (l.length) {
+    var filas = l.map(function (u, i) { return [i + 1, u.id, u.nombre, u.correo, u.telefono, u.sellos, u.total, u.fcompleto ? new Date(u.fcompleto) : '', u.partidas]; });
+    h.getRange(4, 1, filas.length, 9).setValues(filas);
+    h.getRange(4, 5, filas.length, 1).setNumberFormat('@');
+    h.getRange(4, 7, filas.length, 1).setNumberFormat('#,##0').setFontWeight('bold').setBackground('#E8EFFF');
+    h.getRange(4, 8, filas.length, 1).setNumberFormat('dd/mm/yyyy hh:mm');
+    h.getRange(4, 1, filas.length, 1).setHorizontalAlignment('center'); h.getRange(4, 6, filas.length, 4).setHorizontalAlignment('center');
+  }
+  h.setColumnWidth(1, 150); h.setColumnWidth(2, 110); h.setColumnWidth(3, 200); h.setColumnWidth(4, 220); h.setColumnWidth(5, 120); h.setColumnWidths(6, 4, 115);
+}
+
 /** Ejecutar una vez a mano: crea las hojas, la hoja Cuentas y la hoja Resumen. */
 function preparar() {
   Object.keys(HOJAS).forEach(hoja_);
-  cuentas_();
+  cuentas_(); ranking_(); finalistas_();
   var ss = SpreadsheetApp.getActiveSpreadsheet(), r = ss.getSheetByName('Resumen') || ss.insertSheet('Resumen');
   r.clear();
   r.getRange('A1:B1').setValues([['Marca-actividad', 'Sellos']]);
