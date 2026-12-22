@@ -16,12 +16,25 @@
         var op = T.cola[0];
         if (!op) { busy = false; return Promise.resolve(); }
         return post(op).then(function (r) {
-          if (r && (r.ok || r.error === 'existe_id')) { T.shift(); return paso(); }
-          if (r && r.error) { T.shift(); return paso(); }
+          if (r && r.ok) { T.shift(); return paso(); }
+          var e = r && r.error;
+          /* el servidor no tiene la cuenta (p. ej. se borró la fila de la hoja): se vuelve a crear y se reintenta esta operación */
+          if (e === 'no_existe' && T.cuenta && (op.rr = (op.rr || 0) + 1) <= 2) return A.reparar().then(paso);
+          /* errores definitivos: se descarta; cualquier otro (servidor ocupado, etc.) queda en cola para reintentar */
+          if (e && ['sin_intentos', 'datos_invalidos', 'existe_id', 'correo_existe', 'id_invalido', 'accion_invalida', 'no_existe'].indexOf(e) >= 0) { T.shift(); return paso(); }
+          if (e && (op.n = (op.n || 0) + 1) > 8) { T.shift(); return paso(); }
           busy = false;
         }).catch(function () { busy = false; });
       }
       return paso();
+    },
+    /* si el servidor perdió la cuenta de este teléfono: la crea de nuevo y reenvía la mejor partida de cada juego */
+    reparar: function () {
+      var c = T.cuenta; if (!c || !C.URL) return Promise.resolve();
+      return post({ accion: 'registrar', id: c.id, nombre: c.nombre, correo: c.correo, telefono: c.telefono }).then(function (r) {
+        if (!r || !r.ok) return;
+        var j = T.juegosLocal(); Object.keys(j).forEach(function (m) { if (j[m] > 0 && !T.cola.some(function (o) { return o.accion === 'puntaje' && o.marca === m; })) T.push({ accion: 'puntaje', id: c.id, marca: m, puntaje: j[m], origen: T.prueba() ? 'prueba' : 'app', t: Date.now() }); });
+      }).catch(function () {});
     },
     enviar: function (op) { op.t = Date.now(); T.push(op); return A.flush(); },
     registrar: function (c) { return post({ accion: 'registrar', id: c.id, nombre: c.nombre, correo: c.correo, telefono: c.telefono }); },

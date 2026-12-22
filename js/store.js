@@ -11,6 +11,7 @@
     get cuenta() { return S.cuenta; },
     get sellos() { return S.sellos; },
     get cola() { return S.cola; },
+    juegosLocal: function () { return S.juegos || {}; },
     setCuenta: function (c) { S.cuenta = c; save(); },
     logout: function () { S = { cuenta: null, sellos: {}, cola: [], est: {}, juegos: {}, intentos: {}, pegados: {} }; save(); },
     /* el servidor manda cuántas partidas lleva cada juego: se usa el mayor para no regalar intentos al cambiar de teléfono */

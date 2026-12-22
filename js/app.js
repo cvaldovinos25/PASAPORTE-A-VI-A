@@ -247,7 +247,7 @@
   function guardarAcceso() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
   function syncEstado() {
     if (!API.activo() || !T.cuenta) return;
-    API.flush().then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); render(); } }).catch(function () {});
+    API.estado(T.cuenta.id).then(function (r) { return r && r.error === 'no_existe' ? API.reparar() : null; }).catch(function () {}).then(function () { return API.flush(); }).then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); render(); } }).catch(function () {});
   }
 
   /* ---------- actividades ---------- */

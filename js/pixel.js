@@ -103,17 +103,17 @@
 
   /* ---------- escenas de fondo (baja resolución, se ven escaladas sin suavizado) ---------- */
   var ESC = {
-    ogx: { bandas: ['#04202F', '#0A4A6B', '#0E8A9C', '#2FD0C0', '#FFB36B', '#FF7AA8'], astro: { c: '#FFE27A', x: .74, y: .2, r: 9 }, estrellas: 50, nubes: ['#7FE6E0', '#FFB3C8'], edif: ['#0B4A63', '#06293C'], vent: '#FFE27A', agua: 0, neon: ['#FFE27A', '#FF6BC8', '#7DF9FF'] },
-    cluny: { bandas: ['#2A1B8C', '#3B4BE0', '#2F8BFF', '#5CC8FF', '#FF9EDB'], astro: { c: '#FFE36B', x: .5, y: .4, r: 10 }, estrellas: 30, nubes: ['#FFB3E6', '#C58CFF'], edif: ['#3A3FB8', '#1A1D78'], vent: '#7DF9FF', agua: 1, puente: '#FF5CC0', neon: ['#7DF9FF', '#FF6BC8', '#FFE36B'] },
-    mossy: { bandas: ['#6A4CF0', '#A877FF', '#FF9BD6', '#FFC5A3', '#9BF0E6'], astro: { c: '#FFF1C9', x: .22, y: .17, r: 8 }, estrellas: 26, nubes: ['#FFD6F0', '#C9B3FF'], edif: ['#7B5FD0', '#4D3A9E'], vent: '#FFF0FF', agua: 0, colinas: true, neon: ['#FFFFFF', '#FF6BC8', '#7DF9FF'] },
-    cacao: { bandas: ['#1A0B3D', '#5B1B7A', '#C23A8F', '#FF7A6B', '#FFC27A'], astro: { c: '#FFD36B', x: .76, y: .2, r: 10 }, estrellas: 50, nubes: ['#FF9AA8', '#C45A9C'], edif: ['#6B2370', '#35103F'], vent: '#FFD36B', agua: 0, colinas: true, neon: ['#FFD36B', '#FF6BC8', '#FFFFFF'] }
+    ogx: { bandas: ['#0B4F5C', '#127A86', '#2FA3AA'], astro: { c: '#E8F7F2', x: .76, y: .16, r: 6 }, estrellas: 10, nubes: ['#5FC2C2', '#8ADBD6'], edif: ['#0F6672', '#0A4E59'], vent: '#BFEFEA', agua: 0, neon: ['#BFEFEA', '#BFEFEA', '#FFFFFF'], poca: 1 },
+    cluny: { bandas: ['#1D56D6', '#3A7DF0', '#74ADFF'], astro: { c: '#FFF1B8', x: .5, y: .34, r: 7 }, estrellas: 8, nubes: ['#BFD9FF', '#E4F0FF'], edif: ['#2F67DC', '#1F4DB8'], vent: '#DCEBFF', agua: 1, puente: '#FF8AC4', neon: ['#DCEBFF', '#DCEBFF', '#FFFFFF'], poca: 1 },
+    mossy: { bandas: ['#8F7BEA', '#B9A6F5', '#93DCDB'], astro: { c: '#FFF6D6', x: .22, y: .16, r: 6 }, estrellas: 0, nubes: ['#E6DEFF', '#FFFFFF'], edif: ['#8672DA', '#6B58C2'], vent: '#F4EFFF', agua: 0, colinas: true, neon: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], poca: 1 },
+    cacao: { bandas: ['#8E3F5C', '#C0647A', '#E79A9E'], astro: { c: '#FFE2C0', x: .76, y: .16, r: 6 }, estrellas: 8, nubes: ['#E48F9B', '#F4B8BA'], edif: ['#7A3350', '#5E263F'], vent: '#FFD9B8', agua: 0, colinas: true, neon: ['#FFD9B8', '#FFD9B8', '#FFFFFF'], poca: 1 }
   };
   function rng(s) { return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
   PX.escena = function (id, W, H, S) {
     var cfg = ESC[id], lw = Math.ceil(W / S), lh = Math.ceil(H / S), c = cv(lw, lh), x = c.getContext('2d'), R = rng(id.length * 977 + 13);
     x.imageSmoothingEnabled = false;
     var est = [], i; for (i = 0; i < cfg.estrellas; i++) est.push({ x: Math.floor(R() * lw), y: Math.floor(R() * lh * .55), f: R() * 6 });
-    var nub = []; for (i = 0; i < 5; i++) nub.push({ x: R() * lw, y: lh * (.08 + R() * .32), v: 1.2 + R() * 2.6, s: 7 + Math.floor(R() * 8), d: i % 2 });
+    var nub = []; for (i = 0; i < 3; i++) nub.push({ x: R() * lw, y: lh * (.08 + R() * .32), v: 1.2 + R() * 2.6, s: 7 + Math.floor(R() * 8), d: i % 2 });
     /* capa estática: cielo con tramado + siluetas */
     var st = cv(lw, lh), sx = st.getContext('2d'), nb = cfg.bandas.length;
     cfg.bandas = cfg.bandas.map(function (b) { return b.length > 7 ? b.substr(0, 7) : b; });
@@ -123,13 +123,13 @@
       sx.fillStyle = col; sx.fillRect(0, y, lw, 1);
       if (b0 < nb - 1 && fr > .3 && fr <= .5) { sx.fillStyle = cfg.bandas[b0 + 1]; for (var xx = (y % 2); xx < lw; xx += 2) sx.fillRect(xx, y, 1, 1); }
     }
-    if (cfg.astro) { var a = cfg.astro, ax = Math.round(a.x * lw), ay = Math.round(a.y * lh); sx.globalAlpha = .18; sx.fillStyle = a.c; for (var q0 = -a.r - 5; q0 <= a.r + 5; q0++) for (var p0 = -a.r - 5; p0 <= a.r + 5; p0++) if (p0 * p0 + q0 * q0 <= (a.r + 5) * (a.r + 5) && (p0 + q0) % 2 === 0) sx.fillRect(ax + p0, ay + q0, 1, 1); sx.globalAlpha = 1; sx.fillStyle = PX.mix(a.c, cfg.bandas[1], .55); sx.fillRect(ax - a.r - 1, ay - 2, a.r * 2 + 2, 4); for (var q = -a.r; q <= a.r; q++) for (var p = -a.r; p <= a.r; p++) if (p * p + q * q <= a.r * a.r) { sx.fillStyle = (p + q > a.r * .5) ? PX.mix(a.c, '#C98A2B', .35) : a.c; sx.fillRect(ax + p, ay + q, 1, 1); } }
+    if (cfg.astro) { var a = cfg.astro, ax = Math.round(a.x * lw), ay = Math.round(a.y * lh); sx.globalAlpha = 0; sx.fillStyle = a.c; for (var q0 = -a.r - 5; q0 <= a.r + 5; q0++) for (var p0 = -a.r - 5; p0 <= a.r + 5; p0++) if (p0 * p0 + q0 * q0 <= (a.r + 5) * (a.r + 5) && (p0 + q0) % 2 === 0) sx.fillRect(ax + p0, ay + q0, 1, 1); sx.globalAlpha = 1; sx.fillStyle = PX.mix(a.c, cfg.bandas[1], .55); sx.fillRect(ax - a.r - 1, ay - 2, a.r * 2 + 2, 4); for (var q = -a.r; q <= a.r; q++) for (var p = -a.r; p <= a.r; p++) if (p * p + q * q <= a.r * a.r) { sx.fillStyle = (p + q > a.r * .5) ? PX.mix(a.c, '#C98A2B', .35) : a.c; sx.fillRect(ax + p, ay + q, 1, 1); } }
     var base = Math.round(lh * .72);
     function edificios(col, vent, minH, maxH, seed, luz) {
       var Rr = rng(seed), px0 = -2; sx.fillStyle = col;
       while (px0 < lw) { var bw = 8 + Math.floor(Rr() * 11), bh = minH + Math.floor(Rr() * (maxH - minH)); sx.fillStyle = col; sx.fillRect(px0, base - bh, bw, bh + 40);
         if (Rr() > .55) sx.fillRect(px0 + 2, base - bh - 3, 3, 3);
-        for (var wy = base - bh + 3; wy < base - 3; wy += 4) for (var wx = px0 + 2; wx < px0 + bw - 2; wx += 3) if (Rr() > (luz ? .5 : .78)) { sx.fillStyle = luz ? cfg.neon[Math.floor(Rr() * 3)] : vent; sx.globalAlpha = luz ? .95 : .35; sx.fillRect(wx, wy, 2, 2); sx.globalAlpha = 1; }
+        for (var wy = base - bh + 3; wy < base - 3; wy += 4) for (var wx = px0 + 2; wx < px0 + bw - 2; wx += 3) if (Rr() > (luz ? .82 : .9)) { sx.fillStyle = luz ? cfg.neon[Math.floor(Rr() * 3)] : vent; sx.globalAlpha = luz ? .95 : .35; sx.fillRect(wx, wy, 2, 2); sx.globalAlpha = 1; }
         px0 += bw + (Rr() > .7 ? 1 : 0); }
     }
     if (cfg.colinas) { for (var l = 0; l < 2; l++) { sx.fillStyle = cfg.edif[l]; for (var hx = 0; hx < lw; hx++) { var hh = Math.round(Math.sin(hx / (14 + l * 9) + l * 2) * 6 + (l ? 16 : 24)); sx.fillRect(hx, base - hh, 1, hh + 40); } } }
@@ -141,7 +141,7 @@
     sx.fillStyle = cfg.edif[1]; sx.fillRect(0, base, lw, lh - base);
     if (cfg.agua) { for (var wy2 = base + 2; wy2 < lh; wy2 += 3) { sx.fillStyle = (wy2 / 3 | 0) % 2 ? '#2F7BF2' : '#4C97F7'; sx.fillRect(0, wy2, lw, 1); } }
     var nubes = cfg.nubes.map(function (cc, k) { return PX.make(24, 12, function (P) { P.e(8, 8, 7, 4, cc); P.e(14, 6, 6, 5, cc); P.e(19, 8, 5, 3.5, cc); P.f(function (i, j) { return j >= 9; }, k ? PX.mix(cc, '#335', .1) : cc); }); });
-    var tt = 0, bri = [], fug = null, nf = 2.5; for (i = 0; i < 16; i++) bri.push({ x: R() * lw, y: R() * lh, v: 4 + R() * 8, f: R() * 6, c: cfg.neon[i % 3] });
+    var tt = 0, bri = [], fug = null, nf = 1e9; for (i = 0; i < 0; i++) bri.push({ x: R() * lw, y: R() * lh, v: 4 + R() * 8, f: R() * 6, c: cfg.neon[i % 3] });
     return {
       c: c, lw: lw, lh: lh,
       frame: function (dt) {

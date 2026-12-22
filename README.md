@@ -50,3 +50,7 @@ Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese
 - El Apps Script no autentica a quien envía: quien conozca un ID podría enviar sellos. Para más control, valida en caja o agrega un código por sticker.
 - No funciona dentro de navegadores integrados (Instagram, WhatsApp, TikTok): abrir en Chrome o Safari.
 - Probado con navegador automatizado y cámara simulada; falta probar en teléfonos reales.
+
+## Sincronización con la hoja
+
+Si el servidor no encuentra la cuenta de un teléfono (por ejemplo, porque se borró su fila en la hoja Personas), la app la vuelve a crear sola al abrirse y reenvía la mejor partida de cada juego. Los errores temporales del servidor (por ejemplo, si estaba ocupado) ya no descartan los puntajes: quedan en cola y se reintentan.
