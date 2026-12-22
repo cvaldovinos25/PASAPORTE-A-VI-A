@@ -21,7 +21,7 @@ Al jugar por primera vez una marca se gana su sticker virtual. Al escanear el pa
 En la pestaña Juegos, la tarjeta "Mi ranking" muestra el puesto de la persona (Juegos: suma de su mejor partida por marca; General: juegos más compras), su puesto en cada marca y el top 10 con nombres abreviados (nunca correo ni teléfono). Lo entrega `?accion=ranking&id=` del Apps Script (`rankingDe_`, que usa la misma lógica `calcular_` que las hojas de ranking). Siempre muestra el top 10 por puntaje total de los juegos. Se actualiza al abrir la pestaña (máx. cada 20 s) y tras cada partida. Cada consulta lee las hojas completas: con muchos miles de cuentas conviene cachearla.
 
 ## Juegos
-`js/juegos.js` trae 4 juegos sin internet, de 0 a 600 puntos: OGX Escudo, Cluny Barrera, Mossy Rulos y Cocoa Butter Memo. Diseño plano y minimalista con la paleta y el logo de cada Key Visual (`img/marcas/`), música de fondo y sonidos sintetizados con WebAudio (sin archivos; botón de silencio recordado), cuenta regresiva, mensajes durante la partida, resultado con estrellas, récord y confeti. Nombres y textos de ayuda en `JUEGOS` de `js/config.js`. Cada cuenta tiene 2 intentos por juego (el servidor también lo exige) y cuenta la mejor partida.
+`js/juegos.js` trae 4 juegos sin internet, de 0 a 600 puntos: OGX Escudo, Cluny Barrera, Mossy Rulos y Cocoa Butter Memo. Estilo pixel art (`js/pixel.js`, `css/pixel.css`) con la paleta y el logo de cada Key Visual (`img/marcas/`). La música de fondo de cada juego es un MP3 en `audio/` (`ogx.mp3`, `cluny.mp3`, `mossy.mp3`, `cacao.mp3`; para cambiar una pista reemplaza el archivo, o edita `TR` en `js/juegos.js`) y se precarga al abrir el juego; si no carga, suena una melodía sintetizada. Los efectos de sonido se sintetizan con WebAudio. Botón de silencio recordado, cuenta regresiva, mensajes durante la partida, resultado con estrellas, récord y confeti. Nombres y textos de ayuda en `JUEGOS` de `js/config.js`. Cada cuenta tiene 2 intentos por juego (el servidor también lo exige) y cuenta la mejor partida.
 
 ## Publicar
 1. Sube el CONTENIDO de la carpeta `pasaporte/` a la raíz del repositorio (no la carpeta misma).
@@ -34,10 +34,13 @@ En la pestaña Juegos, la tarjeta "Mi ranking" muestra el puesto de la persona (
 ## Modo prueba
 Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese modo funcionan los enlaces `?a=marca-actividad` y `?p=ID`. Sin modo prueba están desactivados (si no, compartir un enlace regalaría actividades).
 
-## Pasaporte impreso y reconocimiento de cámara
-- `targets/pasaporte-y-stickers.mind` es el reconocimiento de la cámara: objetivo 0 = página interior del pasaporte, 1 a 8 = stickers en el orden de `STICKERS` (js/config.js). Si cambias el diseño impreso del interior o de los stickers, hay que volver a compilarlo y revisar `PAGINA.sellos` y `PAGINA.stickers`.
-- Los archivos de diseño (PSD, PDF de impresión, hoja de stickers y generadores) se entregan aparte y no forman parte del sitio.
-- Imprime con tinta/barniz resistente y superficie mate.
+## Pasaporte impreso (A4) y stickers
+- Formato: A4 horizontal (297 x 210 mm) impreso a doble cara y doblado por la mitad = pasaporte A5 cerrado. Archivo: `imprimible/pasaporte-A4.pdf` (página 1 = exterior: contraportada | portada; página 2 = interior). Imprime a 100% (sin ajustar a la página), doble cara, **voltear por el borde corto**. Haz una prueba con una hoja: la portada debe quedar por detrás de la página interior izquierda.
+- Interior: por marca 1 hueco grande para el sello (50 mm, lo proyecta la app) y 2 huecos de sticker de 28 mm (Juego y Compra). `imprimible/hoja-stickers-A4.pdf` trae los 8 stickers de 27 mm para papel adhesivo.
+- Todo se genera con `python3 tools/gen_pagina.py` (interior, exterior, PDF y `targets/pagina-pasaporte.jpg`), `tools/gen_stickers.py` y `tools/gen_hoja_stickers.py`. `tools/qr-pasaporte.png` es el QR de la contraportada. Con `--psd` se exportan además los PSD por capas.
+- `tools/compilar.html` compila la página interior y los stickers al `.mind` (`targets/pasaporte-y-stickers.mind`). Objetivo 0 = página interior, 1 a 8 = stickers en el orden de `STICKERS`. **Si cambias el interior o los stickers, hay que volver a compilar el `.mind`** y revisar `PAGINA.sellos` en `js/config.js`.
+- Los stickers actuales son diseños de prueba con mucho detalle para que la cámara los reconozca: si pones arte final, conserva el detalle y el contraste.
+- Imprime con tinta/barniz resistente y superficie mate (ver recomendaciones de materiales aparte).
 
 ## Cámara y realidad aumentada
 - La cámara se pide en alta resolución (hasta 1080 x 1920); el seguimiento trabaja sobre una copia reducida para no perder velocidad. La vista de cámara ocupa toda la pantalla, como la cámara del teléfono, y pide a la cámara la misma proporción de la pantalla para no recortar de más.

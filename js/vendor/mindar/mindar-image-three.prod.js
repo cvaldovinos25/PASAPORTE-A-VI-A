@@ -13611,15 +13611,23 @@ class Zb {
         this.ui.showCompatibility(), t();
         return;
       }
-      const a = {
-        audio: !1,
-        video: { width: { ideal: innerWidth < innerHeight ? 1080 : 1920 }, height: { ideal: innerWidth < innerHeight ? 1920 : 1080 }, aspectRatio: { ideal: (this.container.clientWidth || innerWidth) / (this.container.clientHeight || innerHeight) }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] }
+      /* PV: prueba varias resoluciones hasta obtener una imagen con la misma orientación que la pantalla (en iPhone la primera puede llegar horizontal) */
+      const pvP = innerWidth < innerHeight;
+      const pvSets = pvP ? [{ width: { ideal: 1080 }, height: { ideal: 1920 } }, { width: { ideal: 720 }, height: { ideal: 1280 } }, { width: { ideal: 1080 }, height: { ideal: 1920 }, aspectRatio: { ideal: 9 / 16 } }, { width: { ideal: 480 }, height: { ideal: 640 } }, {}]
+        : [{ width: { ideal: 1920 }, height: { ideal: 1080 } }, { width: { ideal: 1280 }, height: { ideal: 720 } }, {}];
+      const pvTry = async (n) => {
+        const a = { audio: !1, video: Object.assign({ frameRate: { ideal: 30 } }, pvSets[n]) };
+        this.shouldFaceUser ? this.userDeviceId ? a.video.deviceId = { exact: this.userDeviceId } : a.video.facingMode = "user" : this.environmentDeviceId ? a.video.deviceId = { exact: this.environmentDeviceId } : a.video.facingMode = "environment";
+        let r;
+        try { r = await navigator.mediaDevices.getUserMedia(a); } catch (err) { if (n < pvSets.length - 1) return pvTry(n + 1); throw err; }
+        const ready = new Promise((res) => this.video.addEventListener("loadedmetadata", res, { once: true }));
+        this.video.srcObject = r; await ready; await new Promise((res) => setTimeout(res, 120));
+        const vw = this.video.videoWidth, vh = this.video.videoHeight, ok = pvP ? vh >= vw : vw >= vh;
+        console.log("PV camara", n, vw + "x" + vh, ok);
+        if (!ok && n < pvSets.length - 1) { r.getTracks().forEach((q) => q.stop()); this.video.srcObject = null; return pvTry(n + 1); }
+        this.video.setAttribute("width", this.video.videoWidth), this.video.setAttribute("height", this.video.videoHeight);
       };
-      this.shouldFaceUser ? this.userDeviceId ? a.video.deviceId = { exact: this.userDeviceId } : a.video.facingMode = "user" : this.environmentDeviceId ? a.video.deviceId = { exact: this.environmentDeviceId } : a.video.facingMode = "environment", navigator.mediaDevices.getUserMedia(a).then((r) => {
-        this.video.addEventListener("loadedmetadata", () => {
-          this.video.setAttribute("width", this.video.videoWidth), this.video.setAttribute("height", this.video.videoHeight), e();
-        }), this.video.srcObject = r;
-      }).catch((r) => {
+      pvTry(0).then(() => e()).catch((r) => {
         console.log("getUserMedia error", r), t();
       });
     });
