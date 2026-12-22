@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '31',
+  VERSION: '32',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',

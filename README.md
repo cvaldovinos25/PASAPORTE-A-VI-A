@@ -56,3 +56,7 @@ Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese
 Si el servidor no encuentra la cuenta de un teléfono (por ejemplo, porque se borró su fila en la hoja Personas), la app la vuelve a crear sola al abrirse y reenvía la mejor partida de cada juego. Los errores temporales del servidor no descartan los puntajes: quedan en cola y se reintentan.
 
 Si el ranking de la app no carga ("No pudimos cargar el ranking"), lo más probable es que la implementación del Apps Script sea una versión antigua. Abre en el navegador `URL_DE_LA_APP/exec?accion=ranking&id=TU_ID`: debe responder con `"juegos"` y `"general"`. Si responde solo `{"ok":true,"servicio":"pasaporte-vina"}`, en Apps Script usa Implementar > Administrar implementaciones > lápiz > Versión: Nueva versión > Implementar.
+
+## Menú y tarjeta de inicio
+
+El menú inferior tiene Inicio, Marcas, Juegos, Ranking y Escanear. La tarjeta del pasaporte en Inicio se da vuelta al tocarla o deslizarla; su reverso es la imagen `img/pasaporte-reverso.jpg` (reemplázala para cambiarlo).
