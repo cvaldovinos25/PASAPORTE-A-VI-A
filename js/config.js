@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '27',
+  VERSION: '28',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
@@ -48,9 +48,9 @@ window.PV = {
      sellos: posición de cada sello como fracción de la página (x, y desde la esquina superior izquierda) y giro en grados,
      en el mismo orden de MARCAS. tamano: ancho del sello como fracción del ancho de la página. */
   PAGINA: {
-    mind: 'targets/pasaporte-y-stickers.mind', /* objetivo 0 = página; 1 a 8 = stickers en el orden de STICKERS */ ancho: 1472, alto: 1041, tamano: .17, tamanoSticker: .091,
+    mind: 'targets/pasaporte.mind', /* un solo objetivo: la página (más rápido de seguir) */ ancho: 1472, alto: 1041, tamano: .17, tamanoSticker: .091,
     /* huecos de sticker respecto al centro del sello (fracción del ancho): [Juego, Compra] */
-    stickers: [{ dx: .151, dy: .0095 }, { dx: .2647, dy: .0095 }], fondoSello: true, /* disco blanco bajo el sello para que se lea sobre cualquier arte; pon false si la zona es clara */
+    stickers: [{ dx: .151, dy: .0095 }, { dx: .2647, dy: .0095 }], fondoSello: false, /* el sello se proyecta como tinta sobre el papel; pon true para ponerle un disco blanco debajo */
     sellos: [{ x: .127, y: .339, r: -3 }, { x: .127, y: .726, r: 3 }, { x: .627, y: .339, r: 4 }, { x: .627, y: .726, r: -4 }]
   },
   /* Stickers redondos (uno por actividad): la cámara los reconoce por su diseño, sin QR. Orden = objetivos 1 a 8 del .mind (tools/gen_stickers.py). */

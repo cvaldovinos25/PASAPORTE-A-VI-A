@@ -1,6 +1,6 @@
 # Pasaporte a Viña (Salcobrand)
 
-App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara reconoce el pasaporte impreso y los stickers por su diseño (sin QR) con MindAR.
+App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara reconoce la página del pasaporte impreso por su diseño (sin QR) con MindAR y proyecta encima los sellos y stickers digitales.
 
 ## Reglas actuales
 - Sello de marca = jugar el juego virtual de la marca (2 intentos, cuenta la mejor partida). Ya no hay historias en redes.
@@ -34,22 +34,19 @@ En la pestaña Juegos, la tarjeta "Mi ranking" muestra el puesto de la persona (
 ## Modo prueba
 Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese modo funcionan los enlaces `?a=marca-actividad` y `?p=ID`. Sin modo prueba están desactivados (si no, compartir un enlace regalaría actividades).
 
-## Pasaporte impreso (A4) y stickers
-- Formato: A4 horizontal (297 x 210 mm) impreso a doble cara y doblado por la mitad = pasaporte A5 cerrado. Archivo: `imprimible/pasaporte-A4.pdf` (página 1 = exterior: contraportada | portada; página 2 = interior). Imprime a 100% (sin ajustar a la página), doble cara, **voltear por el borde corto**. Haz una prueba con una hoja: la portada debe quedar por detrás de la página interior izquierda.
-- Interior: por marca 1 hueco grande para el sello (50 mm, lo proyecta la app) y 2 huecos de sticker de 28 mm (Juego y Compra). `imprimible/hoja-stickers-A4.pdf` trae los 8 stickers de 27 mm para papel adhesivo.
-- Todo se genera con `python3 tools/gen_pagina.py` (interior, exterior, PDF y `targets/pagina-pasaporte.jpg`), `tools/gen_stickers.py` y `tools/gen_hoja_stickers.py`. `tools/qr-pasaporte.png` es el QR de la contraportada. Con `--psd` se exportan además los PSD por capas.
-- `tools/compilar.html` compila la página interior y los stickers al `.mind` (`targets/pasaporte-y-stickers.mind`). Objetivo 0 = página interior, 1 a 8 = stickers en el orden de `STICKERS`. **Si cambias el interior o los stickers, hay que volver a compilar el `.mind`** y revisar `PAGINA.sellos` en `js/config.js`.
-- Los stickers actuales son diseños de prueba con mucho detalle para que la cámara los reconozca: si pones arte final, conserva el detalle y el contraste.
-- Imprime con tinta/barniz resistente y superficie mate (ver recomendaciones de materiales aparte).
+## Pasaporte impreso y reconocimiento de cámara
+
+- La cámara reconoce la página interior del pasaporte (`targets/pasaporte.mind`). Si cambias el diseño impreso del interior, hay que volver a compilar ese archivo con la nueva imagen de la página.
+- Los stickers digitales son `img/stickers/{marca}-{juego|compra}.png` (PNG con fondo transparente, diseños de prueba): puedes reemplazarlos por el arte final con el mismo nombre. Los stickers físicos son solo coleccionables.
 
 ## Cámara y realidad aumentada
 - La cámara se pide en alta resolución (hasta 1080 x 1920); el seguimiento trabaja sobre una copia reducida para no perder velocidad. La vista de cámara ocupa toda la pantalla, como la cámara del teléfono, y pide a la cámara la misma proporción de la pantalla para no recortar de más.
 - Parámetros de seguimiento en `js/ar-mindar.js` (`filterMinCF`, `filterBeta`, `warmupTolerance`, `missTolerance`): menos `filterMinCF` = menos temblor; más `filterBeta` = sigue mejor los movimientos rápidos.
-- Se proyectan, por marca: un sticker de Juego y uno de Compra en sus huecos (cada uno con animación de pegado la primera vez) y el sello grande. Posiciones en `PAGINA.sellos` y `PAGINA.stickers` (js/config.js).
+- Se proyectan, por marca: un sticker de Juego y uno de Compra en sus huecos (animación de pegado la primera vez, luego un brillo tipo holograma que los cruza de vez en cuando) y el sello grande, dibujado como tinta con grano y desgaste (`PV_STAMP.ink` en `js/stamps.js`), que se estampa con un golpe y salpicadura de tinta la primera vez. Al volver a ver la página, cada sello y sticker da un pequeño latido. El movimiento se interpola a la velocidad de la pantalla para seguir la hoja sin saltos (`SUAV` en `js/ar-mindar.js`). Posiciones en `PAGINA.sellos` y `PAGINA.stickers` (js/config.js).
 - El estado "pegado" se guarda en el dispositivo (`pegados`): para ver la animación otra vez, usa otro navegador o una ventana de incógnito con la misma cuenta.
 
 ## Limitaciones conocidas
-- Un sticker se reconoce por su diseño: una foto del sticker también funciona. El servidor impide repetir una actividad por pasaporte, pero no distingue sticker real de foto.
+- El servidor impide repetir una actividad por pasaporte.
 - El Apps Script no autentica a quien envía: quien conozca un ID podría enviar sellos. Para más control, valida en caja o agrega un código por sticker.
 - No funciona dentro de navegadores integrados (Instagram, WhatsApp, TikTok): abrir en Chrome o Safari.
 - Probado con navegador automatizado y cámara simulada; falta probar en teléfonos reales.

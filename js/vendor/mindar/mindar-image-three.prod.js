@@ -13635,8 +13635,8 @@ class Zb {
   _startAR() {
     return new Promise(async (e, t) => {
       const a = this.video;
-      /* PV: la imagen que se ve es la de la cámara en alta resolución, pero el seguimiento trabaja sobre una copia reducida (lado largo 1280): igual de rápido que antes */
-      const pvS = Math.min(1, 1280 / Math.max(a.videoWidth, a.videoHeight)), pvW = Math.round(a.videoWidth * pvS), pvH = Math.round(a.videoHeight * pvS);
+      /* PV: la imagen que se ve es la de la cámara en alta resolución, pero el seguimiento trabaja sobre una copia reducida (lado largo 960): igual de rápido que antes */
+      const pvS = Math.min(1, 960 / Math.max(a.videoWidth, a.videoHeight)), pvW = Math.round(a.videoWidth * pvS), pvH = Math.round(a.videoHeight * pvS);
       if (pvS < 1) {
         this.trackCanvas = document.createElement("canvas"); this.trackCanvas.width = pvW; this.trackCanvas.height = pvH;
         const pvC = this.trackCanvas.getContext("2d", { alpha: false }), pvT = () => { pvC.drawImage(a, 0, 0, pvW, pvH); this._tr = requestAnimationFrame(pvT); }; pvT();
