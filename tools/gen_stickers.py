@@ -1,11 +1,12 @@
-"""Genera 12 stickers redondos (4 marcas x 3 actividades) con dibujo rico en detalle para que la cámara los reconozca.
+"""Genera 8 stickers redondos (4 marcas x 2: juego y compra) con dibujo rico en detalle para que la cámara los reconozca.
 Son diseños de PRUEBA: reemplázalos por el arte final (misma regla: mucho detalle y alto contraste, sin fondos lisos)."""
 import math, random, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 OUT=os.path.join(os.path.dirname(__file__),'..','targets','stickers'); os.makedirs(OUT,exist_ok=True)
+PRN=os.path.join(os.path.dirname(__file__),'..','imprimible','stickers'); os.makedirs(PRN,exist_ok=True)
 POP='/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 MARCAS={'ogx':('OGX',(123,92,255),(40,22,120)),'cluny':('CLUNY',(245,166,35),(150,70,10)),'mossy':('MOSSY',(34,160,107),(8,70,50)),'cacao':('CACAO BUTTER',(181,96,59),(90,38,20))}
-ACTS=['juego','social','compra']; S=1024
+ACTS=['juego','compra']; S=1024
 def glyph(d,act,cx,cy,r,col):
     w=max(6,int(r*.16))
     if act=='juego':   # mando
@@ -57,6 +58,8 @@ def make(mid,act,idx):
     # recorte circular sobre blanco
     m=Image.new('L',(S,S),0); ImageDraw.Draw(m).ellipse((cx-R,cy-R,cx+R,cy+R),fill=255); img.paste(bg,(0,0),m)
     ImageDraw.Draw(img).ellipse((cx-R,cy-R,cx+R,cy+R),outline=c2,width=10)
+    ra=img.convert('RGBA'); mm=Image.new('L',(S,S),0); ImageDraw.Draw(mm).ellipse((cx-R-5,cy-R-5,cx+R+5,cy+R+5),fill=255); ra.putalpha(mm)
+    ra.crop((cx-R-5,cy-R-5,cx+R+5,cy+R+5)).save(os.path.join(PRN,f'{mid}-{act}.png'))  # arte de impresion, fondo transparente
     img=img.resize((512,512),Image.LANCZOS); img.save(os.path.join(OUT,f'{mid}-{act}.png'))
 i=0
 for mid in MARCAS:

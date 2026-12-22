@@ -34,9 +34,12 @@ En la pestaña Juegos, la tarjeta "Mi ranking" muestra el puesto de la persona (
 ## Modo prueba
 Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese modo funcionan los enlaces `?a=marca-actividad` y `?p=ID`. Sin modo prueba están desactivados (si no, compartir un enlace regalaría actividades).
 
-## Stickers y página del pasaporte
-- `tools/gen_stickers.py` y `tools/gen_pagina.py` generan las imágenes; `tools/compilar.html` las compila al `.mind` (`targets/pasaporte-y-stickers.mind`). Objetivo 0 = página, 1 a 12 = stickers en el orden de `STICKERS`.
-- Si cambias el diseño de la página o de los stickers, vuelve a compilar el `.mind`.
+## Pasaporte impreso (A4) y stickers
+- Formato: A4 horizontal (297 x 210 mm) impreso a doble cara y doblado por la mitad = pasaporte A5 cerrado. Archivo: `imprimible/pasaporte-A4.pdf` (página 1 = exterior: contraportada | portada; página 2 = interior). Imprime a 100% (sin ajustar a la página), doble cara, **voltear por el borde corto**. Haz una prueba con una hoja: la portada debe quedar por detrás de la página interior izquierda.
+- Interior: por marca 1 hueco grande para el sello (50 mm, lo proyecta la app) y 2 huecos de sticker de 28 mm (Juego y Compra). `imprimible/hoja-stickers-A4.pdf` trae los 8 stickers de 27 mm para papel adhesivo.
+- Todo se genera con `python3 tools/gen_pagina.py` (interior, exterior, PDF y `targets/pagina-pasaporte.jpg`), `tools/gen_stickers.py` y `tools/gen_hoja_stickers.py`. `tools/qr-pasaporte.png` es el QR de la contraportada. Con `--psd` se exportan además los PSD por capas.
+- `tools/compilar.html` compila la página interior y los stickers al `.mind` (`targets/pasaporte-y-stickers.mind`). Objetivo 0 = página interior, 1 a 8 = stickers en el orden de `STICKERS`. **Si cambias el interior o los stickers, hay que volver a compilar el `.mind`** y revisar `PAGINA.sellos` en `js/config.js`.
+- Los stickers actuales son diseños de prueba con mucho detalle para que la cámara los reconozca: si pones arte final, conserva el detalle y el contraste.
 - Imprime con tinta/barniz resistente y superficie mate (ver recomendaciones de materiales aparte).
 
 ## Limitaciones conocidas

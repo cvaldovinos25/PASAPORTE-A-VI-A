@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '22',
+  VERSION: '23',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
@@ -48,11 +48,11 @@ window.PV = {
      sellos: posición de cada sello como fracción de la página (x, y desde la esquina superior izquierda) y giro en grados,
      en el mismo orden de MARCAS. tamano: ancho del sello como fracción del ancho de la página. */
   PAGINA: {
-    mind: 'targets/pasaporte-y-stickers.mind', /* objetivo 0 = página; 1 a 12 = stickers en el orden de STICKERS */ ancho: 1472, alto: 940, tamano: .14, fondoSello: true, /* disco blanco bajo el sello para que se lea sobre cualquier arte; pon false si la zona es clara */
-    sellos: [{ x: .111, y: .361, r: -4 }, { x: .111, y: .733, r: 4 }, { x: .611, y: .361, r: 5 }, { x: .611, y: .733, r: -5 }]
+    mind: 'targets/pasaporte-y-stickers.mind', /* objetivo 0 = página; 1 a 8 = stickers en el orden de STICKERS */ ancho: 1472, alto: 1041, tamano: .17, fondoSello: true, /* disco blanco bajo el sello para que se lea sobre cualquier arte; pon false si la zona es clara */
+    sellos: [{ x: .127, y: .339, r: -3 }, { x: .127, y: .726, r: 3 }, { x: .627, y: .339, r: 4 }, { x: .627, y: .726, r: -4 }]
   },
-  /* Stickers redondos (uno por actividad): la cámara los reconoce por su diseño, sin QR. Orden = objetivos 1 a 12 del .mind (tools/gen_stickers.py). */
-  STICKERS: ['ogx-juego', 'ogx-social', 'ogx-compra', 'cluny-juego', 'cluny-social', 'cluny-compra', 'mossy-juego', 'mossy-social', 'mossy-compra', 'cacao-juego', 'cacao-social', 'cacao-compra'],
+  /* Stickers redondos (uno por actividad): la cámara los reconoce por su diseño, sin QR. Orden = objetivos 1 a 8 del .mind (tools/gen_stickers.py). */
+  STICKERS: ['ogx-juego', 'ogx-compra', 'cluny-juego', 'cluny-compra', 'mossy-juego', 'mossy-compra', 'cacao-juego', 'cacao-compra'],
   STICKER_MS: 1000, /* tiempo que debe verse el sticker antes de validarlo */
   /* Preguntas frecuentes (seccion Ayuda en Inicio). Editable: [pregunta, respuesta]. */
   FAQ: [
