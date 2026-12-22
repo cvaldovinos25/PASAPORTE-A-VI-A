@@ -487,3 +487,13 @@ details[open] p{animation:rise .3s var(--ease) both}
 .tabs div{gap:2px;padding:6px}
 .tabs button{min-width:58px;padding:0 6px;font-size:10.5px}
 @media (orientation:landscape) and (max-height:560px){.tabs button{min-width:58px}}
+
+/* ---------- menú inferior: colores invertidos y más grande ---------- */
+.tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
+.tabs div{background:rgba(8,28,72,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:8px;gap:3px;box-shadow:0 14px 38px rgba(6,24,66,.5),0 0 0 1px rgba(255,255,255,.12)}
+.tabs button{height:64px;min-width:65px;padding:0 6px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.72);gap:3px}
+.tabs button svg{font-size:25px}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tabs button.on svg{color:var(--blue,#0B5FE0)}
+@media (max-width:350px){.tabs button{min-width:56px;font-size:10.5px}.tabs button svg{font-size:23px}}
+@media (orientation:landscape) and (max-height:560px){.tabs button{height:46px;min-width:62px}}
