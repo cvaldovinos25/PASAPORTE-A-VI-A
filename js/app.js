@@ -111,7 +111,8 @@
     if (!API.activo() || !T.cuenta) return;
     if (!force && Date.now() - RKT < 20000) return;
     RKT = Date.now(); RKERR = false;
-    API.flush().then(function () { return API.ranking(T.cuenta.id); }).then(function (r) { if (r && r.ok) { RK = r; RKERR = false; } else RKERR = true; pintaRank(); }).catch(function () { RKERR = true; pintaRank(); });
+    var lim = new Promise(function (_, no) { setTimeout(function () { no(new Error('tiempo')); }, 15000); });
+    Promise.race([API.flush().then(function () { return API.ranking(T.cuenta.id); }), lim]).then(function (r) { if (r && r.ok && r.juegos && r.general) { RK = r; RKERR = false; } else RKERR = true; pintaRank(); }).catch(function () { RKERR = true; pintaRank(); });
   }
   function rankHtml() {
     var h = '<div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Mi ranking</h2></div>';
@@ -119,6 +120,7 @@
     if (!API.activo()) return h + '<div class="rkmsg">El ranking está disponible cuando la app se conecta al servidor.</div>';
     if (!RK) return h + (RKERR ? '<div class="rkmsg">No pudimos cargar el ranking. <button class="lnk" id="rkRe">Reintentar</button></div>' : '<div class="rksk"><i></i><i></i><i></i></div>');
     var m = RK[RKTAB], i;
+    if (!m) return h + '<div class="rkmsg">No pudimos cargar el ranking. <button class="lnk" id="rkRe">Reintentar</button></div>';
     if (!m.pos) h += '<div class="rkmsg">' + (RKTAB === 'juegos' ? 'Juega tu primer juego para entrar al ranking.' : 'Juega o registra una compra para entrar al ranking.') + '</div>';
     else {
       var pct = Math.max(1, Math.ceil(m.pos / m.total * 100));

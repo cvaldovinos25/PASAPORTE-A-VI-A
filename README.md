@@ -53,4 +53,6 @@ Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese
 
 ## Sincronización con la hoja
 
-Si el servidor no encuentra la cuenta de un teléfono (por ejemplo, porque se borró su fila en la hoja Personas), la app la vuelve a crear sola al abrirse y reenvía la mejor partida de cada juego. Los errores temporales del servidor (por ejemplo, si estaba ocupado) ya no descartan los puntajes: quedan en cola y se reintentan.
+Si el servidor no encuentra la cuenta de un teléfono (por ejemplo, porque se borró su fila en la hoja Personas), la app la vuelve a crear sola al abrirse y reenvía la mejor partida de cada juego. Los errores temporales del servidor no descartan los puntajes: quedan en cola y se reintentan.
+
+Si el ranking de la app no carga ("No pudimos cargar el ranking"), lo más probable es que la implementación del Apps Script sea una versión antigua. Abre en el navegador `URL_DE_LA_APP/exec?accion=ranking&id=TU_ID`: debe responder con `"juegos"` y `"general"`. Si responde solo `{"ok":true,"servicio":"pasaporte-vina"}`, en Apps Script usa Implementar > Administrar implementaciones > lápiz > Versión: Nueva versión > Implementar.
