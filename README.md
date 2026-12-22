@@ -40,7 +40,7 @@ Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese
 - Imprime con tinta/barniz resistente y superficie mate.
 
 ## Cámara y realidad aumentada
-- La cámara se pide en alta resolución (hasta 1080 x 1920); el seguimiento trabaja sobre una copia reducida para no perder velocidad. La vista de cámara se ajusta completa (sin recorte ni zoom): puedes ver el pasaporte entero; si sobra espacio arriba o abajo se ve el fondo oscuro.
+- La cámara se pide en alta resolución (hasta 1080 x 1920); el seguimiento trabaja sobre una copia reducida para no perder velocidad. La vista de cámara ocupa toda la pantalla, como la cámara del teléfono, y pide a la cámara la misma proporción de la pantalla para no recortar de más.
 - Parámetros de seguimiento en `js/ar-mindar.js` (`filterMinCF`, `filterBeta`, `warmupTolerance`, `missTolerance`): menos `filterMinCF` = menos temblor; más `filterBeta` = sigue mejor los movimientos rápidos.
 - Se proyectan, por marca: un sticker de Juego y uno de Compra en sus huecos (cada uno con animación de pegado la primera vez) y el sello grande. Posiciones en `PAGINA.sellos` y `PAGINA.stickers` (js/config.js).
 - El estado "pegado" se guarda en el dispositivo (`pegados`): para ver la animación otra vez, usa otro navegador o una ventana de incógnito con la misma cuenta.

@@ -333,13 +333,6 @@
     });
     return out;
   }
-  function fitCam(v) {
-    var cam = $('#v-scan .cam'), m = $('#mind'); if (!cam || !m || !v || !v.videoWidth) return;
-    var W = cam.clientWidth, Hh = cam.clientHeight, r = v.videoWidth / v.videoHeight, w = W, h = W / r;
-    if (h > Hh) { h = Hh; w = Hh * r; }
-    m.style.inset = 'auto'; m.style.left = ((W - w) / 2) + 'px'; m.style.top = ((Hh - h) / 2) + 'px'; m.style.width = w + 'px'; m.style.height = h + 'px';
-    if (window.PV_MIND) PV_MIND.resize();
-  }
   var camGen = 0;
   function startCam() {
     var off = $('#camOff'), gen = ++camGen;
@@ -359,7 +352,7 @@
         onLost: function () { camMsg('Apunta al pasaporte'); },
         onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre); },
         onSticker: function (id) { var q = id.split('-'); camMsg(marca(q[0]).nombre + ' · sticker coleccionado'); if (navigator.vibrate) navigator.vibrate(30); }
-      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } fitCam(video); window.addEventListener('resize', function () { if (gen === camGen) fitCam(video); }); camMsg('Apunta al pasaporte'); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
+      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
   }
