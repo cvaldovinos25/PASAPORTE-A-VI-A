@@ -13586,7 +13586,7 @@ class Zb {
     this.ui.showLoading(), await this._startVideo(), await this._startAR();
   }
   stop() {
-    this.controller.stopProcessVideo(), this.video.srcObject.getTracks().forEach(function(t) {
+    this._tr && cancelAnimationFrame(this._tr), this.controller.stopProcessVideo(), this.video.srcObject.getTracks().forEach(function(t) {
       t.stop();
     }), this.video.remove();
   }
@@ -13613,7 +13613,7 @@ class Zb {
       }
       const a = {
         audio: !1,
-        video: { width: { ideal: innerWidth < innerHeight ? 720 : 1280 }, height: { ideal: innerWidth < innerHeight ? 1280 : 720 } }
+        video: { width: { ideal: innerWidth < innerHeight ? 1080 : 1920 }, height: { ideal: innerWidth < innerHeight ? 1920 : 1080 }, frameRate: { ideal: 30 }, advanced: [{ focusMode: 'continuous' }] }
       };
       this.shouldFaceUser ? this.userDeviceId ? a.video.deviceId = { exact: this.userDeviceId } : a.video.facingMode = "user" : this.environmentDeviceId ? a.video.deviceId = { exact: this.environmentDeviceId } : a.video.facingMode = "environment", navigator.mediaDevices.getUserMedia(a).then((r) => {
         this.video.addEventListener("loadedmetadata", () => {
@@ -13627,9 +13627,16 @@ class Zb {
   _startAR() {
     return new Promise(async (e, t) => {
       const a = this.video;
+      /* PV: la imagen que se ve es la de la cámara en alta resolución, pero el seguimiento trabaja sobre una copia reducida (lado largo 1280): igual de rápido que antes */
+      const pvS = Math.min(1, 1280 / Math.max(a.videoWidth, a.videoHeight)), pvW = Math.round(a.videoWidth * pvS), pvH = Math.round(a.videoHeight * pvS);
+      if (pvS < 1) {
+        this.trackCanvas = document.createElement("canvas"); this.trackCanvas.width = pvW; this.trackCanvas.height = pvH;
+        const pvC = this.trackCanvas.getContext("2d", { alpha: false }), pvT = () => { pvC.drawImage(a, 0, 0, pvW, pvH); this._tr = requestAnimationFrame(pvT); }; pvT();
+      }
+      this.trackInput = this.trackCanvas || a;
       this.container, this.controller = new Fd({
-        inputWidth: a.videoWidth,
-        inputHeight: a.videoHeight,
+        inputWidth: pvW,
+        inputHeight: pvH,
         filterMinCF: this.filterMinCF,
         filterBeta: this.filterBeta,
         warmupTolerance: this.warmupTolerance,
@@ -13661,7 +13668,7 @@ class Zb {
         const c = new Te();
         c.compose(u, o, l), this.postMatrixs.push(c);
       }
-      await this.controller.dummyRun(this.video), this.ui.hideLoading(), this.ui.showScanning(), this.controller.processVideo(this.video), e();
+      await this.controller.dummyRun(this.trackInput), this.ui.hideLoading(), this.ui.showScanning(), this.controller.processVideo(this.trackInput), e();
     });
   }
   resize() {
@@ -13674,7 +13681,7 @@ class Zb {
     l > p ? (o = r.clientHeight, u = o * l) : (u = r.clientWidth, o = u / l);
     const m = this.controller.getProjectionMatrix(), c = this.controller.inputWidth / this.controller.inputHeight;
     let d;
-    c > p ? d = this.video.width / this.controller.inputWidth : d = this.video.height / this.controller.inputHeight;
+    d = 1;
     let h, N;
     c > p ? (h = r.clientHeight, h *= d) : (N = r.clientWidth, h = N / this.controller.inputWidth * this.controller.inputHeight, h *= d);
     let g = r.clientHeight / h;
