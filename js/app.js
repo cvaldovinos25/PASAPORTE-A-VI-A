@@ -356,7 +356,14 @@
   };
 
   /* ---------- escáner ---------- */
-  function camMsg(t) { $('#camMsg').textContent = t; }
+  /* mensaje principal de la cámara: arriba al centro, con animación cada vez que cambia; warn = aviso que pulsa */
+  function camMsg(t, warn) {
+    var m = $('#camMsg'); if (m.textContent === t && m.classList.contains('warn') === !!warn) return;
+    m.textContent = t; m.classList.remove('pop', 'warn'); void m.offsetWidth; m.classList.add(warn ? 'warn' : 'pop');
+  }
+  var avisoT = 0;
+  function pistaEspera() { clearTimeout(avisoT); avisoT = setTimeout(function () { if (!$('#camVacio').classList.contains('hide')) return; camMsg('Acerca el celular y que se vea toda la hoja interior, con buena luz', true); }, 9000); }
+  function actualizaVacio() { var v = $('#camVacio'); if (T.prueba()) { v.classList.add('hide'); return; } v.classList.toggle('hide', itemsAR().length > 0); }
   /* lo que se proyecta sobre el pasaporte: un sticker por actividad hecha (juego, compra) y el sello de la marca (se gana al jugar) */
   function itemsAR() {
     var out = [];
@@ -369,7 +376,7 @@
   var camGen = 0;
   function startCam() {
     var off = $('#camOff'), gen = ++camGen;
-    off.classList.add('hide'); $('#camMsg').classList.remove('hide'); camMsg('Iniciando cámara');
+    off.classList.add('hide'); $('#camMsg').classList.remove('hide'); $('#camMsg').textContent = ''; $('#mind').classList.remove('ok'); $('#camLoad').classList.remove('hide'); $('#camVacio').classList.add('hide'); clearTimeout(avisoT);
     function diagnostico(e) {
       var n = (e && e.name) || '', ua = navigator.userAgent, and = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var ajustes = and ? 'Toca el candado (o el icono de ajustes) junto a la dirección, entra a Permisos, activa Cámara y recarga la página.' : ios ? 'En Safari toca "aA" junto a la dirección, entra a Ajustes del sitio web, pon Cámara en Permitir y recarga.' : 'Toca el candado junto a la dirección, activa Cámara y recarga la página.';
@@ -386,23 +393,23 @@
     function fallo(e) {
       if (gen !== camGen) return;
       clearTimeout(wd);
-      off.classList.remove('hide'); $('#camMsg').classList.add('hide');
+      off.classList.remove('hide'); $('#camMsg').classList.add('hide'); $('#camLoad').classList.add('hide'); $('#camVacio').classList.add('hide');
       var d = diagnostico(e), tx = $('#camOffTx'); tx.style.whiteSpace = 'pre-line';
       tx.textContent = ''; var h = document.createElement('b'); h.style.fontSize = '1.1em'; h.textContent = d[0]; tx.appendChild(h); tx.appendChild(document.createTextNode('\n' + d[1] + (e && e.name ? '\n(código: ' + e.name + ')' : '')));
       try { console.log('PV fallo camara', e && e.name, e && e.message); } catch (x) {}
     }
-    var wd = setTimeout(function () { if (gen === camGen && $('#camMsg').textContent === 'Iniciando cámara') { PV_MIND.stop(); fallo({ name: 'Timeout' }); } }, 30000);
+    var wd = setTimeout(function () { if (gen === camGen && !$('#camLoad').classList.contains('hide')) { PV_MIND.stop(); fallo({ name: 'Timeout' }); } }, 30000);
     function go() {
       PV_MIND.start($('#mind'), {
         items: itemsAR,
         pegado: function (m) { return T.pegado(m); },
         onPegado: function (k, m) { T.pegar(k); camMsg(marca(m).nombre + (k === m ? ' · sello pegado' : ' · sticker de ' + k.split('-')[1] + ' pegado')); },
         onImpacto: function () { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); },
-        onFound: function (n, nuevos) { camMsg(nuevos ? 'Pegando ' + (nuevos > 1 ? nuevos + ' stickers nuevos' : 'tu sticker nuevo') : n ? n + (n > 1 ? ' stickers y sellos pegados' : ' sticker pegado') : 'Juega para ganar tu primer sticker'); },
-        onLost: function () { camMsg('Apunta al pasaporte'); },
+        onFound: function (n, nuevos) { clearTimeout(avisoT); camMsg(nuevos ? 'Pegando ' + (nuevos > 1 ? nuevos + ' stickers nuevos' : 'tu sticker nuevo') : n ? n + (n > 1 ? ' stickers y sellos pegados' : ' sticker pegado') : 'Pasaporte detectado'); },
+        onLost: function () { camMsg('Apunta al pasaporte'); pistaEspera(); },
         onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre); },
         onSticker: function (id) { var q = id.split('-'); camMsg(marca(q[0]).nombre + ' · sticker coleccionado'); if (navigator.vibrate) navigator.vibrate(30); }
-      }).then(function (video) { clearTimeout(wd); if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
+      }).then(function (video) { clearTimeout(wd); if (gen !== camGen) { PV_MIND.stop(); return; } $('#mind').classList.add('ok'); $('#camLoad').classList.add('hide'); actualizaVacio(); camMsg(itemsAR().length || T.prueba() ? 'Apunta al pasaporte' : 'Apunta al pasaporte para verlo'); pistaEspera(); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
   }
@@ -454,6 +461,7 @@
   function init() {
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!T.cuenta) { showReg(); return; } tab(b.dataset.t); }; });
     $('#btnCam').onclick = function () { startCam(); };
+    $('#camVacioIc').innerHTML = IC.sello; $('#btnJugar').onclick = function () { tab('jue'); };
     var P = new URLSearchParams(location.search), clean = false;
     if (P.get('prueba') != null) { if (P.get('prueba') === C.CLAVE_PRUEBA) T.setPrueba(true); else if (P.get('prueba') === 'off') T.setPrueba(false); clean = true; }
     var a = P.get('a'), p = P.get('p');

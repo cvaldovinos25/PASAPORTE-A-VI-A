@@ -102,7 +102,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 h1.t{font-size:24px;margin:4px 0 4px;font-weight:700}
 .sub{color:var(--mut);font-size:13px;margin:0 0 14px;line-height:1.5}
 /* escáner */
-.cam{position:relative;border-radius:30px;overflow:hidden;background:#06214F;aspect-ratio:3/4;box-shadow:0 18px 40px rgba(10,31,77,.25)}
+.cam{position:relative;border-radius:30px;overflow:hidden;background:#000;aspect-ratio:3/4;box-shadow:0 18px 40px rgba(10,31,77,.25)}
 .cam video{width:100%;height:100%;object-fit:cover}
 .cam .ret{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .cam .ret i{width:62%;aspect-ratio:1;border-radius:26px;box-shadow:0 0 0 999px rgba(6,33,79,.45);border:2px solid rgba(255,255,255,.95)}
@@ -517,3 +517,39 @@ details[open] p{animation:rise .3s var(--ease) both}
 .card.prem .dots i.on{background:var(--gold)}
 .card.prem .pr.ok{background:rgba(242,184,75,.22);border-color:var(--gold)}
 .gl .tt i svg{width:13px;height:13px}
+
+/* camara: fondo negro mientras abre, sin parpadeo; mensajes centrados arriba y animados */
+.cam #mind{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+.cam #mind.ok{opacity:1}
+.cam .load{position:absolute;inset:0;z-index:5;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;transition:opacity .35s}
+.cam .load.hide{opacity:0;pointer-events:none;visibility:hidden}
+.cam .load b{font-size:19px;font-weight:700;animation:abre 1.6s ease-in-out infinite}
+.cam .load small{font-size:12.5px;opacity:.65}
+.cam .load .ring{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:var(--gold);animation:giro .9s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+@keyframes abre{0%,100%{opacity:.55}50%{opacity:1}}
+#v-scan .cam .msg{top:14px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);text-align:center;padding:12px 20px;font-size:15.5px;font-weight:700;line-height:1.3;border-radius:22px;background:#fff;color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:4;white-space:normal}
+#v-scan .cam .msg:empty{display:none}
+#v-scan .cam .msg.pop{animation:msgIn .55s cubic-bezier(.2,1.4,.4,1) both}
+#v-scan .cam .msg.warn{background:var(--gold);box-shadow:0 0 0 0 rgba(242,184,75,.7),0 10px 28px rgba(0,0,0,.35);animation:msgIn .55s cubic-bezier(.2,1.4,.4,1) both,aviso 1.6s ease-out .6s infinite}
+@keyframes msgIn{0%{opacity:0;transform:translate(-50%,-26px) scale(.82)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes aviso{0%{box-shadow:0 0 0 0 rgba(242,184,75,.75),0 10px 28px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 18px rgba(242,184,75,0),0 10px 28px rgba(0,0,0,.35)}}
+.cam .vacio{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:min(84%,330px);background:rgba(8,28,72,.92);color:#fff;border:1.5px solid rgba(242,184,75,.7);border-radius:26px;padding:22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 18px 44px rgba(0,0,0,.5);animation:vacioIn .6s cubic-bezier(.2,1.3,.4,1) both}
+.cam .vacio.hide{display:none}
+.cam .vacio i{width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;animation:latido 1.8s ease-in-out infinite}
+.cam .vacio i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cam .vacio b{font-size:18px;font-weight:800}
+.cam .vacio p{margin:0 0 6px;font-size:14.5px;line-height:1.4;font-weight:500}
+.cam .vacio .btn{background:var(--gold);color:var(--ink);font-weight:700}
+@keyframes vacioIn{0%{opacity:0;transform:translate(-50%,-44%) scale(.88)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.mm-c.mix .in{animation:mmMix .5s}
+@keyframes mmMix{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) scale(1.06)}}
+/* instrucciones de los juegos */
+.gm-panel .gm-how{text-align:left;margin:4px 0 8px}
+.gm-panel .gm-how>b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.8;margin-bottom:8px;text-align:center}
+.gm-panel .gm-how ol{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:8px}
+.gm-panel .gm-how li{counter-increment:p;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font-size:13.5px;line-height:1.4;font-weight:600}
+.gm-panel .gm-how li::before{content:counter(p);width:26px;height:26px;border-radius:50%;background:#FFD93B;color:#0A1F4D;font-weight:800;font-size:13px;display:grid;place-items:center}
+.gm-panel .gm-how .gm-meta{margin:10px 0 0;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.14);font-size:12px;line-height:1.4;text-align:left}
+.gm-panel{max-height:calc(100dvh - 40px);overflow-y:auto}

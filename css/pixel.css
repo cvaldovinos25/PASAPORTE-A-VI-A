@@ -175,3 +175,7 @@
 .mm-c .fr{background:#fff;box-shadow:inset 0 0 0 2px rgba(10,14,40,.2)}
 .mm-c.ok .fr{background:#fff;box-shadow:inset 0 0 0 3px var(--a)}
 @media (prefers-reduced-motion:reduce){.gm *{animation-duration:.01s!important}}
+.gm-panel .gm-how li{font-size:11.5px;line-height:1.55;font-weight:400}
+.gm-panel .gm-how li::before{border-radius:0;background:#FFD93B;color:#16163A;font-family:var(--pf);font-size:10px;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.gm-panel .gm-how>b{font-family:var(--pf);font-size:9px;font-weight:400}
+.gm-panel .gm-how .gm-meta{border-radius:0;font-size:11px;background:rgba(255,255,255,.12)}

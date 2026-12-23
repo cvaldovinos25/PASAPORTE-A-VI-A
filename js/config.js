@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '44',
+  VERSION: '45',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
@@ -19,11 +19,20 @@ window.PV = {
   INTENTOS: 2, /* partidas por juego y por cuenta (el servidor tambien lo hace cumplir) */
   /* Nombre corto y ayuda de cada juego (uno por marca). Edita aqui para renombrar. */
   JUEGOS: {
-    ogx: { nombre: 'Escudo', ayuda: 'Mueve el escudo dorado con el dedo y atrapa las gotas de daño. Las atrapadas seguidas multiplican tus puntos.' },
-    cluny: { nombre: 'Barrera', ayuda: 'Desliza una ceramida para cambiarla con la de al lado y une 3 o más del mismo número. Junta las 5 ceramidas para completar la barrera y ganar un bono. Tienes 60 segundos.' },
-    mossy: { nombre: 'Rulos', ayuda: 'Mira la secuencia de frascos y repítela en el mismo orden. Cada ronda es más larga. Tienes 2 vidas.' },
-    cacao: { nombre: 'Memo', ayuda: 'Da vuelta las cartas y encuentra los 8 pares. Menos errores y menos tiempo dan más puntos. Tienes 60 segundos.' }
+    ogx: { nombre: 'Atrapa el Brillo', ayuda: 'Mueve el escudo dorado y atrapa las gotas rosadas que caen. Esquiva las oscuras. Son 3 niveles y cada vez cae más rápido.',
+      pasos: ['Desliza el dedo de lado a lado para mover el escudo dorado.', 'Atrapa las gotas rosadas que caen: cada una suma puntos.', 'Esquiva las gotas oscuras: te quitan puntos y cortan tu racha.', 'Atrapar varias seguidas sube tu multiplicador hasta x4.'],
+      meta: '3 niveles: cae más rápido, el escudo se achica y las gotas se mueven de lado. Si fallas gotas, no llegas a 600.' },
+    cluny: { nombre: 'Match de Ceramidas', ayuda: 'Cambia de lugar ceramidas de al lado y une 3 o más iguales para completar la barrera. Tienes 90 segundos y cada barrera pide más.',
+      pasos: ['Desliza una ceramida hacia un lado para cambiarla con la de al lado.', 'Une 3 o más del mismo número en fila o columna para eliminarlas.', 'Junta de cada ceramida la cantidad que pide la barra de arriba para completar la barrera y ganar un bono.', 'Si tu movimiento no forma un grupo, pierdes segundos.'],
+      meta: 'Tienes 90 segundos y 3 niveles. Cada barrera pide una ceramida más, y desde el nivel 2 no hay pistas.' },
+    mossy: { nombre: 'Simón Rulos', ayuda: 'Mira la secuencia de frascos y repítela en el mismo orden. Cada ronda suma un paso, va más rápido y luego los frascos cambian de lugar.',
+      pasos: ['Mira con atención: los frascos se iluminan en un orden.', 'Cuando diga "Tu turno", toca los frascos en el mismo orden.', 'Cada ronda agrega un frasco más y la secuencia va más rápido.', 'Tienes 2 vidas: si te equivocas, pierdes una y se repite la ronda.'],
+      meta: 'Desde la ronda 6 los frascos cambian de lugar. Llegar a 600 puntos requiere rondas muy largas.' },
+    cacao: { nombre: 'Memorice Cacao', ayuda: 'Da vuelta las cartas y encuentra los pares iguales. Son 3 rondas con más cartas, tiempo por ronda y, al final, las cartas se mezclan.',
+      pasos: ['Toca una carta para darla vuelta y luego otra.', 'Si son iguales, el par se queda abierto. Si no, se vuelven a tapar: recuerda dónde estaban.', 'Son 3 rondas: 6 pares, 8 pares y 8 pares con cartas que cambian de lugar.', 'Cada error resta puntos y terminar con tiempo de sobra da bono.'],
+      meta: 'Cada ronda tiene su propio tiempo. Para llegar a 600 casi no puedes equivocarte.' }
   },
+
   MONTO_COMPRA: '$5.000',
   TIPOS: {
     juego: { nombre: 'Juego virtual' },
@@ -32,19 +41,19 @@ window.PV = {
   MARCAS: [
     { id: 'ogx', nombre: 'OGX', color: '#7B5CFF', tag: 'Tu look de Quinta', desde: '18 Ene',
       acts: {
-        juego: { titulo: 'Juega Escudo de OGX', desc: 'Juega Escudo, el juego virtual de OGX. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        juego: { titulo: 'Juega Atrapa el Brillo de OGX', desc: 'Juega Atrapa el Brillo, el juego virtual de OGX. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en OGX', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de OGX. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
     { id: 'cluny', nombre: 'Cluny', color: '#F5A623', tag: 'Verano en Viña', desde: '18 Ene',
       acts: {
-        juego: { titulo: 'Juega Barrera de Cluny', desc: 'Juega Barrera, el juego virtual de Cluny. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        juego: { titulo: 'Juega Match de Ceramidas de Cluny', desc: 'Juega Match de Ceramidas, el juego virtual de Cluny. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en Cluny', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Cluny. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
     { id: 'mossy', nombre: 'Mossy', color: '#22A06B', tag: 'Style Battle', desde: '18 Ene',
       acts: {
-        juego: { titulo: 'Juega Rulos de Mossy', desc: 'Juega Rulos, el juego virtual de Mossy. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        juego: { titulo: 'Juega Simón Rulos de Mossy', desc: 'Juega Simón Rulos, el juego virtual de Mossy. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en Mossy', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Mossy. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
     { id: 'cacao', nombre: 'Cacao Butter', color: '#B5603B', tag: 'Beso de verano', desde: '18 Ene',
       acts: {
-        juego: { titulo: 'Juega Memo de Cacao Butter', desc: 'Juega Memo, el juego virtual de Cacao Butter. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
+        juego: { titulo: 'Juega Memorice Cacao de Cacao Butter', desc: 'Juega Memorice Cacao, el juego virtual de Cacao Butter. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en Cacao Butter', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Cacao Butter. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } }
   ],
   /* Página del pasaporte (marcador de realidad aumentada). Compílala en tools/compilar.html y guarda el .mind en targets/.
