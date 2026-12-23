@@ -1,7 +1,7 @@
 /* Realidad aumentada con MindAR: la ilustración de la página del pasaporte es el marcador (sin QR).
    Los sellos conseguidos se proyectan sobre la hoja, sin casillas. */
 import * as THREE from 'three';
-import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js?v=45';
+import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js?v=46';
 
 var anchor0 = null, C = window.PV, ST = window.PV_STAMP, mind = null, running = false, stamps = [], group = null, opts = null, texCache = {};
 

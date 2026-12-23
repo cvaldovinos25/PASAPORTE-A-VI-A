@@ -171,13 +171,16 @@
     pintaRank(); cargarRank();
   }
   var FLANG = 0;
+  var introFlip = false;
   function initFlip() {
     var box = $('#flip'), fl = $('#fl'); if (!box || !fl) return;
     var ang = FLANG, d = null;
     function pon(a, anim) { fl.style.transition = anim ? '' : 'none'; fl.style.transform = 'rotateY(' + a + 'deg)'; }
-    pon(ang, false);
+    /* al abrir la app: la tarjeta parte mostrando el reverso (Pasaporte a Viña) y al segundo se da vuelta hacia la info */
+    if (!introFlip) { introFlip = true; FLANG = ang = 180; box.classList.add('atras'); pon(180, false); var voltea = function () { setTimeout(function () { var b2 = $('#flip'), f2 = $('#fl'); if (!b2 || !f2 || FLANG !== 180) return; FLANG = 0; b2.classList.remove('atras'); f2.style.transition = ''; f2.style.transform = 'rotateY(0deg)'; }, 1000); }; if (document.getElementById('splash')) document.addEventListener('pvsplash', function () { setTimeout(voltea, 350); }, { once: true }); else voltea(); }
+    else pon(ang, false);
     function suelta(k) { ang = k * 180; FLANG = ang; box.classList.toggle('atras', Math.abs(k) % 2 === 1); pon(ang, true); }
-    box.addEventListener('pointerdown', function (e) { d = { x: e.clientX, a: ang, m: false, t: Date.now(), id: e.pointerId }; pon(ang, false); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+    box.addEventListener('pointerdown', function (e) { ang = FLANG; d = { x: e.clientX, a: ang, m: false, t: Date.now(), id: e.pointerId }; pon(ang, false); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
     box.addEventListener('pointermove', function (e) { if (!d) return; var dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.m = true; if (d.m) pon(d.a + dx * .75, false); });
     function fin(e) {
       if (!d) return; var dx = e.clientX - d.x, dt = Math.max(1, Date.now() - d.t), v = dx / dt, base = d.a / 180, k;
