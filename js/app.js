@@ -182,15 +182,18 @@
   }
   function renderJue() {
     var root = $('#v-jue'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Juegos</h1><p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida (con el puntaje máximo ya no necesitas el segundo).</p>';
+    var h = '<h1 class="t">Juegos</h1>', h1 = '', info = t2info(), pasada = info.est !== 'previo', quedan1 = 0;
+    h1 += '<p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida (con el puntaje máximo ya no necesitas el segundo).</p>';
     C.MARCAS.forEach(function (m) {
       var J = C.JUEGOS[m.id], maxs = T.mejor(m.id) >= C.PUNTOS.juego, q = cerr() || maxs ? 0 : C.INTENTOS - T.intentos(m.id), mejor = T.mejor(m.id), ok = T.completa(m.id), dots = '';
+      if (q > 0) quedan1 += q;
       for (var i = 0; i < C.INTENTOS; i++) dots += '<i class="' + (i < T.intentos(m.id) ? 'used' : '') + '"></i>';
-      h += '<div class="jg" data-m="' + m.id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + esc(J.nombre) + '</b><span>' + esc(m.nombre) + '</span></div><div class="js"><em>' + (ok ? cu(mejor, 'j-' + m.id) : '0') + '</em><small>mejor partida</small></div></div>' +
+      h1 += '<div class="jg" data-m="' + m.id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + esc(J.nombre) + '</b><span>' + esc(m.nombre) + '</span></div><div class="js"><em>' + (ok ? cu(mejor, 'j-' + m.id) : '0') + '</em><small>mejor partida</small></div></div>' +
         '<p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : cerr() ? 'Cerrado' : maxs ? 'Puntaje máximo' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
         '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : cerr() ? 'Concurso cerrado' : maxs ? '¡Obtuviste el puntaje máximo!' : 'Intentos agotados') + '</button></div>';
     });
-    h += jue2();
+    if (!pasada) h += h1 + jue2();
+    else h += jue2() + (quedan1 > 0 ? '<details class="t1d"><summary>Primera tanda<small>Te quedan ' + quedan1 + (quedan1 === 1 ? ' intento' : ' intentos') + '</small></summary>' + h1 + '</details>' : '');
     root.innerHTML = h;
     [].forEach.call(root.querySelectorAll('.jb'), function (b) { b.onclick = function () { abrirJuego(b.dataset.j); }; });
     animNums(root);

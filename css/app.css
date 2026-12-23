@@ -594,3 +594,8 @@ details[open] p{animation:rise .3s var(--ease) both}
 .ovc b{display:block;font-size:11px;line-height:1.25;font-weight:700}
 .ovd{border-radius:16px;padding:12px;margin:0 0 10px;background:linear-gradient(135deg,#0E2C75,#06173F);color:#fff;font-size:13px}.ovd b{color:#FFD98A;display:block;font-size:16px;margin-top:2px}
 .ovx .ovs{font-size:12.5px;margin:0 0 16px}
+
+.t1d{margin:22px 0 8px}.t1d>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:20px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:15px;box-shadow:0 6px 16px rgba(10,31,77,.06)}
+.t1d>summary::-webkit-details-marker{display:none}.t1d>summary small{font-size:12px;font-weight:600;color:var(--mut)}
+.t1d[open]>summary{margin-bottom:14px}
+h1.t+.t2top{margin-top:10px}
