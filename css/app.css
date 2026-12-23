@@ -497,3 +497,23 @@ details[open] p{animation:rise .3s var(--ease) both}
 .tabs button.on svg{color:var(--blue,#0B5FE0)}
 @media (max-width:350px){.tabs button{min-width:56px;font-size:10.5px}.tabs button svg{font-size:23px}}
 @media (orientation:landscape) and (max-height:560px){.tabs button{height:46px;min-width:62px}}
+/* iconos lineales de seccion */
+.card h2.hi{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hic{flex:none;width:32px;height:32px;border-radius:10px;background:#EAF2FF;color:var(--sb);display:grid;place-items:center}
+.hic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tro svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* tarjeta de premios destacada */
+.card.prem{position:relative;overflow:hidden;color:#fff;border:1.5px solid rgba(242,184,75,.55);background:radial-gradient(70% 90% at 100% 0,rgba(242,184,75,.38) 0,transparent 62%),linear-gradient(150deg,#0B5FE0 0%,#0A3FA8 55%,#0A1F4D 100%);box-shadow:0 14px 34px rgba(11,95,224,.38),0 0 0 4px rgba(242,184,75,.16);padding:18px 16px}
+.card.prem .kpi h2{font-size:19px;font-weight:800;letter-spacing:.01em;color:#fff}
+.card.prem .kpi>span{color:var(--gold);font-weight:700;font-size:12.5px}
+.card.prem .tro{width:38px;height:38px;box-shadow:0 0 0 4px rgba(242,184,75,.28)}
+.card.prem .sb2{color:rgba(255,255,255,.78);font-size:12.5px;margin:2px 0 12px}
+.card.prem .pr{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:12px 13px;margin-top:8px;backdrop-filter:blur(4px)}
+.card.prem .pr:first-of-type{border-top:1px solid rgba(255,255,255,.2)}
+.card.prem .pr .t{font-size:14.5px;font-weight:700}
+.card.prem .pr .t span.p{color:var(--gold);font-weight:700}
+.card.prem .pr .r{color:rgba(255,255,255,.8);font-size:11.5px}
+.card.prem .dots i{background:rgba(255,255,255,.28)}
+.card.prem .dots i.on{background:var(--gold)}
+.card.prem .pr.ok{background:rgba(242,184,75,.22);border-color:var(--gold)}
+.gl .tt i svg{width:13px;height:13px}

@@ -5,6 +5,14 @@
   var IC = {
     check: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     trofeo: '<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>',
+    user: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.7 2 7.5 5.6"/></svg>',
+    ruta: '<svg class="i" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 5h12l-2.6 3.8 2.6 3.7h-12"/></svg>',
+    ticket: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8.2A2.2 2.2 0 016.2 6h11.6A2.2 2.2 0 0120 8.2v1.6a2.2 2.2 0 000 4.4v1.6a2.2 2.2 0 01-2.2 2.2H6.2A2.2 2.2 0 014 15.8v-1.6a2.2 2.2 0 000-4.4z"/><path d="M14.5 6.5v2M14.5 11v2M14.5 15.5v2"/></svg>',
+    ayuda: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.3M12 17h.01"/></svg>',
+    bases: '<svg class="i" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12.5H7zM14 3.5V8h4.5M10 12.5h5.5M10 16h5.5"/></svg>',
+    sello: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.6-7 9.3-4.1-1.7-7-4.9-7-9.3V5.8z"/><path d="M8.8 12l2.3 2.3 4.3-4.6"/></svg>',
+    estrella: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>',
+    candado: '<svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>',
     go: '<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
   };
   var TIPO_TXT = { juego: 'Juego virtual · hasta 600 pts', compra: 'Compra +$5.000 · 1.000 pts' };
@@ -52,23 +60,23 @@
     h += '</div><div class="dml">';
     C.MARCAS.forEach(function (m) { h += '<span>' + m.nombre.split(' ')[0].toUpperCase() + '</span>'; });
     h += '</div></div><div class="fb"><img src="img/pasaporte-reverso.jpg" alt="Pasaporte a Viña 27, Farmacias Salcobrand" draggable="false"></div></div></div><p class="fliph">Toca o desliza la tarjeta para darla vuelta</p>';
-    h += '<div class="card datos"><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
+    h += '<div class="card datos"><h2 class="hi"><span class="hic">' + IC.user + '</span>Tus datos</h2><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +
       '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
-    h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.check + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
-      '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Puntos</div><div><div class="n">' + cu(c3.puntos, 'tot') + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
-    if (cerr()) h += '<div class="card"><h2>Concurso cerrado</h2><p>El concurso terminó el ' + C.CIERRE + '. Ya no se pueden jugar los juegos ni registrar compras. Tus sellos y stickers siguen aquí.</p></div>';
-    h += '<div class="card how"><h2>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca (2 intentos, cuenta tu mejor partida): ganas el sello y hasta 600 puntos.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca (opcional): da 1.000 puntos, el mayor puntaje, y vuelve dorado tu sello.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
-    h += '<div class="card"><div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
+    h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.sello + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
+      '<div class="gl b"><div class="tt"><i>' + IC.estrella + '</i>Puntos</div><div><div class="n">' + cu(c3.puntos, 'tot') + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
+    if (cerr()) h += '<div class="card"><h2 class="hi"><span class="hic">' + IC.candado + '</span>Concurso cerrado</h2><p>El concurso terminó el ' + C.CIERRE + '. Ya no se pueden jugar los juegos ni registrar compras. Tus sellos y stickers siguen aquí.</p></div>';
+    h += '<div class="card prem"><div class="kpi"><h2><span class="tro">' + IC.ticket + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
     pr.forEach(function (x) {
       var n = x.p.total, on = Math.round(x.prog * n), d = '';
       for (var i = 0; i < n; i++) d += '<i class="' + (i < on ? 'on' : '') + '"></i>';
       h += '<div class="pr' + (x.ok ? ' ok' : '') + '"><div class="t"><span>' + x.p.titulo + '</span>' + (x.ok ? '<em>DESBLOQUEADO</em>' : '<span class="p">' + Math.round(x.prog * 100) + '%</span>') + '</div><div class="r">' + x.p.regla + '</div><div class="dots">' + d + '</div>' + (x.p.id === 'dcto' && x.ok ? '<div class="dc">Válido en: ' + C.MARCAS.filter(function (m) { return T.completa(m.id); }).map(function (m) { return m.nombre; }).join(', ') + '</div>' : '') + '</div>';
     });
     h += '</div>';
-    h += '<div class="card faq"><h2>Ayuda · Preguntas frecuentes</h2>' + C.FAQ.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div>';
-    h += '<div class="card bases"><h2>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small></div>';
+    h += '<div class="card how"><h2 class="hi"><span class="hic">' + IC.ruta + '</span>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca (2 intentos, cuenta tu mejor partida): ganas el sello y hasta 600 puntos.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca (opcional): da 1.000 puntos, el mayor puntaje, y vuelve dorado tu sello.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
+    h += '<div class="card faq"><h2 class="hi"><span class="hic">' + IC.ayuda + '</span>Ayuda · Preguntas frecuentes</h2>' + C.FAQ.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div>';
+    h += '<div class="card bases"><h2 class="hi"><span class="hic">' + IC.bases + '</span>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small></div>';
     if (API.activo()) h += '<div class="net" id="net"></div>';
     root.innerHTML = h;
     $('#bOut').onclick = confirmOut;
