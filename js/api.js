@@ -21,7 +21,7 @@
           /* el servidor no tiene la cuenta (p. ej. se borró la fila de la hoja): se vuelve a crear y se reintenta esta operación */
           if (e === 'no_existe' && T.cuenta && (op.rr = (op.rr || 0) + 1) <= 2) return A.reparar().then(paso);
           /* errores definitivos: se descarta; cualquier otro (servidor ocupado, etc.) queda en cola para reintentar */
-          if (e && ['sin_intentos', 'datos_invalidos', 'existe_id', 'correo_existe', 'id_invalido', 'accion_invalida', 'no_existe'].indexOf(e) >= 0) { T.shift(); return paso(); }
+          if (e && ['sin_intentos', 'datos_invalidos', 'existe_id', 'correo_existe', 'id_invalido', 'accion_invalida', 'no_existe', 'tanda2_no_abierta', 'puntaje_maximo'].indexOf(e) >= 0) { T.shift(); return paso(); }
           if (e && (op.n = (op.n || 0) + 1) > 8) { T.shift(); return paso(); }
           busy = false;
         }).catch(function () { busy = false; });

@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '46',
+  VERSION: '49',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
@@ -11,6 +11,8 @@ window.PV = {
   CIERRE: '19 de febrero',
   /* el concurso (juegos y compras) cierra al terminar el 19 de febrero, hora de Chile */
   FIN: '2027-02-19T23:59:59-03:00',
+  /* segunda tanda: se abre esta cantidad de dias despues de haber jugado los 4 juegos de la primera tanda */
+  T2_DIAS: 7,
   cerrado: function () { return Date.now() > Date.parse(window.PV.FIN); },
   /* REGLAS: el sello de cada marca se gana jugando su juego virtual (2 intentos, cuenta la mejor partida: hasta 600 puntos).
      La compra NO es necesaria: da el mayor puntaje (1.000) y vuelve dorado el sello. Los premios se entregan tras validar las compras. */
@@ -30,7 +32,19 @@ window.PV = {
       meta: 'Desde la ronda 6 los frascos cambian de lugar. Llegar a 600 puntos requiere rondas muy largas.' },
     cacao: { nombre: 'Memorice Cacao', ayuda: 'Da vuelta las cartas y encuentra los pares iguales. Son 3 rondas con más cartas, tiempo por ronda y, al final, las cartas se mezclan.',
       pasos: ['Toca una carta para darla vuelta y luego otra.', 'Si son iguales, el par se queda abierto. Si no, se vuelven a tapar: recuerda dónde estaban.', 'Son 3 rondas: 6 pares, 8 pares y 8 pares con cartas que cambian de lugar.', 'Cada error resta puntos y terminar con tiempo de sobra da bono.'],
-      meta: 'Cada ronda tiene su propio tiempo. Para llegar a 600 casi no puedes equivocarte.' }
+      meta: 'Cada ronda tiene su propio tiempo. Para llegar a 600 casi no puedes equivocarte.' },
+    ogx2: { nombre: 'Rompe Frizz', ayuda: 'Rompe los nudos de frizz con la bola y no dejes que caiga. 3 niveles, 3 bolas y una sola oportunidad.',
+      pasos: ['Mueve el dedo de lado a lado para llevar el paletón dorado.', 'Haz rebotar la bola para romper todos los nudos de frizz.', 'Los nudos oscuros aguantan 2 golpes. Si la bola cae, pierdes una de tus 3 bolas.', 'Cada golpe acelera la bola. Cada nivel trae más filas y un paletón más chico.'],
+      meta: 'Para llegar a 600 debes limpiar los 3 niveles sin perder ninguna bola.' },
+    cluny2: { nombre: 'Golpea la Resequedad', ayuda: 'Toca la resequedad cuando asome, pero no golpees las ceramidas. Va cada vez más rápido y tienes una sola oportunidad.',
+      pasos: ['Las manchas de resequedad (naranjas) asoman de los hoyos.', 'Tócalas antes de que se escondan para sumar puntos.', 'No toques las ceramidas azules: te quitan puntos y cortan tu racha.', 'Dejar escapar una mancha o tocar el aire también corta tu racha.'],
+      meta: 'Son 84 apariciones en 3 niveles, cada vez más rápidas. Para 600 casi no puedes fallar ni una.' },
+    mossy2: { nombre: 'Serpiente de Rulos', ayuda: 'Guía tu rizo, junta rizos rosados y esquiva los nudos. Cada vez va más rápido y tienes una sola oportunidad.',
+      pasos: ['Desliza el dedo hacia arriba, abajo o a los lados para girar.', 'Come los rizos rosados para crecer y sumar puntos.', 'No choques con los bordes, con los nudos marrones ni contigo mismo.', 'Cada 4 rizos aparecen nuevos nudos y vas más rápido.'],
+      meta: 'Si choques, la partida termina. Para llegar a 600 debes juntar 30 rizos.' },
+    cacao2: { nombre: 'Cacao Flap', ayuda: 'Toca para aletear y pasa entre las barras de chocolate sin chocar. Cada vez más difícil y con una sola oportunidad.',
+      pasos: ['Toca la pantalla para que el grano de cacao aletee y suba.', 'Si no tocas, el grano cae.', 'Pasa por el hueco entre las barras de chocolate: cada una suma puntos.', 'No toques las barras, el techo ni el suelo.'],
+      meta: 'El hueco se achica y desde la barra 20 las barras se mueven. Para 600 debes pasar 30.' }
   },
 
   MONTO_COMPRA: '$5.000',
@@ -75,7 +89,8 @@ window.PV = {
     ['¿Cómo se calcula mi puntaje?', 'Por cada marca: juego hasta 600 (tu mejor partida de 2) y compra 1.000. Puedes ver tu puntaje total en Inicio.'],
     ['¿Para qué sirven el pasaporte y los stickers?', 'Son coleccionables. Escanea tu pasaporte con la cámara para ver tus sellos en realidad aumentada. No dan puntos: todo se guarda en tu cuenta.'],
     ['La cámara no se activa', 'Acepta el permiso de cámara cuando el navegador lo pida. Si lo rechazaste, actívalo en los ajustes del sitio. Si abriste el enlace desde Instagram, WhatsApp o TikTok, ábrelo en Chrome o Safari.'],
-    ['¿Cuántas veces puedo jugar?', 'Cada juego tiene 2 intentos por cuenta y cuenta tu mejor partida.'],
+    ['¿Cuántas veces puedo jugar?', 'Cada juego de la primera tanda tiene 2 intentos y cuenta tu mejor partida. Si logras el puntaje máximo (600), ya no necesitas el segundo intento.'],
+    ['¿Qué es la segunda tanda?', 'Una semana después de haber jugado los 4 juegos (hayas usado o no tus 2 intentos), se desbloquean 4 juegos nuevos, uno por marca, más difíciles y con una sola oportunidad cada uno. Suman hasta 600 puntos más por marca. Mientras esperas los verás bloqueados con una cuenta regresiva.'],
     ['Cambié de teléfono o cerré sesión', 'Toca Entrar e ingresa tu número de pasaporte (aparece en Inicio, por ejemplo SB-27-XXXXX). Tus sellos se recuperan desde el servidor.'],
     ['¿Funciona sin internet?', 'Los juegos funcionan sin internet y tus puntajes se envían cuando vuelva la señal. Para registrar una compra necesitas conexión, porque se valida en el momento.'],
     ['¿Qué premios hay?', 'Con los 4 sellos quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Antes de premiar se validan las compras de los ganadores.'],

@@ -12,6 +12,10 @@ var HOJAS = {
   Puntos: ['fecha', 'id', 'marca', 'tipo', 'puntos', 'estado', 'evidencia', 'origen']
 };
 var MARCAS = ['ogx', 'cluny', 'mossy', 'cacao'];
+/* segunda tanda: un juego nuevo por marca (id = marca + '2'), 1 sola oportunidad, se abre T2_DIAS despues de jugar los 4 de la primera */
+var MARCAS2 = ['ogx2', 'cluny2', 'mossy2', 'cacao2'];
+var T2_DIAS = 7;
+var T2_HOLGURA_MS = 15 * 60 * 1000;
 var ACTS = ['juego', 'compra'];
 /* el concurso cierra al terminar el 19 de febrero (hora de Chile): despues no se aceptan sellos, puntajes ni compras */
 var FIN = new Date('2027-02-19T23:59:59-03:00');
@@ -42,6 +46,15 @@ function juegosDe_(id) {
   for (i = 1; i < v.length; i++) if (v[i][1] === id) { var s = Math.min(PTS.juego, Number(v[i][3])); if (out[v[i][2]] === undefined || s > out[v[i][2]]) out[v[i][2]] = s; }
   return out;
 }
+/** Fecha (ms) en que se abre la segunda tanda: 7 dias despues de la ultima "primera partida" de los 4 juegos base. 0 si aun no los jugo todos. */
+function t2De_(id) {
+  var v = hoja_('Puntajes').getDataRange().getValues(), prim = {}, i, k;
+  for (i = 1; i < v.length; i++) if (v[i][1] === id && MARCAS.indexOf(v[i][2]) >= 0) { var t = new Date(v[i][0]).getTime(); if (prim[v[i][2]] === undefined || t < prim[v[i][2]]) prim[v[i][2]] = t; }
+  var mx = 0;
+  for (k = 0; k < MARCAS.length; k++) { if (prim[MARCAS[k]] === undefined) return 0; mx = Math.max(mx, prim[MARCAS[k]]); }
+  return mx;
+}
+function t2Iso_(id) { var t = t2De_(id); return t ? new Date(t).toISOString() : ''; }
 function intentosDe_(id) {
   var v = hoja_('Puntajes').getDataRange().getValues(), out = {}, i;
   for (i = 1; i < v.length; i++) if (v[i][1] === id) out[v[i][2]] = (out[v[i][2]] || 0) + 1;
@@ -84,7 +97,7 @@ function doGet(e) {
     var id = String(e.parameter.id || '').toUpperCase(), p = buscar_(hoja_('Personas'), 0, id);
     if (!p) return salida_({ ok: false, error: 'no_existe' });
     /* vista pública: solo nombre abreviado y sellos, nunca correo ni teléfono */
-    return salida_({ ok: true, nombre: abreviar_(p.datos[2]), sellos: sellosDe_(id), juegos: juegosDe_(id), intentos: intentosDe_(id) });
+    return salida_({ ok: true, nombre: abreviar_(p.datos[2]), sellos: sellosDe_(id), juegos: juegosDe_(id), intentos: intentosDe_(id), t2: t2Iso_(id) });
   }
   return salida_({ ok: true, servicio: 'pasaporte-vina' });
 }
@@ -127,7 +140,7 @@ function entrar_(d) {
   if (!p || tel_(p.datos[4]) !== tel) { ev_('', 'entrar_fallido', ''); return { ok: false, error: 'no_coincide' }; }
   h.getRange(p.fila, 7).setValue(new Date());
   ev_(p.datos[0], 'entrar', '');
-  return { ok: true, cuenta: { id: p.datos[0], nombre: p.datos[2], correo: p.datos[3], telefono: tel_(p.datos[4]) }, sellos: sellosDe_(p.datos[0]), juegos: juegosDe_(p.datos[0]), intentos: intentosDe_(p.datos[0]) };
+  return { ok: true, cuenta: { id: p.datos[0], nombre: p.datos[2], correo: p.datos[3], telefono: tel_(p.datos[4]) }, sellos: sellosDe_(p.datos[0]), juegos: juegosDe_(p.datos[0]), intentos: intentosDe_(p.datos[0]), t2: t2Iso_(p.datos[0]) };
 }
 
 function sello_(d) {
@@ -206,15 +219,22 @@ function usuarioDe_(id) { return buscar_(hoja_('Personas'), 0, id); }
 function puntaje_(d) {
   if (cerrado_()) return { ok: false, error: 'concurso_cerrado' };
   var id = String(d.id || '').toUpperCase(), marca = norm_(d.marca), pts = Number(d.puntaje);
-  if (MARCAS.indexOf(marca) < 0 || !isFinite(pts) || pts < 0 || pts > 1000000000) return { ok: false, error: 'datos_invalidos' };
+  var t2 = MARCAS2.indexOf(marca) >= 0;
+  if ((MARCAS.indexOf(marca) < 0 && !t2) || !isFinite(pts) || pts < 0 || pts > 1000000000) return { ok: false, error: 'datos_invalidos' };
   if (!usuarioDe_(id)) return { ok: false, error: 'no_existe' };
-  var hp = hoja_('Puntajes'), vp = hp.getDataRange().getValues(), usados = 0, j;
-  for (j = 1; j < vp.length; j++) if (vp[j][1] === id && vp[j][2] === marca) usados++;
-  if (usados >= MAX_INTENTOS) return { ok: false, error: 'sin_intentos', intentos: usados, maximo: MAX_INTENTOS };
+  var hp = hoja_('Puntajes'), vp = hp.getDataRange().getValues(), usados = 0, mejor = 0, j, max = t2 ? 1 : MAX_INTENTOS;
+  for (j = 1; j < vp.length; j++) if (vp[j][1] === id && vp[j][2] === marca) { usados++; mejor = Math.max(mejor, Math.min(PTS.juego, Number(vp[j][3]))); }
+  /* con el puntaje maximo ya no hay segundo intento */
+  if (!t2 && mejor >= PTS.juego) return { ok: false, error: 'puntaje_maximo' };
+  if (usados >= max) return { ok: false, error: 'sin_intentos', intentos: usados, maximo: max };
+  if (t2) {
+    var ab = t2De_(id);
+    if (!ab || Date.now() + T2_HOLGURA_MS < ab + T2_DIAS * 86400000) return { ok: false, error: 'tanda2_no_abierta' };
+  }
   hp.appendRow([new Date(), id, marca, Math.round(pts), d.origen === 'prueba' ? 'prueba' : 'app']);
-  if (usados === 0) marcarSello_(id, marca, 'juego', d.origen);
+  if (usados === 0 && !t2) marcarSello_(id, marca, 'juego', d.origen);
   actualizar_();
-  return { ok: true, intentos: usados + 1, restantes: MAX_INTENTOS - usados - 1 };
+  return { ok: true, intentos: usados + 1, restantes: max - usados - 1 };
 }
 
 function marcarSello_(id, marca, act, origen) {
@@ -267,6 +287,7 @@ function calcular_(personas, puntajes, puntos) {
     var u = por[id]; u.pjuego = 0; u.pcomp = 0; u.sellos = 0; u.dorados = 0; u.porValidar = 0; u.tiempo = 0;
     MARCAS.forEach(function (m) {
       if (u.mejor[m] !== undefined) { u.pjuego += u.mejor[m]; u.sellos++; u.tiempo = Math.max(u.tiempo, u.tmejor[m]); }
+      if (u.mejor[m + '2'] !== undefined) { u.pjuego += u.mejor[m + '2']; u.tiempo = Math.max(u.tiempo, u.tmejor[m + '2']); }
       if (u.comp[m]) { u.pcomp += PTS.compra; u.tiempo = Math.max(u.tiempo, u.tcomp[m]); u.dorados++; if (u.comp[m] === 'por validar') u.porValidar++; }
     });
     u.total = u.pjuego + u.pcomp;

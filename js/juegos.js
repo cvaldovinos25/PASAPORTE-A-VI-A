@@ -316,23 +316,25 @@
   }
 
   var JUEGOS = { ogx: escudo, cluny: barrera, mossy: rulos, cacao: memo };
+  function juegoFn(mid) { return JUEGOS[mid] || (window.PV_JUEGOS_X || {})[mid]; }
+  window.PV_JH = { rnd: rnd, pick: pick, shuffle: shuffle, bucle: bucle, AU: AU };
   var CONF = { ogx: ['#F8E3A0', '#E8344E', '#C9A24B', '#fff'], cluny: ['#2D6BFF', '#00BFD0', '#FFB52E', '#fff'], mossy: ['#F7A8BF', '#43C8D0', '#A18BEA', '#EAD5B3'], cacao: ['#FFE0D6', '#E0267F', '#7A4B3A', '#F5C518'] };
   var ICO_SON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>';
 
   /* ================= marco comun ================= */
   function abrir(mid) {
-    if (!T.cuenta || !JUEGOS[mid] || cur) return;
-    var J = C.JUEGOS[mid], m = C.MARCAS.filter(function (x) { return x.id === mid; })[0], quedan = C.INTENTOS - T.intentos(mid);
-    var o = document.createElement('div'); o.id = 'gm'; o.className = 'gm gm-' + mid; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', J.nombre);
+    if (!T.cuenta || !juegoFn(mid) || cur) return;
+    var base = mid.replace(/2$/, ''), t2 = base !== mid, maxI = t2 ? 1 : C.INTENTOS, J = C.JUEGOS[mid], m = C.MARCAS.filter(function (x) { return x.id === base; })[0], maximo = !t2 && T.mejor(mid) >= C.PUNTOS.juego, quedan = maximo ? 0 : maxI - T.intentos(mid);
+    var o = document.createElement('div'); o.id = 'gm'; o.className = 'gm gm-' + base + (t2 ? ' gm-t2' : ''); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', J.nombre);
     o.innerHTML = '<div class="gm-bg"><canvas class="gm-esc"></canvas></div>' +
-      '<div class="gm-top"><button class="gm-x" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img class="gm-logo" src="img/marcas/' + mid + '.png" alt=""><div class="gm-t"><b>' + J.nombre + '</b><small>' + m.nombre + '</small></div>' +
+      '<div class="gm-top"><button class="gm-x" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img class="gm-logo" src="img/marcas/' + base + '.png" alt=""><div class="gm-t"><b>' + J.nombre + '</b><small>' + m.nombre + '</small></div>' +
       '<button class="gm-m' + (AU.mudo() ? ' off' : '') + '" aria-label="Sonido">' + ICO_SON + '</button><div class="gm-score"><span id="gmS">0</span><small>puntos</small></div></div>' +
       '<div class="gm-prog"><i id="gmB"></i><span id="gmT"></span></div>' +
       '<div class="gm-stage" id="gmStage"></div><div class="gm-msg" id="gmMsg"></div><div class="gm-cd" id="gmCd"></div><div class="gm-panel" id="gmP"></div>';
     document.body.appendChild(o); document.body.classList.add('gm-open');
     o.style.setProperty('--star-on', 'url(' + PX.url('est1', PX.estrella(true)) + ')'); o.style.setProperty('--star-off', 'url(' + PX.url('est0', PX.estrella(false)) + ')');
     var escStop = (function () {
-      var cvE = $('.gm-esc', o), SC = 4, W0 = window.innerWidth, H0 = window.innerHeight, es = PX.escena(mid, W0, H0, SC), xx = cvE.getContext('2d'), vivo = true, ult = 0, acc = 0;
+      var cvE = $('.gm-esc', o), SC = 4, W0 = window.innerWidth, H0 = window.innerHeight, es = PX.escena(base, W0, H0, SC), xx = cvE.getContext('2d'), vivo = true, ult = 0, acc = 0;
       cvE.width = es.lw; cvE.height = es.lh; cvE.style.width = es.lw * SC + 'px'; cvE.style.height = es.lh * SC + 'px'; xx.imageSmoothingEnabled = false;
       function dib(ts) { if (!vivo) return; var dt = ult ? Math.min(.1, (ts - ult) / 1000) : 0; ult = ts; acc += dt; if (acc >= 1 / 12 || !dt) { es.frame(acc); acc = 0; xx.clearRect(0, 0, es.lw, es.lh); xx.drawImage(es.c, 0, 0); } requestAnimationFrame(dib); }
       requestAnimationFrame(dib); return function () { vivo = false; };
@@ -340,13 +342,13 @@
     var stage = $('#gmStage', o), panel = $('#gmP', o), msgEl = $('#gmMsg', o), estado = 'intro', ctrl = null, mt = 0, ultScore = 0;
     function cerrar() { escStop(); if (ctrl) { try { ctrl.stop(); } catch (e) {} } AU.parar(); cur = null; document.body.classList.remove('gm-open'); o.remove(); }
     function resultado(p, salida) {
-      estado = 'fin'; AU.parar(); var primerSticker = !T.has(mid, 'juego'); var previo = T.mejor(mid), record = p > previo && previo > 0, primera = previo === 0 && T.intentos(mid) <= 1;
+      estado = 'fin'; AU.parar(); var primerSticker = !t2 && !T.has(mid, 'juego'); var previo = T.mejor(mid), record = p > previo && previo > 0, primera = previo === 0 && T.intentos(mid) <= 1;
       window.PV_JUEGO.guardar(mid, p);
-      var q = C.INTENTOS - T.intentos(mid), mejor = T.mejor(mid), tier = p >= 500 ? ['¡Increíble!', 'Eres una estrella de ' + m.nombre + '.', 3] : p >= 300 ? ['¡Muy bien!', 'Gran partida, sigue sumando.', 2] : p >= 120 ? ['¡Buen intento!', 'Tu mejor partida es la que cuenta.', 1] : ['¡Sigue practicando!', 'Puedes mejorar en tu siguiente intento.', 0];
+      var lleno = p >= C.PUNTOS.juego, q = lleno ? 0 : maxI - T.intentos(mid), mejor = T.mejor(mid), tier = p >= 500 ? ['¡Increíble!', 'Eres una estrella de ' + m.nombre + '.', 3] : p >= 300 ? ['¡Muy bien!', 'Gran partida, sigue sumando.', 2] : p >= 120 ? ['¡Buen intento!', 'Tu mejor partida es la que cuenta.', 1] : ['¡Sigue practicando!', 'Puedes mejorar en tu siguiente intento.', 0];
       var estr = ''; for (var s = 0; s < 3; s++) estr += '<i class="' + (s < tier[2] ? 'on' : '') + '" style="animation-delay:' + (.5 + s * .18) + 's"></i>';
-      panel.className = 'gm-panel on res'; panel.innerHTML = '<div class="gm-stars">' + estr + '</div><h2>' + (salida ? 'Partida terminada' : tier[0]) + '</h2>' + (record ? '<div class="gm-rec">Nuevo récord</div>' : '') + '<div class="gm-big"><span id="gmN">0</span><small> puntos</small></div>'+(primerSticker?'<div class="gm-stk"><b>¡Ganaste el sticker virtual de '+m.nombre+'!</b><span>Escanea tu pasaporte para verlo pegarse en su lugar.</span></div>':'')+'<p>' + tier[1] + '<br>Tu mejor partida: <b>' + mejor + '</b> puntos.<br>' + (q > 0 ? 'Te quedan ' + q + ' intento' + (q > 1 ? 's' : '') + ' en este juego.' : 'Usaste tus ' + C.INTENTOS + ' intentos.') + '</p><button class="btn w" id="gmOk">Listo</button>';
+      panel.className = 'gm-panel on res'; panel.innerHTML = '<div class="gm-stars">' + estr + '</div><h2>' + (lleno ? '¡Puntaje máximo!' : salida ? 'Partida terminada' : tier[0]) + '</h2>' + (lleno ? '<div class="gm-rec">¡Obtuviste el puntaje máximo!</div>' : record ? '<div class="gm-rec">Nuevo récord</div>' : '') + '<div class="gm-big"><span id="gmN">0</span><small> puntos</small></div>'+(primerSticker?'<div class="gm-stk"><b>¡Ganaste el sticker virtual de '+m.nombre+'!</b><span>Escanea tu pasaporte para verlo pegarse en su lugar.</span></div>':'')+'<p>' + tier[1] + '<br>Tu mejor partida: <b>' + mejor + '</b> puntos.<br>' + (lleno ? (t2 ? 'Puntaje perfecto en la última tanda.' : 'Con el puntaje máximo ya no necesitas tu segundo intento.') : q > 0 ? 'Te quedan ' + q + ' intento' + (q > 1 ? 's' : '') + ' en este juego.' : t2 ? 'Era tu única oportunidad en este juego.' : 'Usaste tus ' + C.INTENTOS + ' intentos.') + '</p><button class="btn w" id="gmOk">Listo</button>';
       var n = $('#gmN', panel), t0 = 0, dur = 900; (function paso(ts) { if (!document.body.contains(n)) return; if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur); n.textContent = Math.round(p * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); })(0);
-      if (p >= 400 || record) confeti(o, CONF[mid]);
+      if (p >= 400 || record) confeti(o, CONF[base]);
       AU.tono(tier[2] >= 2 ? 784 : 523, .4, 'triangle', .2); if (tier[2] >= 2) setTimeout(function () { AU.tono(1047, .5, 'triangle', .2); }, 160);
       $('#gmOk', panel).onclick = function () { cerrar(); window.PV_JUEGO.terminar(mid, p, true); };
     }
@@ -361,17 +363,17 @@
     $('.gm-x', o).onclick = function () { if (estado === 'jugando' && ctrl) { var p = ctrl.pts(); ctrl.stop(); resultado(p, true); } else if (estado !== 'cuenta') cerrar(); };
     $('.gm-m', o).onclick = function () { var off = AU.alternar(); this.classList.toggle('off', off); };
     function empezar() {
-      estado = 'cuenta'; var cd = $('#gmCd', o), pasos = ['3', '2', '1', '¡Ya!'], i = 0; AU.desbloquear(); AU.musica(mid);
-      (function sig() { cd.className = 'gm-cd'; void cd.offsetWidth; cd.textContent = pasos[i]; cd.className = 'gm-cd on' + (i === 3 ? ' go' : ''); AU.tono(i === 3 ? 880 : 440, .18, 'triangle', .2); i++; if (i < pasos.length) setTimeout(sig, 700); else setTimeout(function () { cd.className = 'gm-cd'; if (!cur) return; estado = 'jugando'; ctrl = JUEGOS[mid](stage, api); }, 650); })();
+      estado = 'cuenta'; var cd = $('#gmCd', o), pasos = ['3', '2', '1', '¡Ya!'], i = 0; AU.desbloquear(); AU.musica(base);
+      (function sig() { cd.className = 'gm-cd'; void cd.offsetWidth; cd.textContent = pasos[i]; cd.className = 'gm-cd on' + (i === 3 ? ' go' : ''); AU.tono(i === 3 ? 880 : 440, .18, 'triangle', .2); i++; if (i < pasos.length) setTimeout(sig, 700); else setTimeout(function () { cd.className = 'gm-cd'; if (!cur) return; estado = 'jugando'; ctrl = juegoFn(mid)(stage, api); }, 650); })();
     }
     function intro() {
       panel.className = 'gm-panel on';
-      if (quedan <= 0) { panel.innerHTML = '<h2>' + J.nombre + '</h2><p>Ya usaste tus ' + C.INTENTOS + ' intentos de este juego.<br>Tu mejor partida: <b>' + T.mejor(mid) + '</b> puntos.</p><button class="btn w" id="gmC">Cerrar</button>'; $('#gmC', panel).onclick = cerrar; return; }
-      panel.innerHTML = '<img class="gm-plogo" src="img/marcas/' + mid + '.png" alt="' + m.nombre + '"><h2>' + J.nombre + '</h2><div class="gm-how"><b>Cómo se juega</b><ol>' + J.pasos.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol><p class="gm-meta">' + J.meta + '</p></div><p class="gm-int">Intentos: <b>' + quedan + ' de ' + C.INTENTOS + '</b>. Cuenta tu mejor partida.</p><button class="btn w" id="gmJ">Jugar</button>';
+      if (quedan <= 0) { panel.innerHTML = '<h2>' + J.nombre + '</h2><p>' + (maximo ? '¡Ya lograste el puntaje máximo en este juego!<br>No necesitas jugar de nuevo.' : t2 ? 'Ya usaste tu única oportunidad de este juego.' : 'Ya usaste tus ' + C.INTENTOS + ' intentos de este juego.') + '<br>Tu mejor partida: <b>' + T.mejor(mid) + '</b> puntos.</p><button class="btn w" id="gmC">Cerrar</button>'; $('#gmC', panel).onclick = cerrar; return; }
+      panel.innerHTML = '<img class="gm-plogo" src="img/marcas/' + base + '.png" alt="' + m.nombre + '"><h2>' + J.nombre + '</h2><div class="gm-how"><b>Cómo se juega</b><ol>' + J.pasos.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol><p class="gm-meta">' + J.meta + '</p></div><p class="gm-int">' + (t2 ? 'Última tanda: <b>una sola oportunidad</b>. Si sales, se cuenta.' : 'Intentos: <b>' + quedan + ' de ' + maxI + '</b>. Cuenta tu mejor partida.') + '</p><button class="btn w" id="gmJ">Jugar</button>';
       $('#gmJ', panel).onclick = function () { T.usarIntento(mid); panel.className = 'gm-panel'; empezar(); };
     }
-    AU.desbloquear(); AU.precargar(mid);
+    AU.desbloquear(); AU.precargar(base);
     cur = { cerrar: cerrar, ctrl: function () { return ctrl; } }; intro();
   }
-  window.PV_JUEGOS = { abrir: abrir, existe: function (m) { return !!JUEGOS[m]; }, _cur: function () { return cur; } };
+  window.PV_JUEGOS = { abrir: abrir, existe: function (m) { return !!juegoFn(m); }, _cur: function () { return cur; } };
 })();

@@ -4,7 +4,7 @@ App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara r
 
 ## Reglas actuales
 - Sello de marca = jugar el juego virtual de la marca (2 intentos, cuenta la mejor partida). Ya no hay historias en redes.
-- Puntos por marca: juego hasta 600 y compra 1.000 (máximo 6.400). La compra es opcional: da el mayor puntaje, vuelve dorado el sello y se registra con el folio de la boleta ("por validar" hasta que TI la confirme en la hoja Puntos).
+- Puntos por marca: juego hasta 600, segunda tanda hasta 600 más y compra 1.000 (máximo 8.800 con la segunda tanda). La compra es opcional: da el mayor puntaje, vuelve dorado el sello y se registra con el folio de la boleta ("por validar" hasta que TI la confirme en la hoja Puntos).
 - Premio: 4 sellos = principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Se valida solo a los ganadores.
 - Los stickers físicos son solo coleccionables (no dan puntos).
 
@@ -60,3 +60,9 @@ La app muestra el motivo y una solución corta: cámara deshabilitada (activar e
 
 ## Cierre del concurso
 Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hora de Chile). La fecha está en `FIN` de `js/config.js` y en `FIN` de `apps-script/Code.gs`. Después del cierre la app muestra "Concurso cerrado", y el servidor rechaza sellos, puntajes y compras nuevos. Los sellos y stickers ya ganados se siguen viendo y se pueden escanear.
+
+## Segunda tanda de juegos
+- Cada marca tiene un segundo juego, más difícil y con una sola oportunidad: OGX Rompe Frizz, Cluny Golpea la Resequedad, Mossy Serpiente de Rulos y Cocoa Butter Cacao Flap (`js/juegos2.js`).
+- Se desbloquean 7 días después de haber jugado los 4 juegos de la primera tanda (se hayan usado o no los 2 intentos). Antes de eso se ven bloqueados con una cuenta regresiva (cambiar `T2_DIAS` en `js/config.js` y `Code.gs`).
+- Si alguien logra 600 en un juego de la primera tanda, se elimina su segundo intento y se le avisa.
+- Los puntajes de la segunda tanda se guardan en la hoja Puntajes con las marcas `ogx2`, `cluny2`, `mossy2`, `cacao2` y suman al ranking. Hay que pegar de nuevo `Code.gs` y publicar una nueva versión.

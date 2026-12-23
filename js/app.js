@@ -28,7 +28,35 @@
   }
   function cu(n, k) { return '<span class="cu" data-k="' + k + '" data-v="' + n + '">' + pts(n) + '</span>'; }
   function pts(n) { return Number(n).toLocaleString('es-CL'); }
-  var marca = function (id) { return C.MARCAS.filter(function (m) { return m.id === id; })[0]; };
+  var marca = function (id) { id = String(id).replace(/2$/, ''); return C.MARCAS.filter(function (m) { return m.id === id; })[0]; };
+  /* segunda tanda: estado y cuenta regresiva estatica */
+  function t2info() {
+    if (!T.todosJugados()) return { est: 'previo' };
+    var abre = T.t2abre(), fin = new Date(C.FIN).getTime(), ahora = Date.now();
+    if (abre >= fin) return { est: 'nunca', abre: abre };
+    if (ahora < abre) return { est: 'espera', abre: abre, ms: abre - ahora };
+    return { est: 'abierta', abre: abre };
+  }
+  function cuenta(ms) {
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    if (d > 0) return d + (d === 1 ? ' día' : ' días') + (h ? ' y ' + h + ' h' : '');
+    if (h > 0) return h + ' h' + (m ? ' ' + m + ' min' : '');
+    return Math.max(1, m) + ' min';
+  }
+  function cdBox(ms) {
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    function b(n, l) { return '<div class="cdb"><b>' + (n < 10 ? '0' + n : n) + '</b><small>' + l + '</small></div>'; }
+    return '<div class="cdr">' + b(d, d === 1 ? 'día' : 'días') + '<i>:</i>' + b(h, 'horas') + '<i>:</i>' + b(m, 'min') + '</div>';
+  }
+  function fechaLarga(ms) { var f = new Date(ms), me = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], di = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']; return di[f.getDay()] + ' ' + f.getDate() + ' de ' + me[f.getMonth()]; }
+  function fechaT2(ms) { var f = new Date(ms), me = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; return f.getDate() + ' ' + me[f.getMonth()]; }
+  function avisoT2() {
+    var i = t2info(); if (T.flag('t2aviso') || i.est === 'previo' || cerr()) return;
+    if (document.querySelector('.ov')) return setTimeout(avisoT2, 1200);
+    T.setFlag('t2aviso');
+    overlay('<div class="ovx"><div class="ovk">' + IC.candado + '</div><span class="ovp">Última oportunidad</span><h2>¡Completaste todos los juegos!</h2>' + (i.est === 'nunca' ? '<p>Ya jugaste los 4 juegos. Mucha suerte en el concurso.</p>' : '<p>En <b>7 días</b> se desbloquea tu última oportunidad para sumar más puntos.</p><div class="ovc"><div>' + IC.estrella + '<b>4 juegos nuevos</b></div><div>' + IC.ticket + '<b>Más difíciles</b></div><div>' + IC.sello + '<b>1 partida cada uno</b></div></div><div class="ovd">Se abren el <b>' + fechaLarga(i.abre) + '</b></div><p class="ovs">Mientras tanto, sigue sumando con tus compras.</p>') + '<button class="btn" id="avOk">Entendido</button></div>', true);
+    var b = $('#avOk'); if (b) b.onclick = function () { closeOv(); };
+  }
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
 
   function enApp() { return /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|Snapchat|Line\/|MicroMessenger|GSA\//i.test(navigator.userAgent); }
@@ -109,6 +137,7 @@
   function abrirJuego(mid) {
     if (!T.cuenta) { showReg(); return; }
     if (cerr()) { toast('El concurso cerró el ' + C.CIERRE); return; }
+    if (/2$/.test(mid)) { var i = t2info(); if (i.est !== 'abierta') { toast(i.est === 'espera' ? 'Se abre en ' + cuenta(i.ms) : 'Aún no disponible'); return; } if (T.intentos(mid) >= 1) { toast('Ya usaste tu única oportunidad'); return; } }
     if (!window.PV_JUEGOS || !PV_JUEGOS.existe(mid)) { toast('El juego no está disponible'); return; }
     PV_JUEGOS.abrir(mid);
   }
@@ -153,17 +182,32 @@
   }
   function renderJue() {
     var root = $('#v-jue'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Juegos</h1><p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida.</p>';
+    var h = '<h1 class="t">Juegos</h1><p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida (con el puntaje máximo ya no necesitas el segundo).</p>';
     C.MARCAS.forEach(function (m) {
-      var J = C.JUEGOS[m.id], q = cerr() ? 0 : C.INTENTOS - T.intentos(m.id), mejor = T.mejor(m.id), ok = T.completa(m.id), dots = '';
+      var J = C.JUEGOS[m.id], maxs = T.mejor(m.id) >= C.PUNTOS.juego, q = cerr() || maxs ? 0 : C.INTENTOS - T.intentos(m.id), mejor = T.mejor(m.id), ok = T.completa(m.id), dots = '';
       for (var i = 0; i < C.INTENTOS; i++) dots += '<i class="' + (i < T.intentos(m.id) ? 'used' : '') + '"></i>';
       h += '<div class="jg" data-m="' + m.id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + esc(J.nombre) + '</b><span>' + esc(m.nombre) + '</span></div><div class="js"><em>' + (ok ? cu(mejor, 'j-' + m.id) : '0') + '</em><small>mejor partida</small></div></div>' +
-        '<p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : cerr() ? 'Cerrado' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
-        '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : cerr() ? 'Concurso cerrado' : 'Intentos agotados') + '</button></div>';
+        '<p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : cerr() ? 'Cerrado' : maxs ? 'Puntaje máximo' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
+        '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : cerr() ? 'Concurso cerrado' : maxs ? '¡Obtuviste el puntaje máximo!' : 'Intentos agotados') + '</button></div>';
     });
+    h += jue2();
     root.innerHTML = h;
     [].forEach.call(root.querySelectorAll('.jb'), function (b) { b.onclick = function () { abrirJuego(b.dataset.j); }; });
     animNums(root);
+  }
+  function jue2() {
+    var i = t2info(), ab = i.est === 'abierta' && !cerr(), h = '<div class="t2top"><h2 class="t2h">Segunda tanda</h2><span class="t2pill">' + (ab ? 'Abierta' : 'Última oportunidad') + '</span></div>';
+    if (i.est === 'previo') h += '<div class="t2cd off"><div class="cdk">' + IC.candado + '</div><b class="cdt">Aún bloqueada</b><p>Juega los 4 juegos de arriba para activar la cuenta regresiva. Una semana después se abren 4 juegos nuevos y más difíciles.</p></div>';
+    else if (i.est === 'espera') h += '<div class="t2cd"><div class="cdk">' + IC.candado + '</div><small class="cdl">Se desbloquea en</small>' + cdBox(i.ms) + '<div class="cdf"><span>Se abren el <b>' + fechaLarga(i.abre) + '</b></span><span>4 juegos nuevos, más difíciles, 1 oportunidad cada uno</span></div></div>';
+    else if (i.est === 'nunca') h += '<div class="t2cd off"><div class="cdk">' + IC.candado + '</div><b class="cdt">No disponible</b><p>Se habría abierto después del cierre del concurso.</p></div>';
+    else h += '<div class="t2cd open"><div class="cdk">' + IC.estrella + '</div><b class="cdt">¡Ya están abiertos!</b><p>Juegos más difíciles y una sola oportunidad en cada uno. Hasta 600 puntos por juego.</p></div>';
+    C.MARCAS.forEach(function (m) {
+      var id = m.id + '2', J = C.JUEGOS[id], jug = T.intentos(id) > 0 || T.mejor(id) > 0, lock = !ab && !jug;
+      h += '<div class="jg t2' + (lock ? ' lock' : '') + '" data-m="' + id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + (lock ? 'Juego sorpresa' : esc(J.nombre)) + '</b><span>' + esc(m.nombre) + '</span></div>' + (lock ? '<div class="lk">' + IC.candado + '</div>' : '<div class="js"><em>' + (jug ? T.mejor(id) : '0') + '</em><small>puntaje</small></div>') + '</div>' +
+        '<p>' + (lock ? 'Un juego nuevo y más difícil te espera. ' + (i.est === 'espera' ? 'Se desbloquea en ' + cuenta(i.ms) + '.' : i.est === 'nunca' ? 'No alcanzará a abrirse.' : 'Se desbloquea al jugar los 4 juegos.') : esc(J.ayuda)) + '</p>' +
+        '<button class="jb' + (ab && !jug ? '' : ' dis') + '" data-j="' + id + '"' + (ab && !jug ? '' : ' disabled') + '>' + (jug ? (T.mejor(id) >= C.PUNTOS.juego ? '¡Obtuviste el puntaje máximo!' : 'Oportunidad usada') : lock ? 'Bloqueado' : 'Jugar (1 oportunidad)') + '</button></div>';
+    });
+    return h;
   }
   function renderRk() {
     var root = $('#v-rk'); if (!T.cuenta) { root.innerHTML = ''; return; }
@@ -265,7 +309,7 @@
     busy(o, true, 'Buscando');
     API.entrar(correo, normTel(tel)).then(function (r) {
       busy(o, false);
-      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now() }); T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); closeOv(); afterLogin(false); }
+      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now() }); T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); if (r.t2) T.setT2(Date.parse(r.t2)); closeOv(); afterLogin(false); }
       else $('#em', o).innerHTML = '<div class="errmsg">No encontramos un pasaporte con esos datos.</div>';
     }).catch(function () { busy(o, false); $('#em', o).innerHTML = '<div class="errmsg">Sin conexión. Intenta de nuevo.</div>'; });
   }
@@ -282,7 +326,7 @@
   function guardarAcceso() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
   function syncEstado() {
     if (!API.activo() || !T.cuenta) return;
-    API.estado(T.cuenta.id).then(function (r) { return r && r.error === 'no_existe' ? API.reparar() : null; }).catch(function () {}).then(function () { return API.flush(); }).then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); render(); } }).catch(function () {});
+    API.estado(T.cuenta.id).then(function (r) { return r && r.error === 'no_existe' ? API.reparar() : null; }).catch(function () {}).then(function () { return API.flush(); }).then(function () { return API.estado(T.cuenta.id); }).then(function (r) { if (r && r.ok) { T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); if (r.t2) T.setT2(Date.parse(r.t2)); render(); } }).catch(function () {});
   }
 
   /* ---------- actividades ---------- */
@@ -348,13 +392,15 @@
   /* Los juegos llaman a esto al terminar una partida: PV_JUEGO.terminar('ogx', 450). Maximo 2 intentos por marca (lo hace cumplir el servidor). */
   window.PV_JUEGO = {
     /* al terminar la partida: guarda el puntaje (local y servidor) */
-    guardar: function (m, puntos) { if (!T.cuenta || !marca(m) || cerr()) return; T.setJuego(m, puntos); API.puntaje(m, puntos); },
+    guardar: function (m, puntos) { if (!T.cuenta || !marca(m) || cerr()) return; if (/2$/.test(m) && t2info().est !== 'abierta') return; T.setJuego(m, puntos); API.puntaje(m, puntos); },
     /* al cerrar el juego: marca la actividad y muestra el sello si corresponde. yaGuardado evita enviar dos veces */
     terminar: function (m, puntos, yaGuardado) {
       if (!T.cuenta || !marca(m)) return;
       if (!yaGuardado) this.guardar(m, puntos);
       setTimeout(function () { cargarRank(true); }, 1800);
+      if (/2$/.test(m)) { render(); toast('Puntaje guardado'); return; }
       if (!T.has(m, 'juego')) ganar(m, 'juego', false, true); else { render(); toast('Puntaje guardado'); }
+      setTimeout(avisoT2, 1500);
     }
   };
 
