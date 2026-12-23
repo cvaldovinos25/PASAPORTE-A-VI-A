@@ -13,6 +13,9 @@ var HOJAS = {
 };
 var MARCAS = ['ogx', 'cluny', 'mossy', 'cacao'];
 var ACTS = ['juego', 'compra'];
+/* el concurso cierra al terminar el 19 de febrero (hora de Chile): despues no se aceptan sellos, puntajes ni compras */
+var FIN = new Date('2027-02-19T23:59:59-03:00');
+function cerrado_() { return new Date() > FIN; }
 
 function hoja_(n) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName(n);
@@ -128,6 +131,7 @@ function entrar_(d) {
 }
 
 function sello_(d) {
+  if (cerrado_()) return { ok: false, error: 'concurso_cerrado' };
   var id = String(d.id || '').toUpperCase(), marca = norm_(d.marca), act = norm_(d.actividad);
   if (MARCAS.indexOf(marca) < 0 || ACTS.indexOf(act) < 0) return { ok: false, error: 'datos_invalidos' };
   if (d.origen !== 'prueba') return { ok: false, error: 'usar_accion_especifica' }; /* los sellos reales entran por puntaje o compra */
@@ -200,6 +204,7 @@ function usuarioDe_(id) { return buscar_(hoja_('Personas'), 0, id); }
 
 /** Juego: { accion:'puntaje', id, marca, puntaje (0 a 600 aprox.; se topa en 600) }. 2 intentos por marca. */
 function puntaje_(d) {
+  if (cerrado_()) return { ok: false, error: 'concurso_cerrado' };
   var id = String(d.id || '').toUpperCase(), marca = norm_(d.marca), pts = Number(d.puntaje);
   if (MARCAS.indexOf(marca) < 0 || !isFinite(pts) || pts < 0 || pts > 1000000000) return { ok: false, error: 'datos_invalidos' };
   if (!usuarioDe_(id)) return { ok: false, error: 'no_existe' };
@@ -227,6 +232,7 @@ function folioOk_(f) { return /^[0-9]{3,14}$/.test(f); }
 
 /** Compra: { accion:'compra', id, marca, folio (de la boleta) }. Una por marca y cuenta; el folio no se puede repetir. Queda "por validar" para TI. */
 function compra_(d) {
+  if (cerrado_()) return { ok: false, error: 'concurso_cerrado' };
   var id = String(d.id || '').toUpperCase(), marca = norm_(d.marca), folio = String(d.folio || '').replace(/\D/g, '');
   if (MARCAS.indexOf(marca) < 0 || !folioOk_(folio)) return { ok: false, error: 'folio_invalido' };
   if (!usuarioDe_(id)) return { ok: false, error: 'no_existe' };

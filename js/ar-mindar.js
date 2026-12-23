@@ -1,7 +1,7 @@
 /* Realidad aumentada con MindAR: la ilustración de la página del pasaporte es el marcador (sin QR).
    Los sellos conseguidos se proyectan sobre la hoja, sin casillas. */
 import * as THREE from 'three';
-import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js?v=38';
+import { MindARThree } from './vendor/mindar/mindar-image-three.prod.js?v=43';
 
 var anchor0 = null, C = window.PV, ST = window.PV_STAMP, mind = null, running = false, stamps = [], group = null, opts = null, texCache = {};
 
@@ -88,14 +88,16 @@ function frame(now) {
   });
 }
 /* el seguimiento llega ~15-30 veces por segundo; aquí se interpola a la velocidad de la pantalla para que los sellos sigan la hoja sin saltos */
-var SUAV = 26, sm = { ok: false, mine: null, p: null, q: null, s: null, tp: null, tq: null, ts: null };
+var SUAV_MIN = 7, SUAV_MAX = 40, SUAV_K = 900, sm = { ok: false, mine: null, p: null, q: null, s: null, tp: null, tq: null, ts: null };
 function suavizar(dt) {
   var g = anchor0 && anchor0.group; if (!g || forzado) return;
   if (!sm.p) { sm.mine = new THREE.Matrix4(); sm.p = new THREE.Vector3(); sm.q = new THREE.Quaternion(); sm.s = new THREE.Vector3(); sm.tp = new THREE.Vector3(); sm.tq = new THREE.Quaternion(); sm.ts = new THREE.Vector3(); }
   if (!g.visible) { sm.ok = false; return; }
   if (g.matrix !== sm.mine) { g.matrix.decompose(sm.tp, sm.tq, sm.ts); if (!sm.ok) { sm.p.copy(sm.tp); sm.q.copy(sm.tq); sm.s.copy(sm.ts); sm.ok = true; } }
   else if (!sm.ok) return;
-  var a = 1 - Math.exp(-dt * SUAV); sm.p.lerp(sm.tp, a); sm.q.slerp(sm.tq, a); sm.s.lerp(sm.ts, a);
+  /* suavizado adaptativo: con la hoja quieta o casi quieta se filtra fuerte (no tirita), si se mueve rapido se sigue casi sin retraso */
+  var d = sm.p.distanceTo(sm.tp) / Math.max(1e-6, sm.s.x), k = Math.min(SUAV_MAX, SUAV_MIN + SUAV_K * d);
+  var a = 1 - Math.exp(-dt * k); sm.p.lerp(sm.tp, a); sm.q.slerp(sm.tq, a); sm.s.lerp(sm.ts, a);
   sm.mine.compose(sm.p, sm.q, sm.s); g.matrix = sm.mine;
 }
 
@@ -128,6 +130,8 @@ window.PV_MIND = {
   },
   /* solo para pruebas automáticas: simula que la cámara ve la página a 1,6 de distancia */
   _forzar: function () { if (!anchor0) return; forzado = true; found = true; anchor0.group.matrixAutoUpdate = false; PV_MIND.refresh(); },
+  /* solo para pruebas: posicion en pantalla (px) del origen del pasaporte, para medir cuanto tirita */
+  _pose: function () { var g = anchor0 && anchor0.group; if (!g || !g.visible || !cam3) return null; var v = new THREE.Vector3(0, 0, 0).applyMatrix4(g.matrix); v.project(cam3); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
   resize: function () { if (mind) mind.resize(); },
   activo: function () { return running; }
 };

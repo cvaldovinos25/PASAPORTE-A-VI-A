@@ -13580,7 +13580,7 @@ class Zb {
     userDeviceId: c = null,
     environmentDeviceId: d = null
   }) {
-    this.container = e, this.imageTargetSrc = t, this.maxTrack = a, this.filterMinCF = o, this.filterBeta = l, this.warmupTolerance = p, this.missTolerance = m, this.ui = new Rd({ uiLoading: r, uiScanning: n, uiError: u }), this.userDeviceId = c, this.environmentDeviceId = d, this.shouldFaceUser = !1, this.scene = new Ct(), this.cssScene = new Ct(), this.renderer = new Ti({ antialias: !0, alpha: !0 }), this.cssRenderer = new Vd({ antialias: !0 }), this.renderer.outputEncoding = Si, this.renderer.setPixelRatio(window.devicePixelRatio), this.camera = new vi(), this.anchors = [], this.renderer.domElement.style.position = "absolute", this.cssRenderer.domElement.style.position = "absolute", this.container.appendChild(this.renderer.domElement), this.container.appendChild(this.cssRenderer.domElement), window.addEventListener("resize", this.resize.bind(this));
+    this.container = e, this.imageTargetSrc = t, this.maxTrack = a, this.filterMinCF = o, this.filterBeta = l, this.warmupTolerance = p, this.missTolerance = m, this.ui = new Rd({ uiLoading: r, uiScanning: n, uiError: u }), this.userDeviceId = c, this.environmentDeviceId = d, this.shouldFaceUser = !1, this.scene = new Ct(), this.cssScene = new Ct(), this.renderer = new Ti({ antialias: !0, alpha: !0 }), this.cssRenderer = new Vd({ antialias: !0 }), this.renderer.outputEncoding = Si, this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)), this.camera = new vi(), this.anchors = [], this.renderer.domElement.style.position = "absolute", this.cssRenderer.domElement.style.position = "absolute", this.container.appendChild(this.renderer.domElement), this.container.appendChild(this.cssRenderer.domElement), window.addEventListener("resize", this.resize.bind(this));
   }
   async start() {
     this.ui.showLoading(), await this._startVideo(), await this._startAR();
@@ -13608,7 +13608,7 @@ class Zb {
   _startVideo() {
     return new Promise((e, t) => {
       if (this.video = document.createElement("video"), this.video.setAttribute("autoplay", ""), this.video.setAttribute("muted", ""), this.video.setAttribute("playsinline", ""), this.video.style.position = "absolute", this.video.style.top = "0px", this.video.style.left = "0px", this.video.style.zIndex = "-2", this.container.appendChild(this.video), !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        this.ui.showCompatibility(), t();
+        this.ui.showCompatibility(), t(Object.assign(new Error("sin mediaDevices"), { name: "NoMediaDevices" }));
         return;
       }
       /* PV: prueba varias resoluciones hasta obtener una imagen con la misma orientación que la pantalla (en iPhone la primera puede llegar horizontal) */
@@ -13619,16 +13619,18 @@ class Zb {
         const a = { audio: !1, video: Object.assign({ frameRate: { ideal: 30 } }, pvSets[n]) };
         this.shouldFaceUser ? this.userDeviceId ? a.video.deviceId = { exact: this.userDeviceId } : a.video.facingMode = "user" : this.environmentDeviceId ? a.video.deviceId = { exact: this.environmentDeviceId } : a.video.facingMode = "environment";
         let r;
-        try { r = await navigator.mediaDevices.getUserMedia(a); } catch (err) { if (n < pvSets.length - 1) return pvTry(n + 1); throw err; }
+        try { r = await navigator.mediaDevices.getUserMedia(a); } catch (err) { console.log("PV getUserMedia", n, err && err.name); if (n < pvSets.length - 1 && err && err.name !== "NotAllowedError" && err.name !== "SecurityError" && err.name !== "NotFoundError" && err.name !== "NotReadableError") return pvTry(n + 1); throw err; }
         const ready = new Promise((res) => this.video.addEventListener("loadedmetadata", res, { once: true }));
         this.video.srcObject = r; await ready; await new Promise((res) => setTimeout(res, 120));
         const vw = this.video.videoWidth, vh = this.video.videoHeight, ok = pvP ? vh >= vw : vw >= vh;
         console.log("PV camara", n, vw + "x" + vh, ok);
         if (!ok && n < pvSets.length - 1) { r.getTracks().forEach((q) => q.stop()); this.video.srcObject = null; return pvTry(n + 1); }
         this.video.setAttribute("width", this.video.videoWidth), this.video.setAttribute("height", this.video.videoHeight);
+        /* enfoque y exposicion continuos, sin esperar y sin romper nada si el telefono no los soporta (Android suele traer enfoque fijo por defecto) */
+        try { const tk = r.getVideoTracks()[0], cp = tk.getCapabilities ? tk.getCapabilities() : {}, adv = {}; if (cp.focusMode && cp.focusMode.indexOf("continuous") >= 0) adv.focusMode = "continuous"; if (cp.exposureMode && cp.exposureMode.indexOf("continuous") >= 0) adv.exposureMode = "continuous"; if (Object.keys(adv).length) tk.applyConstraints({ advanced: [adv] }).catch(() => {}); console.log("PV enfoque", JSON.stringify(adv)); } catch (e2) {}
       };
       pvTry(0).then(() => e()).catch((r) => {
-        console.log("getUserMedia error", r), t();
+        console.log("getUserMedia error", r), t(r);
       });
     });
   }

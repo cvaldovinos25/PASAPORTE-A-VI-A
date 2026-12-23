@@ -58,6 +58,7 @@
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
     h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.check + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
       '<div class="gl b"><div class="tt"><i>' + IC.check + '</i>Puntos</div><div><div class="n">' + cu(c3.puntos, 'tot') + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
+    if (cerr()) h += '<div class="card"><h2>Concurso cerrado</h2><p>El concurso terminó el ' + C.CIERRE + '. Ya no se pueden jugar los juegos ni registrar compras. Tus sellos y stickers siguen aquí.</p></div>';
     h += '<div class="card how"><h2>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca (2 intentos, cuenta tu mejor partida): ganas el sello y hasta 600 puntos.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca (opcional): da 1.000 puntos, el mayor puntaje, y vuelve dorado tu sello.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
     h += '<div class="card"><div class="kpi"><h2><span class="tro">' + IC.trofeo + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
     pr.forEach(function (x) {
@@ -96,8 +97,10 @@
   }
   /* ---------- vista Juegos ---------- */
   var GP = { ogx: ['#073F49', '#12828C'], cluny: ['#0A3AAE', '#1E63E8'], mossy: ['#4FC3CC', '#9B84E0'], cacao: ['#B8707C', '#7A3E4C'] };
+  function cerr() { return C.cerrado && C.cerrado() && !T.prueba(); }
   function abrirJuego(mid) {
     if (!T.cuenta) { showReg(); return; }
+    if (cerr()) { toast('El concurso cerró el ' + C.CIERRE); return; }
     if (!window.PV_JUEGOS || !PV_JUEGOS.existe(mid)) { toast('El juego no está disponible'); return; }
     PV_JUEGOS.abrir(mid);
   }
@@ -144,11 +147,11 @@
     var root = $('#v-jue'); if (!T.cuenta) { root.innerHTML = ''; return; }
     var h = '<h1 class="t">Juegos</h1><p class="sub">Un juego por marca. Jugar te da el sticker de la marca y hasta 600 puntos. Tienes ' + C.INTENTOS + ' intentos por juego y cuenta tu mejor partida.</p>';
     C.MARCAS.forEach(function (m) {
-      var J = C.JUEGOS[m.id], q = C.INTENTOS - T.intentos(m.id), mejor = T.mejor(m.id), ok = T.completa(m.id), dots = '';
+      var J = C.JUEGOS[m.id], q = cerr() ? 0 : C.INTENTOS - T.intentos(m.id), mejor = T.mejor(m.id), ok = T.completa(m.id), dots = '';
       for (var i = 0; i < C.INTENTOS; i++) dots += '<i class="' + (i < T.intentos(m.id) ? 'used' : '') + '"></i>';
       h += '<div class="jg" data-m="' + m.id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + esc(J.nombre) + '</b><span>' + esc(m.nombre) + '</span></div><div class="js"><em>' + (ok ? cu(mejor, 'j-' + m.id) : '0') + '</em><small>mejor partida</small></div></div>' +
-        '<p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
-        '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : 'Intentos agotados') + '</button></div>';
+        '<p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : cerr() ? 'Cerrado' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
+        '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : cerr() ? 'Concurso cerrado' : 'Intentos agotados') + '</button></div>';
     });
     root.innerHTML = h;
     [].forEach.call(root.querySelectorAll('.jb'), function (b) { b.onclick = function () { abrirJuego(b.dataset.j); }; });
@@ -280,8 +283,9 @@
       var txt = t === 'juego' ? 'Mejor partida: ' + pts(T.mejor(mid)) + ' puntos.' : 'Registrada el ' + fmt(T.sellos[mid + '-' + t]) + (est ? ' (' + ESTADO_TXT[est] + ').' : '.');
       h += '<div class="demo" style="background:#E3F8EE;color:#0B6B45">' + txt + '</div>';
     }
-    if (t === 'juego') { var qd = C.INTENTOS - T.intentos(mid); h += qd > 0 && window.PV_JUEGOS ? '<button class="btn w" id="bJugar" style="margin-bottom:8px">' + (done ? 'Jugar de nuevo' : 'Jugar') + ' (' + qd + ' de ' + C.INTENTOS + ' intentos)</button>' : '<div class="demo">Ya usaste tus ' + C.INTENTOS + ' intentos.</div>'; }
-    if (!done && t === 'compra') h += '<label class="fld"><small>N° de folio de la boleta</small><input id="fFol" placeholder="Ej: 1234567" inputmode="numeric" autocomplete="off" maxlength="14"></label><div id="em"></div><button class="btn w" id="bEnv">Registrar compra</button>';
+    if (t === 'juego') { var qd = cerr() ? 0 : C.INTENTOS - T.intentos(mid); h += qd > 0 && window.PV_JUEGOS ? '<button class="btn w" id="bJugar" style="margin-bottom:8px">' + (done ? 'Jugar de nuevo' : 'Jugar') + ' (' + qd + ' de ' + C.INTENTOS + ' intentos)</button>' : '<div class="demo">' + (cerr() ? 'El concurso cerró el ' + C.CIERRE + '.' : 'Ya usaste tus ' + C.INTENTOS + ' intentos.') + '</div>'; }
+    if (!done && t === 'compra' && cerr()) h += '<div class="demo">El concurso cerró el ' + C.CIERRE + '. Ya no se pueden registrar compras.</div>';
+    else if (!done && t === 'compra') h += '<label class="fld"><small>N° de folio de la boleta</small><input id="fFol" placeholder="Ej: 1234567" inputmode="numeric" autocomplete="off" maxlength="14"></label><div id="em"></div><button class="btn w" id="bEnv">Registrar compra</button>';
     if (prueba) h += '<button class="btn gold w" id="bTest" style="margin-top:8px">' + (done ? 'Desmarcar (prueba)' : 'Marcar como hecha (prueba)') + '</button>';
     h += '<div class="row2"><button class="btn w" id="bX" style="background:#E8EFFF;color:#2F6BFF;box-shadow:none">Cerrar</button></div>';
     var o = overlay(h);
@@ -299,7 +303,7 @@
       API.compra(mid, valor).then(function (r) {
         if (r && r.ok) return listo(r.estado);
         var e = r && r.error;
-        err(e === 'folio_repetido' ? 'Ese folio ya fue registrado.' : e === 'folio_invalido' ? 'Escribe solo los números del folio de tu boleta.' : e === 'no_existe' ? 'Tu cuenta aún no está en el servidor. Intenta de nuevo en unos minutos.' : 'No pudimos registrarlo. Intenta de nuevo.');
+        err(e === 'concurso_cerrado' ? 'El concurso ya cerró.' : e === 'folio_repetido' ? 'Ese folio ya fue registrado.' : e === 'folio_invalido' ? 'Escribe solo los números del folio de tu boleta.' : e === 'no_existe' ? 'Tu cuenta aún no está en el servidor. Intenta de nuevo en unos minutos.' : 'No pudimos registrarlo. Intenta de nuevo.');
       }).catch(function () { err('Sin conexión. Para registrar una compra necesitas internet.'); });
     };
   }
@@ -333,7 +337,7 @@
   /* Los juegos llaman a esto al terminar una partida: PV_JUEGO.terminar('ogx', 450). Maximo 2 intentos por marca (lo hace cumplir el servidor). */
   window.PV_JUEGO = {
     /* al terminar la partida: guarda el puntaje (local y servidor) */
-    guardar: function (m, puntos) { if (!T.cuenta || !marca(m)) return; T.setJuego(m, puntos); API.puntaje(m, puntos); },
+    guardar: function (m, puntos) { if (!T.cuenta || !marca(m) || cerr()) return; T.setJuego(m, puntos); API.puntaje(m, puntos); },
     /* al cerrar el juego: marca la actividad y muestra el sello si corresponde. yaGuardado evita enviar dos veces */
     terminar: function (m, puntos, yaGuardado) {
       if (!T.cuenta || !marca(m)) return;
@@ -358,11 +362,28 @@
   function startCam() {
     var off = $('#camOff'), gen = ++camGen;
     off.classList.add('hide'); $('#camMsg').classList.remove('hide'); camMsg('Iniciando cámara');
+    function diagnostico(e) {
+      var n = (e && e.name) || '', ua = navigator.userAgent, and = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var ajustes = and ? 'Toca el candado (o el icono de ajustes) junto a la dirección, entra a Permisos, activa Cámara y recarga la página.' : ios ? 'En Safari toca "aA" junto a la dirección, entra a Ajustes del sitio web, pon Cámara en Permitir y recarga.' : 'Toca el candado junto a la dirección, activa Cámara y recarga la página.';
+      if (enApp()) return ['Estás en el navegador de otra app', 'Abre este enlace en ' + (ios ? 'Safari' : 'Chrome') + ' (menú ⋮ o "Abrir en el navegador"), ahí la cámara sí funciona.'];
+      if (n === 'NoMediaDevices' || (window.isSecureContext === false)) return ['El navegador no permite la cámara aquí', 'Abre el pasaporte desde el enlace oficial (https) y con Chrome' + (ios ? ' o Safari' : '') + ' actualizado.'];
+      if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return ['Cámara deshabilitada', ajustes];
+      if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return ['No encontramos una cámara', 'Revisa que el teléfono tenga cámara disponible y que no esté desactivada en los ajustes de Android. Si usas un computador, conecta una cámara.'];
+      if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return ['La cámara está ocupada', 'Cierra otras apps que la estén usando (videollamadas, linterna, otra pestaña), espera unos segundos y toca "Activar cámara".'];
+      if (n === 'OverconstrainedError') return ['La cámara no acepta la configuración', 'Toca "Activar cámara" otra vez. Si sigue igual, actualiza Chrome y prueba sin modo ahorro de batería.'];
+      if (n === 'Timeout') return ['La cámara tarda demasiado', 'Revisa tu conexión (se descarga el escáner la primera vez), cierra otras pestañas y toca "Activar cámara".'];
+      if (/webgl|context/i.test((e && e.message) || '')) return ['Tu navegador no pudo iniciar los gráficos', 'Actualiza Chrome, activa la aceleración por hardware o cierra otras pestañas y vuelve a intentar.'];
+      return ['No pudimos abrir la cámara', 'Toca "Activar cámara". Si sigue igual: recarga la página, revisa el permiso de cámara del sitio o prueba en Chrome actualizado.'];
+    }
     function fallo(e) {
       if (gen !== camGen) return;
+      clearTimeout(wd);
       off.classList.remove('hide'); $('#camMsg').classList.add('hide');
-      $('#camOffTx').textContent = e && e.name === 'NotAllowedError' ? 'La cámara está bloqueada. Permítela en los ajustes del navegador y vuelve a intentar.' : 'No pudimos abrir la cámara. Revisa que el navegador tenga permiso y vuelve a intentar.';
+      var d = diagnostico(e), tx = $('#camOffTx'); tx.style.whiteSpace = 'pre-line';
+      tx.textContent = ''; var h = document.createElement('b'); h.style.fontSize = '1.1em'; h.textContent = d[0]; tx.appendChild(h); tx.appendChild(document.createTextNode('\n' + d[1] + (e && e.name ? '\n(código: ' + e.name + ')' : '')));
+      try { console.log('PV fallo camara', e && e.name, e && e.message); } catch (x) {}
     }
+    var wd = setTimeout(function () { if (gen === camGen && $('#camMsg').textContent === 'Iniciando cámara') { PV_MIND.stop(); fallo({ name: 'Timeout' }); } }, 30000);
     function go() {
       PV_MIND.start($('#mind'), {
         items: itemsAR,
@@ -373,7 +394,7 @@
         onLost: function () { camMsg('Apunta al pasaporte'); },
         onStickerSeen: function (id) { var q = id.split('-'); camMsg('Sticker de ' + marca(q[0]).nombre); },
         onSticker: function (id) { var q = id.split('-'); camMsg(marca(q[0]).nombre + ' · sticker coleccionado'); if (navigator.vibrate) navigator.vibrate(30); }
-      }).then(function (video) { if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
+      }).then(function (video) { clearTimeout(wd); if (gen !== camGen) { PV_MIND.stop(); return; } camMsg('Apunta al pasaporte'); if (T.prueba()) SC.attach(video, onCode); }).catch(fallo);
     }
     if (window.PV_MIND) go(); else { var t = setTimeout(function () { fallo(); }, 8000); window.addEventListener('pv-mind-ready', function h() { clearTimeout(t); window.removeEventListener('pv-mind-ready', h); go(); }); }
   }

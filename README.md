@@ -34,12 +34,8 @@ En la pestaña Juegos, la tarjeta "Mi ranking" muestra el puesto de la persona (
 ## Modo prueba
 Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese modo funcionan los enlaces `?a=marca-actividad` y `?p=ID`. Sin modo prueba están desactivados (si no, compartir un enlace regalaría actividades).
 
-## Pasaporte impreso y reconocimiento de cámara
-
-- Cada pasaporte se imprime en media hoja A4 (A5 horizontal, 21 x 14,8 cm), por un solo lado, y se dobla por la mitad: cerrado mide 10,5 x 14,8 cm, la proporción de un pasaporte real. Caben 2 pasaportes por hoja A4.
-- La cámara reconoce la hoja interior (`targets/pasaporte.mind`). Imprímela a tamaño real (100 %), sin recortar ni estirar. Si cambias el diseño del interior, hay que volver a compilar ese archivo con la nueva imagen de la hoja.
-- Los sellos y stickers de las 4 marcas están todos en la página izquierda del interior; la derecha trae un boarding pass con el premio, los puntos, las fechas y el QR.
-- Los stickers digitales son `img/stickers/{marca}-{juego|compra}.png` (PNG con fondo transparente, diseños de prueba): puedes reemplazarlos por el arte final con el mismo nombre. Los stickers físicos son solo coleccionables.
+## Pasaporte impreso y stickers
+Cada pasaporte se imprime en media hoja A4 (A5 horizontal, 21 x 14,8 cm), por un solo lado, y se dobla por la mitad: cerrado mide 10,5 x 14,8 cm. La cámara reconoce la hoja interior (`targets/pasaporte.mind`), que debe imprimirse al 100 %. Los sellos y stickers van en la página izquierda y el boarding pass en la derecha. Los stickers digitales están en `img/stickers/{marca}-{juego|compra}.png`.
 
 ## Cámara y realidad aumentada
 - La cámara se pide en alta resolución (hasta 1080 x 1920); el seguimiento trabaja sobre una copia reducida para no perder velocidad. La vista de cámara ocupa toda la pantalla, como la cámara del teléfono, y pide a la cámara la misma proporción de la pantalla para no recortar de más.
@@ -54,11 +50,13 @@ Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese
 - Probado con navegador automatizado y cámara simulada; falta probar en teléfonos reales.
 
 ## Sincronización con la hoja
-
-Si el servidor no encuentra la cuenta de un teléfono (por ejemplo, porque se borró su fila en la hoja Personas), la app la vuelve a crear sola al abrirse y reenvía la mejor partida de cada juego. Los errores temporales del servidor no descartan los puntajes: quedan en cola y se reintentan.
-
-Si el ranking de la app no carga ("No pudimos cargar el ranking"), lo más probable es que la implementación del Apps Script sea una versión antigua. Abre en el navegador `URL_DE_LA_APP/exec?accion=ranking&id=TU_ID`: debe responder con `"juegos"` y `"general"`. Si responde solo `{"ok":true,"servicio":"pasaporte-vina"}`, en Apps Script usa Implementar > Administrar implementaciones > lápiz > Versión: Nueva versión > Implementar.
+Si una cuenta no aparece en la hoja o el ranking no carga, abre en el navegador la URL del Apps Script con `?accion=ranking&id=TU_ID`: debe responder con "juegos" y "general". Si no, en Apps Script usa Implementar > Administrar implementaciones > Editar > Nueva versión.
 
 ## Menú y tarjeta de inicio
+El menú inferior tiene 5 botones (Inicio, Escanear, Juegos, Ranking y Cuenta). La tarjeta de pasaporte de Inicio se da vuelta al tocarla y muestra el reverso (`img/pasaporte-reverso.jpg`).
 
-El menú inferior tiene Inicio, Marcas, Juegos, Ranking y Escanear. La tarjeta del pasaporte en Inicio se da vuelta al tocarla o deslizarla; su reverso es la imagen `img/pasaporte-reverso.jpg` (reemplázala para cambiarlo).
+## Si la cámara no abre
+La app muestra el motivo y una solución corta: cámara deshabilitada (activar el permiso de cámara del sitio en Chrome o Safari), sin cámara, cámara ocupada por otra app, navegador dentro de Instagram o WhatsApp (abrir en Chrome o Safari), página sin https o escáner que tarda en cargar. El código del error aparece entre paréntesis para poder reportarlo.
+
+## Cierre del concurso
+Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hora de Chile). La fecha está en `FIN` de `js/config.js` y en `FIN` de `apps-script/Code.gs`. Después del cierre la app muestra "Concurso cerrado", y el servidor rechaza sellos, puntajes y compras nuevos. Los sellos y stickers ya ganados se siguen viendo y se pueden escanear.

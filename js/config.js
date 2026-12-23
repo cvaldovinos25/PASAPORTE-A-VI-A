@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '38',
+  VERSION: '43',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
@@ -9,6 +9,9 @@ window.PV = {
   CLAVE_PRUEBA: 'pasaporte-prueba',
   FESTIVAL: 'Festival de Viña 2027',
   CIERRE: '19 de febrero',
+  /* el concurso (juegos y compras) cierra al terminar el 19 de febrero, hora de Chile */
+  FIN: '2027-02-19T23:59:59-03:00',
+  cerrado: function () { return Date.now() > Date.parse(window.PV.FIN); },
   /* REGLAS: el sello de cada marca se gana jugando su juego virtual (2 intentos, cuenta la mejor partida: hasta 600 puntos).
      La compra NO es necesaria: da el mayor puntaje (1.000) y vuelve dorado el sello. Los premios se entregan tras validar las compras. */
   AVISO: 'Juega el juego de cada marca para ganar su sello y sumar puntos. Tu compra los potencia: da el mayor puntaje y vuelve dorado el sello.',
@@ -27,19 +30,19 @@ window.PV = {
     compra: { nombre: 'Compra sobre $5.000' }
   },
   MARCAS: [
-    { id: 'ogx', nombre: 'OGX', color: '#7B5CFF', tag: 'Tu look de Quinta', desde: '10 Ene',
+    { id: 'ogx', nombre: 'OGX', color: '#7B5CFF', tag: 'Tu look de Quinta', desde: '18 Ene',
       acts: {
         juego: { titulo: 'Juega Escudo de OGX', desc: 'Juega Escudo, el juego virtual de OGX. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en OGX', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de OGX. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
-    { id: 'cluny', nombre: 'Cluny', color: '#F5A623', tag: 'Verano en Viña', desde: '17 Ene',
+    { id: 'cluny', nombre: 'Cluny', color: '#F5A623', tag: 'Verano en Viña', desde: '18 Ene',
       acts: {
         juego: { titulo: 'Juega Barrera de Cluny', desc: 'Juega Barrera, el juego virtual de Cluny. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en Cluny', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Cluny. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
-    { id: 'mossy', nombre: 'Mossy', color: '#22A06B', tag: 'Style Battle', desde: '24 Ene',
+    { id: 'mossy', nombre: 'Mossy', color: '#22A06B', tag: 'Style Battle', desde: '18 Ene',
       acts: {
         juego: { titulo: 'Juega Rulos de Mossy', desc: 'Juega Rulos, el juego virtual de Mossy. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en Mossy', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Mossy. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } },
-    { id: 'cacao', nombre: 'Cacao Butter', color: '#B5603B', tag: 'Beso de verano', desde: '31 Ene',
+    { id: 'cacao', nombre: 'Cacao Butter', color: '#B5603B', tag: 'Beso de verano', desde: '18 Ene',
       acts: {
         juego: { titulo: 'Juega Memo de Cacao Butter', desc: 'Juega Memo, el juego virtual de Cacao Butter. Tienes 2 intentos y cuenta tu mejor partida: suma hasta 600 puntos y desbloquea el sello de la marca.', url: '' },
         compra: { titulo: 'Compra sobre $5.000 en Cacao Butter', desc: 'No es obligatoria, pero es la actividad que más puntos da: 1.000, y vuelve dorado tu sello de Cacao Butter. Ingresa el folio de tu boleta; se valida antes de entregar premios.', url: '' } } }
@@ -72,7 +75,7 @@ window.PV = {
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
   BASES: [
     'Participan personas mayores de 18 años con pasaporte registrado.',
-    'Vigencia: del 10 de enero al 18 de febrero. Cierre el 19 de febrero.',
+    'Vigencia: del 18 de enero al 19 de febrero.',
     'Cada marca entrega 1 sello: se gana jugando su juego virtual (2 intentos, cuenta tu mejor partida). Son 4 marcas, 4 sellos.',
     'La compra sobre $5.000 en una marca no es obligatoria: es la actividad que más puntos da (1.000) y vuelve dorado el sello de esa marca. Se cuenta una boleta por marca.',
     'El puntaje total suma juegos (hasta 600 por marca) y compras (1.000). Con 4 sellos quedas en la lista de finalistas, ordenada por puntaje.',
