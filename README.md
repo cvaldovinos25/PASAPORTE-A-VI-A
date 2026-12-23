@@ -66,3 +66,7 @@ Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hor
 - Se desbloquean 7 días después de haber jugado los 4 juegos de la primera tanda (se hayan usado o no los 2 intentos). Antes de eso se ven bloqueados con una cuenta regresiva (cambiar `T2_DIAS` en `js/config.js` y `Code.gs`).
 - Si alguien logra 600 en un juego de la primera tanda, se elimina su segundo intento y se le avisa.
 - Los puntajes de la segunda tanda se guardan en la hoja Puntajes con las marcas `ogx2`, `cluny2`, `mossy2`, `cacao2` y suman al ranking. Hay que pegar de nuevo `Code.gs` y publicar una nueva versión.
+
+## Icono y nombre al guardar la app
+- `manifest.webmanifest` y `img/icons/` definen el icono (la ilustración de la mascota Salcobrand con el pasaporte y el logo Viña 27) y el nombre corto "Pasaporte Viña".
+- Quien ya la había guardado en el celular conserva el icono antiguo: debe borrarla de la pantalla de inicio y volver a agregarla.
