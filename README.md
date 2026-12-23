@@ -36,7 +36,9 @@ Abre el sitio con `?prueba=TU_CLAVE` para marcar actividades a mano. Solo en ese
 
 ## Pasaporte impreso y reconocimiento de cámara
 
-- La cámara reconoce la página interior del pasaporte (`targets/pasaporte.mind`). Si cambias el diseño impreso del interior, hay que volver a compilar ese archivo con la nueva imagen de la página.
+- Cada pasaporte se imprime en media hoja A4 (A5 horizontal, 21 x 14,8 cm), por un solo lado, y se dobla por la mitad: cerrado mide 10,5 x 14,8 cm, la proporción de un pasaporte real. Caben 2 pasaportes por hoja A4.
+- La cámara reconoce la hoja interior (`targets/pasaporte.mind`). Imprímela a tamaño real (100 %), sin recortar ni estirar. Si cambias el diseño del interior, hay que volver a compilar ese archivo con la nueva imagen de la hoja.
+- Los sellos y stickers de las 4 marcas están todos en la página izquierda del interior; la derecha trae un boarding pass con el premio, los puntos, las fechas y el QR.
 - Los stickers digitales son `img/stickers/{marca}-{juego|compra}.png` (PNG con fondo transparente, diseños de prueba): puedes reemplazarlos por el arte final con el mismo nombre. Los stickers físicos son solo coleccionables.
 
 ## Cámara y realidad aumentada

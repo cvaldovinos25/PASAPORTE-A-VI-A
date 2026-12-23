@@ -13613,8 +13613,8 @@ class Zb {
       }
       /* PV: prueba varias resoluciones hasta obtener una imagen con la misma orientación que la pantalla (en iPhone la primera puede llegar horizontal) */
       const pvP = innerWidth < innerHeight;
-      const pvSets = pvP ? [{ width: { ideal: 1440 }, height: { ideal: 2560 } }, { width: { ideal: 1080 }, height: { ideal: 1920 } }, { width: { ideal: 720 }, height: { ideal: 1280 } }, { width: { ideal: 1080 }, height: { ideal: 1920 }, aspectRatio: { ideal: 9 / 16 } }, { width: { ideal: 480 }, height: { ideal: 640 } }, {}]
-        : [{ width: { ideal: 2560 }, height: { ideal: 1440 } }, { width: { ideal: 1920 }, height: { ideal: 1080 } }, { width: { ideal: 1280 }, height: { ideal: 720 } }, {}];
+      const pvSets = pvP ? [{ width: { ideal: 1080 }, height: { ideal: 1920 } }, { width: { ideal: 720 }, height: { ideal: 1280 } }, { width: { ideal: 1080 }, height: { ideal: 1920 }, aspectRatio: { ideal: 9 / 16 } }, { width: { ideal: 480 }, height: { ideal: 640 } }, {}]
+        : [{ width: { ideal: 1920 }, height: { ideal: 1080 } }, { width: { ideal: 1280 }, height: { ideal: 720 } }, {}];
       const pvTry = async (n) => {
         const a = { audio: !1, video: Object.assign({ frameRate: { ideal: 30 } }, pvSets[n]) };
         this.shouldFaceUser ? this.userDeviceId ? a.video.deviceId = { exact: this.userDeviceId } : a.video.facingMode = "user" : this.environmentDeviceId ? a.video.deviceId = { exact: this.environmentDeviceId } : a.video.facingMode = "environment";
@@ -13625,10 +13625,6 @@ class Zb {
         const vw = this.video.videoWidth, vh = this.video.videoHeight, ok = pvP ? vh >= vw : vw >= vh;
         console.log("PV camara", n, vw + "x" + vh, ok);
         if (!ok && n < pvSets.length - 1) { r.getTracks().forEach((q) => q.stop()); this.video.srcObject = null; return pvTry(n + 1); }
-        /* PV: enfoque, exposición y balance de blancos continuos si el dispositivo los permite (imagen más nítida y estable) */
-        try { const tk = r.getVideoTracks()[0], cp = tk.getCapabilities ? tk.getCapabilities() : {}, adv = {}; const has = (k, v) => cp[k] && cp[k].indexOf && cp[k].indexOf(v) >= 0;
-          if (has("focusMode", "continuous")) adv.focusMode = "continuous"; if (has("exposureMode", "continuous")) adv.exposureMode = "continuous"; if (has("whiteBalanceMode", "continuous")) adv.whiteBalanceMode = "continuous";
-          if (Object.keys(adv).length) await tk.applyConstraints({ advanced: [adv] }); } catch (x) {}
         this.video.setAttribute("width", this.video.videoWidth), this.video.setAttribute("height", this.video.videoHeight);
       };
       pvTry(0).then(() => e()).catch((r) => {
