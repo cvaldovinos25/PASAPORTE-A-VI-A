@@ -113,61 +113,59 @@
   function spark(x, cx, cy, r, al) { x.save(); x.globalAlpha = al; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r); x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill(); x.restore(); }
   function fitImg(x, im, cx, cy, mw, mh, al) { if (!im) return; var sc = Math.min(mw / im.width, mh / im.height); x.save(); x.globalAlpha = al == null ? 1 : al; x.drawImage(im, cx - im.width * sc / 2, cy - im.height * sc / 2, im.width * sc, im.height * sc); x.restore(); }
   function dibujaCompartir(tipo, ims) {
+    /* lienzo 1080x1920; zona segura de historias: libres 100 px arriba y 200 px abajo (contenido entre y=100 e y=1720) */
     var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), F = 'Poppins, system-ui, sans-serif';
-    /* fondo: azul Salcobrand con brillos iridiscentes del logo de Viña */
-    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B2A78'); g.addColorStop(.42, '#1A55C4'); g.addColorStop(1, '#091C55'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    [[90, 160, 620, 'rgba(94,224,214,.42)'], [1030, 560, 640, 'rgba(255,140,210,.30)'], [120, 1180, 560, 'rgba(120,110,255,.38)'], [960, 1800, 640, 'rgba(94,224,214,.30)']].forEach(function (b) { var r = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]); r.addColorStop(0, b[3]); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H); });
-    x.save(); x.globalAlpha = .07; x.fillStyle = '#fff'; x.translate(W / 2, H / 2); x.rotate(-.5); x.fillRect(-900, -120, 1800, 70); x.fillRect(-900, 40, 1800, 26); x.restore();
-    [[120, 120, 20, .9], [930, 260, 14, .8], [980, 120, 9, .7], [70, 470, 11, .6], [1010, 840, 16, .7], [60, 1500, 13, .6], [990, 1560, 22, .8], [540, 1880, 9, .5]].forEach(function (q) { spark(x, q[0], q[1], q[2], q[3]); });
-    /* zona segura de historias: 100 px libres arriba y 200 px abajo */
-    var K = .85, top0 = 100 + (1620 - 1800 * K) / 2; x.save(); x.translate(W / 2, top0); x.scale(K, K); x.translate(-W / 2, -90);
-    x.textAlign = 'center';
-    /* cabecera como la portada del pasaporte: "PASAPORTE A" + logo Viña 27 */
-    x.fillStyle = '#D5E1FA'; x.font = '800 54px ' + F; x.fillText('P A S A P O R T E   A', W / 2, 135);
-    if (ims.vina) fitImg(x, ims.vina, W / 2, 250, 560, 190);
+    /* fondo: arte de Salcotín y Viña 27 extendido a toda la historia (img/fondo-historia.jpg) */
+    if (ims.fondo) x.drawImage(ims.fondo, 0, 0, W, H);
+    else { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B2A78'); g.addColorStop(1, '#091C55'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    /* velo azul para dar contraste al texto de la mitad baja */
+    var vg = x.createLinearGradient(0, 810, 0, H); vg.addColorStop(0, 'rgba(6,22,78,0)'); vg.addColorStop(.25, 'rgba(6,22,78,.45)'); vg.addColorStop(1, 'rgba(5,16,60,.7)'); x.fillStyle = vg; x.fillRect(0, 810, W, H - 810);
+    [[1040, 1500, 16, .8], [40, 1740, 12, .6], [1030, 1030, 12, .7]].forEach(function (q) { spark(x, q[0], q[1], q[2], q[3]); });
     var c3 = T.counts(), nombre = String(T.cuenta.nombre).split(' ')[0].toUpperCase(), m = RK && RK.general;
-    x.fillStyle = '#fff'; fitText(x, nombre, W / 2, 440, 900, 92, 800);
+    function panel(a, b, w, h, r, al) { rrect(x, a, b, w, h, r); x.fillStyle = 'rgba(6,20,72,' + (al || .55) + ')'; x.fill(); glass(x, a, b, w, h, r, .12); }
+    /* arriba: de quién es el pasaporte, y el logo Salcobrand */
+    x.textAlign = 'left'; x.fillStyle = '#BCD0F5'; x.font = '700 24px ' + F; x.fillText('P A S A P O R T E   D E', 60, 180);
+    x.fillStyle = '#fff'; fitText(x, nombre, 60, 242, 440, 72, 800); x.textAlign = 'center';
+    if (ims.sb) fitImg(x, ims.sb, 965, 240, 150, 126);
     /* tarjeta principal: puesto en el ranking y puntos */
-    glass(x, 60, 490, 960, 300, 46, .13);
-    x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; x.beginPath(); x.moveTo(560, 535); x.lineTo(560, 745); x.stroke();
+    panel(60, 820, 960, 190, 44, .5);
+    x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; x.beginPath(); x.moveTo(560, 856); x.lineTo(560, 976); x.stroke();
     var hg = x.createLinearGradient(110, 0, 520, 0); hg.addColorStop(0, '#7CF2E6'); hg.addColorStop(.5, '#FFFFFF'); hg.addColorStop(1, '#FFB3E0');
-    x.fillStyle = '#BCD0F5'; x.font = '700 28px ' + F; x.fillText(m && m.pos ? 'RANKING GENERAL' : 'SELLOS', 310, 548);
+    x.fillStyle = '#BCD0F5'; x.font = '700 26px ' + F; x.fillText(m && m.pos ? 'RANKING GENERAL' : 'SELLOS', 310, 858);
     if (m && m.pos) {
-      x.fillStyle = hg; fitText(x, '#' + m.pos, 310, 700, 420, 160, 800);
-      x.fillStyle = '#D5E1FA'; fitText(x, 'de ' + m.total + (m.total === 1 ? ' persona' : ' personas'), 310, 755, 420, 34, 600);
+      x.fillStyle = hg; fitText(x, '#' + m.pos, 310, 950, 420, 104, 800);
+      x.fillStyle = '#D5E1FA'; fitText(x, 'de ' + m.total + (m.total === 1 ? ' persona' : ' personas'), 310, 993, 420, 28, 600);
     } else {
-      x.fillStyle = hg; fitText(x, c3.sellos + '/4', 310, 700, 420, 160, 800);
-      x.fillStyle = '#D5E1FA'; fitText(x, c3.sellos === 1 ? 'sello conseguido' : 'sellos conseguidos', 310, 755, 420, 34, 600);
+      x.fillStyle = hg; fitText(x, c3.sellos + '/4', 310, 950, 420, 104, 800);
+      x.fillStyle = '#D5E1FA'; fitText(x, c3.sellos === 1 ? 'sello conseguido' : 'sellos conseguidos', 310, 993, 420, 28, 600);
     }
-    x.fillStyle = '#BCD0F5'; x.font = '700 28px ' + F; x.fillText('PUNTOS', 810, 548);
-    x.fillStyle = '#fff'; fitText(x, pts(c3.puntos), 810, 672, 400, 130, 800);
-    x.fillStyle = '#D5E1FA'; fitText(x, (m && m.pos ? c3.sellos + ' de 4 sellos' : c3.dorados + (c3.dorados === 1 ? ' sello dorado' : ' sellos dorados')), 810, 755, 400, 34, 600);
+    x.fillStyle = '#BCD0F5'; x.font = '700 26px ' + F; x.fillText('PUNTOS', 810, 858);
+    x.fillStyle = '#fff'; fitText(x, pts(c3.puntos), 810, 946, 400, 92, 800);
+    x.fillStyle = '#D5E1FA'; fitText(x, (m && m.pos ? c3.sellos + ' de 4 sellos' : c3.dorados + (c3.dorados === 1 ? ' sello dorado' : ' sellos dorados')), 810, 993, 400, 28, 600);
     /* sellos por marca */
-    x.fillStyle = '#fff'; x.font = '800 40px ' + F; x.fillText('MIS SELLOS', W / 2, 872);
+    x.fillStyle = '#fff'; x.font = '800 34px ' + F; x.fillText('MIS SELLOS', W / 2, 1056);
     C.MARCAS.forEach(function (mm, n) {
-      var ox = n % 2 ? 550 : 60, oy = 910 + Math.floor(n / 2) * 322, ok = T.completa(mm.id), dor = T.dorado(mm.id), q = RK && RK.marcas && RK.marcas[mm.id];
-      glass(x, ox, oy, 470, 302, 40, ok ? .16 : .07);
-      if (dor) { rrect(x, ox, oy, 470, 302, 40); x.lineWidth = 4; x.strokeStyle = '#F2B84B'; x.stroke(); }
-      var scx = ox + 128, scy = oy + 151;
+      var ox = n % 2 ? 550 : 60, oy = 1076 + Math.floor(n / 2) * 234, ok = T.completa(mm.id), dor = T.dorado(mm.id), q = RK && RK.marcas && RK.marcas[mm.id];
+      panel(ox, oy, 470, 222, 40, ok ? .55 : .42);
+      if (dor) { rrect(x, ox, oy, 470, 222, 40); x.lineWidth = 4; x.strokeStyle = '#F2B84B'; x.stroke(); }
+      var scx = ox + 110, scy = oy + 111;
       if (ok) {
-        var gl = x.createRadialGradient(scx, scy, 20, scx, scy, 140); gl.addColorStop(0, dor ? 'rgba(242,184,75,.45)' : 'rgba(150,200,255,.4)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gl; x.fillRect(scx - 150, scy - 150, 300, 300);
-        if (ims.sellos[mm.id]) x.drawImage(tint(ims.sellos[mm.id], dor ? '#FFD98A' : '#FFFFFF', 480), scx - 100, scy - 100, 200, 200);
-        x.beginPath(); x.arc(scx + 82, scy - 82, 27, 0, 7); x.fillStyle = dor ? '#F2B84B' : '#18B37E'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(scx + 70, scy - 82); x.lineTo(scx + 80, scy - 72); x.lineTo(scx + 96, scy - 94); x.stroke();
+        var gl = x.createRadialGradient(scx, scy, 20, scx, scy, 110); gl.addColorStop(0, dor ? 'rgba(242,184,75,.45)' : 'rgba(150,200,255,.4)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gl; x.fillRect(scx - 120, scy - 120, 240, 240);
+        if (ims.sellos[mm.id]) x.drawImage(tint(ims.sellos[mm.id], dor ? '#FFD98A' : '#FFFFFF', 480), scx - 76, scy - 76, 152, 152);
+        x.beginPath(); x.arc(scx + 63, scy - 63, 22, 0, 7); x.fillStyle = dor ? '#F2B84B' : '#18B37E'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(scx + 54, scy - 63); x.lineTo(scx + 61, scy - 56); x.lineTo(scx + 75, scy - 73); x.stroke();
       } else {
-        x.save(); x.setLineDash([14, 12]); x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.arc(scx, scy, 90, 0, 7); x.stroke(); x.restore();
-        x.fillStyle = 'rgba(255,255,255,.4)'; x.font = '800 80px ' + F; x.fillText('?', scx, scy + 28);
+        x.save(); x.setLineDash([14, 12]); x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.arc(scx, scy, 70, 0, 7); x.stroke(); x.restore();
+        x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '800 62px ' + F; x.fillText('?', scx, scy + 21);
       }
-      fitImg(x, ims.marcas[mm.id], ox + 340, oy + 78, 190, 70, ok ? 1 : .5);
-      x.fillStyle = ok ? (dor ? '#FFD98A' : '#fff') : 'rgba(255,255,255,.6)'; fitText(x, ok ? (dor ? 'SELLO DORADO' : 'SELLO LISTO') : 'POR GANAR', ox + 340, oy + 172, 210, 30, 800);
-      if (q && q.pos) { rrect(x, ox + 240, oy + 205, 200, 52, 26); x.fillStyle = 'rgba(255,255,255,.16)'; x.fill(); x.fillStyle = '#fff'; fitText(x, 'Puesto #' + q.pos, ox + 340, oy + 240, 176, 28, 700); }
+      fitImg(x, ims.marcas[mm.id], ox + 335, oy + 54, 190, 60, ok ? 1 : .55);
+      x.fillStyle = ok ? (dor ? '#FFD98A' : '#fff') : 'rgba(255,255,255,.7)'; fitText(x, ok ? (dor ? 'SELLO DORADO' : 'SELLO LISTO') : 'POR GANAR', ox + 335, oy + 120, 200, 28, 800);
+      if (q && q.pos) { rrect(x, ox + 235, oy + 140, 200, 44, 22); x.fillStyle = 'rgba(255,255,255,.18)'; x.fill(); x.fillStyle = '#fff'; fitText(x, 'Puesto #' + q.pos, ox + 335, oy + 171, 176, 25, 700); }
     });
     /* cierre */
-    x.fillStyle = '#fff'; fitText(x, 'Juega tú también', W / 2, 1620, 900, 66, 800);
-    x.fillStyle = '#D5E1FA'; fitText(x, 'Retira tu pasaporte en tu Salcobrand', W / 2, 1676, 900, 38, 600);
-    rrect(x, 150, 1708, 780, 62, 31); var pg = x.createLinearGradient(150, 0, 930, 0); pg.addColorStop(0, '#F2B84B'); pg.addColorStop(1, '#FFD98A'); x.fillStyle = pg; x.fill();
-    x.fillStyle = '#4A3000'; fitText(x, '2 entradas al Festival de Viña 2027', W / 2, 1750, 720, 32, 800);
-    if (ims.sb) fitImg(x, ims.sb, W / 2, 1846, 120, 90);
-    x.restore();
+    rrect(x, 90, 1548, 900, 80, 40); x.fillStyle = '#fff'; x.fill();
+    x.fillStyle = '#0A1F4D'; fitText(x, 'Pide tu pasaporte en cualquier Salcobrand', W / 2, 1600, 840, 36, 800);
+    rrect(x, 90, 1642, 900, 56, 28); var pg = x.createLinearGradient(90, 0, 990, 0); pg.addColorStop(0, '#F2B84B'); pg.addColorStop(1, '#FFD98A'); x.fillStyle = pg; x.fill();
+    x.fillStyle = '#4A3000'; fitText(x, 'Juega y concursa por 2 entradas al Festival de Viña 2027', W / 2, 1680, 850, 28, 800);
     return cv;
   }
   function compartir(tipo) {
@@ -175,8 +173,8 @@
     var ids = C.MARCAS.map(function (m) { return m.id; });
     var rkp = RK || !API.activo() ? Promise.resolve() : Promise.race([API.ranking(T.cuenta.id).then(function (r) { if (r && r.ok && r.juegos && r.general) { RK = r; RKERR = false; } }).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 4500); })]);
     toast('Creando tu imagen');
-    Promise.all([imgp('img/logo-vina27.png'), imgp('img/logo-salcobrand.png')].concat(ids.map(function (id) { return imgp('img/marcas/' + id + '.png'); }), ids.map(function (id) { return imgp('img/sellos/' + id + '.png'); }), [document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 60px Poppins'), document.fonts.load('600 30px Poppins')]).catch(function () {}) : 0, rkp])).then(function (r) {
-      var ims = { vina: r[0], sb: r[1], marcas: {}, sellos: {} }; ids.forEach(function (id, n) { ims.marcas[id] = r[2 + n]; ims.sellos[id] = r[2 + ids.length + n]; });
+    Promise.all([imgp('img/logo-vina27.png'), imgp('img/logo-salcobrand.png')].concat(ids.map(function (id) { return imgp('img/marcas/' + id + '.png'); }), ids.map(function (id) { return imgp('img/sellos/' + id + '.png'); }), [document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 60px Poppins'), document.fonts.load('600 30px Poppins')]).catch(function () {}) : 0, rkp, imgp('img/fondo-historia.jpg')])).then(function (r) {
+      var ims = { vina: r[0], sb: r[1], fondo: r[r.length - 1], marcas: {}, sellos: {} }; ids.forEach(function (id, n) { ims.marcas[id] = r[2 + n]; ims.sellos[id] = r[2 + ids.length + n]; });
       var cv = dibujaCompartir(tipo, ims);
       cv.toBlob(function (blob) {
         if (!blob) return toast('No pudimos crear la imagen');

@@ -445,13 +445,14 @@ function plantilla_(titulo, parrafos, boton, stats) {
   var fila = chips.length ? '<table width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 14px;border-spacing:8px;border-collapse:separate"><tr>' + chips.join('') + '</tr></table>' : '';
   var cuerpo = parrafos.map(function (t) { return '<p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#33415f">' + t + '</p>'; }).join('');
   return '<div style="background:#f4f7fd;padding:20px 10px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:440px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden">' +
-    '<div style="background:#1a55c4;background-image:linear-gradient(135deg,#0b2a78,#1a55c4);padding:20px 22px;text-align:center"><div style="color:#d5e1fa;font-size:12px;letter-spacing:4px;font-weight:bold">PASAPORTE A</div><img src="' + URL_APP + 'img/logo-vina27.png" alt="Viña 27" width="180" style="margin-top:6px"></div>' +
+    '<div style="background:#1a55c4;background-image:linear-gradient(135deg,#0b2a78,#1a55c4);padding:18px 22px 20px;text-align:center"><img src="' + URL_APP + 'img/logo-salcobrand.png" alt="Salcobrand" width="58" style="margin-bottom:10px"><div style="color:#d5e1fa;font-size:12px;letter-spacing:4px;font-weight:bold">PASAPORTE A</div><img src="' + URL_APP + 'img/logo-vina27.png" alt="Viña 27" width="180" style="margin-top:6px"></div>' +
     '<div style="padding:22px"><h2 style="margin:0 0 14px;font-size:21px;color:#0a1f4d">' + titulo + '</h2>' + fila + cuerpo +
     '<p style="margin:18px 0 6px;text-align:center"><a href="' + URL_APP + '" style="display:inline-block;background:#0b5fe0;color:#fff;text-decoration:none;padding:13px 30px;border-radius:26px;font-weight:bold;font-size:15px">' + boton + '</a></p>' +
-    '<p style="margin:16px 0 0;font-size:11px;color:#98a3bd;text-align:center">Puedes apagar estos avisos en Tus datos, dentro de tu pasaporte.</p></div></div></div>';
+    '</div><div style="background:#eaf1ff;padding:14px 22px;text-align:center"><table align="center" cellspacing="0" cellpadding="0"><tr><td style="padding-right:10px"><img src="' + URL_APP + 'img/logo-salcobrand.png" alt="" width="34"></td><td style="font-size:14px;font-weight:bold;color:#0a1f4d;text-align:left">Pide tu pasaporte en cualquier Salcobrand</td></tr></table></div>' +
+    '<div style="background:#0b2a78;padding:12px 22px;text-align:center;font-size:11px;color:#98a3bd">Puedes apagar estos avisos en Tus datos, dentro de tu pasaporte.</div></div></div>';
 }
 function enviar_(p, tipo, asunto, titulo, parrafos, boton, stats) {
-  var texto = titulo + '\n\n' + parrafos.join('\n\n').replace(/<[^>]+>/g, '') + '\n\n' + URL_APP + '\n\nPuedes apagar estos avisos en Tus datos, dentro de tu pasaporte.';
+  var texto = titulo + '\n\n' + parrafos.join('\n\n').replace(/<[^>]+>/g, '') + '\n\n' + URL_APP + '\n\nPide tu pasaporte en cualquier Salcobrand.\n\nPuedes apagar estos avisos en Tus datos, dentro de tu pasaporte.';
   MailApp.sendEmail({ to: p.correo, subject: asunto, body: texto, htmlBody: plantilla_(titulo, parrafos, boton, stats), name: 'Pasaporte a Viña' });
   hoja_('Avisos').appendRow([new Date(), p.id, tipo, 'enviado']);
 }
