@@ -67,6 +67,14 @@ Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hor
 - Si alguien logra 600 en un juego de la primera tanda, se elimina su segundo intento y se le avisa.
 - Los puntajes de la segunda tanda se guardan en la hoja Puntajes con las marcas `ogx2`, `cluny2`, `mossy2`, `cacao2` y suman al ranking. Hay que pegar de nuevo `Code.gs` y publicar una nueva versión.
 
-## Icono y nombre al guardar la app
-- `manifest.webmanifest` y `img/icons/` definen el icono (la ilustración de la mascota Salcobrand con el pasaporte y el logo Viña 27) y el nombre corto "Pasaporte Viña".
-- Quien ya la había guardado en el celular conserva el icono antiguo: debe borrarla de la pantalla de inicio y volver a agregarla.
+## Recordatorios por correo, compartir y compra
+- Al registrarse hay una casilla opcional de recordatorios por correo; también se activa o apaga en Inicio (Recordatorios por correo). Se guarda en la hoja Personas (columnas `avisos` y `ultimo_aviso`).
+- Solo se envían dos avisos, una vez por persona: cuando se abre su segunda tanda y cuando faltan 3 días o menos para el cierre. Cada envío queda en la hoja Avisos.
+- Para activarlos: pegar de nuevo `apps-script/Code.gs`, ejecutar `instalarAvisos` una vez (programa el envío diario a las 11:00), probar con el menú "Probar aviso en mi correo" y publicar una nueva versión. Los correos salen de la cuenta dueña del script; Gmail personal permite unos 100 al día y Google Workspace unos 1.500.
+- La segunda tanda también ofrece "Agregar al calendario" (archivo .ics).
+- Inicio y Ranking tienen un botón para crear una imagen para historias (1080x1920, con márgenes seguros de 100 px arriba y 200 px abajo). Se arma en el celular de cada persona con su nombre, puntos, sellos por marca y puestos del ranking; no se guarda nada en el servidor.
+- En Marcas, la tarjeta "Compra y suma" explica el paso opcional de la compra en 3 pasos (monto en `MONTO_COMPRA` de `js/config.js`).
+
+## Errores y segunda tanda en la hoja
+- La hoja Errores se crea sola y guarda los fallos del servidor y los que reporta la app (errores de JavaScript, operaciones descartadas).
+- En Ranking juegos, la segunda tanda aparece en columnas propias (OGX 2, Cluny 2, Mossy 2, Cacao Butter 2). El Puntaje juegos y el Ranking general suman ambas tandas.

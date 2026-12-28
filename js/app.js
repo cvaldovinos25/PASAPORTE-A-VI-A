@@ -3,6 +3,10 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var IC = {
+    share: '<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/></svg>',
+    campana: '<svg class="i" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>',
+    cal: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+    boleta: '<svg class="i" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.4-1.6-1.8 1.6-1.8-1.6-1.8 1.6-1.8-1.6L6 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/></svg>',
     check: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     trofeo: '<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>',
     user: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.7 2 7.5 5.6"/></svg>',
@@ -54,7 +58,7 @@
     var i = t2info(); if (T.flag('t2aviso') || i.est === 'previo' || cerr()) return;
     if (document.querySelector('.ov')) return setTimeout(avisoT2, 1200);
     T.setFlag('t2aviso');
-    overlay('<div class="ovx"><div class="ovk">' + IC.candado + '</div><span class="ovp">Última oportunidad</span><h2>¡Completaste todos los juegos!</h2>' + (i.est === 'nunca' ? '<p>Ya jugaste los 4 juegos. Mucha suerte en el concurso.</p>' : '<p>En <b>7 días</b> se desbloquea tu última oportunidad para sumar más puntos.</p><div class="ovc"><div>' + IC.estrella + '<b>4 juegos nuevos</b></div><div>' + IC.ticket + '<b>Más difíciles</b></div><div>' + IC.sello + '<b>1 partida cada uno</b></div></div><div class="ovd">Se abren el <b>' + fechaLarga(i.abre) + '</b></div><p class="ovs">Mientras tanto, sigue sumando con tus compras.</p>') + '<button class="btn" id="avOk">Entendido</button></div>', true);
+    overlay('<div class="ovx"><div class="ovk">' + IC.candado + '</div><span class="ovp">Última oportunidad</span><h2>¡Completaste todos los juegos!</h2>' + (i.est === 'nunca' ? '<p>Ya jugaste los 4 juegos. Mucha suerte en el concurso.</p>' : '<p>En <b>7 días</b> se desbloquea tu última oportunidad para sumar más puntos.</p><div class="ovc"><div>' + IC.estrella + '<b>4 juegos nuevos</b></div><div>' + IC.ticket + '<b>Más difíciles</b></div><div>' + IC.sello + '<b>1 partida cada uno</b></div></div><div class="ovd">Se abren el <b>' + fechaLarga(i.abre) + '</b></div><p class="ovs">Mientras tanto, sigue sumando con tus compras.</p>' + recordar(i)) + '<button class="btn" id="avOk">Entendido</button></div>', true);
     var b = $('#avOk'); if (b) b.onclick = function () { closeOv(); };
   }
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -70,6 +74,120 @@
     var host = $('#ovHost'), nodos = [].slice.call(host.children);
     if (ya === true || !nodos.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { host.innerHTML = ''; return; }
     nodos.forEach(function (n) { n.classList.add('out'); setTimeout(function () { if (n.parentNode) n.remove(); }, 200); });
+  }
+
+  /* ---------- recordatorios: calendario y correo ---------- */
+  function recordar(i) {
+    if (!i || i.est !== 'espera') return '';
+    var h = '<div class="rec"><button class="rcb" data-rc="cal">' + IC.cal + 'Agregar al calendario</button>';
+    if (!T.cuenta.avisos) h += '<button class="rcb" data-rc="mail">' + IC.campana + 'Avísame por correo</button>';
+    return h + '</div>';
+  }
+  function icsT2() {
+    var i = t2info(); if (i.est !== 'espera') return;
+    function z(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); }
+    var l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pasaporte a Vina//ES', 'BEGIN:VEVENT', 'UID:t2-' + T.cuenta.id + '@pasaporte-vina', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(i.abre), 'DTEND:' + z(i.abre + 1800000),
+      'SUMMARY:Se abre tu segunda tanda de Pasaporte a Viña', 'DESCRIPTION:Ya puedes jugar los 4 juegos nuevos. Cada uno tiene una sola partida. ' + BASE, 'URL:' + BASE, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Se abre tu segunda tanda', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+    var blob = new Blob([l.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'segunda-tanda-pasaporte-vina.ics'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    toast('Recordatorio listo para tu calendario');
+  }
+  function cambiarAvisos(v) {
+    var c = T.cuenta; if (!c) return; c.avisos = !!v; T.setCuenta(c);
+    API.avisos(v); render();
+    toast(v ? 'Recordatorios activados' : 'Recordatorios desactivados');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-rc]'); if (!b || !T.cuenta) return;
+    if (b.dataset.rc === 'cal') icsT2();
+    else if (b.dataset.rc === 'mail') { cambiarAvisos(true); b.remove(); }
+  });
+
+  /* ---------- compartir: imagen vertical para historias ---------- */
+  function imgp(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  function rrect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  function fitText(x, t, cx, y, max, size, wt) { var s = size; do { x.font = wt + ' ' + s + 'px Poppins, system-ui, sans-serif'; s -= 2; } while (x.measureText(t).width > max && s > 24); x.fillText(t, cx, y); }
+  function glass(x, a, b, w, h, r, al) { rrect(x, a, b, w, h, r); x.fillStyle = 'rgba(255,255,255,' + (al || .12) + ')'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.3)'; x.stroke(); }
+  function tint(img, col, sz) { var c = document.createElement('canvas'); c.width = c.height = sz; var g = c.getContext('2d'); g.drawImage(img, 0, 0, sz, sz); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, sz, sz); return c; }
+  function spark(x, cx, cy, r, al) { x.save(); x.globalAlpha = al; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r); x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill(); x.restore(); }
+  function fitImg(x, im, cx, cy, mw, mh, al) { if (!im) return; var sc = Math.min(mw / im.width, mh / im.height); x.save(); x.globalAlpha = al == null ? 1 : al; x.drawImage(im, cx - im.width * sc / 2, cy - im.height * sc / 2, im.width * sc, im.height * sc); x.restore(); }
+  function dibujaCompartir(tipo, ims) {
+    var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), F = 'Poppins, system-ui, sans-serif';
+    /* fondo: azul Salcobrand con brillos iridiscentes del logo de Viña */
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B2A78'); g.addColorStop(.42, '#1A55C4'); g.addColorStop(1, '#091C55'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    [[90, 160, 620, 'rgba(94,224,214,.42)'], [1030, 560, 640, 'rgba(255,140,210,.30)'], [120, 1180, 560, 'rgba(120,110,255,.38)'], [960, 1800, 640, 'rgba(94,224,214,.30)']].forEach(function (b) { var r = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]); r.addColorStop(0, b[3]); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H); });
+    x.save(); x.globalAlpha = .07; x.fillStyle = '#fff'; x.translate(W / 2, H / 2); x.rotate(-.5); x.fillRect(-900, -120, 1800, 70); x.fillRect(-900, 40, 1800, 26); x.restore();
+    [[120, 120, 20, .9], [930, 260, 14, .8], [980, 120, 9, .7], [70, 470, 11, .6], [1010, 840, 16, .7], [60, 1500, 13, .6], [990, 1560, 22, .8], [540, 1880, 9, .5]].forEach(function (q) { spark(x, q[0], q[1], q[2], q[3]); });
+    /* zona segura de historias: 100 px libres arriba y 200 px abajo */
+    var K = .85, top0 = 100 + (1620 - 1800 * K) / 2; x.save(); x.translate(W / 2, top0); x.scale(K, K); x.translate(-W / 2, -90);
+    x.textAlign = 'center';
+    /* cabecera como la portada del pasaporte: "PASAPORTE A" + logo Viña 27 */
+    x.fillStyle = '#D5E1FA'; x.font = '800 54px ' + F; x.fillText('P A S A P O R T E   A', W / 2, 135);
+    if (ims.vina) fitImg(x, ims.vina, W / 2, 250, 560, 190);
+    var c3 = T.counts(), nombre = String(T.cuenta.nombre).split(' ')[0].toUpperCase(), m = RK && RK.general;
+    x.fillStyle = '#fff'; fitText(x, nombre, W / 2, 440, 900, 92, 800);
+    /* tarjeta principal: puesto en el ranking y puntos */
+    glass(x, 60, 490, 960, 300, 46, .13);
+    x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; x.beginPath(); x.moveTo(560, 535); x.lineTo(560, 745); x.stroke();
+    var hg = x.createLinearGradient(110, 0, 520, 0); hg.addColorStop(0, '#7CF2E6'); hg.addColorStop(.5, '#FFFFFF'); hg.addColorStop(1, '#FFB3E0');
+    x.fillStyle = '#BCD0F5'; x.font = '700 28px ' + F; x.fillText(m && m.pos ? 'RANKING GENERAL' : 'SELLOS', 310, 548);
+    if (m && m.pos) {
+      x.fillStyle = hg; fitText(x, '#' + m.pos, 310, 700, 420, 160, 800);
+      x.fillStyle = '#D5E1FA'; fitText(x, 'de ' + m.total + (m.total === 1 ? ' persona' : ' personas'), 310, 755, 420, 34, 600);
+    } else {
+      x.fillStyle = hg; fitText(x, c3.sellos + '/4', 310, 700, 420, 160, 800);
+      x.fillStyle = '#D5E1FA'; fitText(x, c3.sellos === 1 ? 'sello conseguido' : 'sellos conseguidos', 310, 755, 420, 34, 600);
+    }
+    x.fillStyle = '#BCD0F5'; x.font = '700 28px ' + F; x.fillText('PUNTOS', 810, 548);
+    x.fillStyle = '#fff'; fitText(x, pts(c3.puntos), 810, 672, 400, 130, 800);
+    x.fillStyle = '#D5E1FA'; fitText(x, (m && m.pos ? c3.sellos + ' de 4 sellos' : c3.dorados + (c3.dorados === 1 ? ' sello dorado' : ' sellos dorados')), 810, 755, 400, 34, 600);
+    /* sellos por marca */
+    x.fillStyle = '#fff'; x.font = '800 40px ' + F; x.fillText('MIS SELLOS', W / 2, 872);
+    C.MARCAS.forEach(function (mm, n) {
+      var ox = n % 2 ? 550 : 60, oy = 910 + Math.floor(n / 2) * 322, ok = T.completa(mm.id), dor = T.dorado(mm.id), q = RK && RK.marcas && RK.marcas[mm.id];
+      glass(x, ox, oy, 470, 302, 40, ok ? .16 : .07);
+      if (dor) { rrect(x, ox, oy, 470, 302, 40); x.lineWidth = 4; x.strokeStyle = '#F2B84B'; x.stroke(); }
+      var scx = ox + 128, scy = oy + 151;
+      if (ok) {
+        var gl = x.createRadialGradient(scx, scy, 20, scx, scy, 140); gl.addColorStop(0, dor ? 'rgba(242,184,75,.45)' : 'rgba(150,200,255,.4)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gl; x.fillRect(scx - 150, scy - 150, 300, 300);
+        if (ims.sellos[mm.id]) x.drawImage(tint(ims.sellos[mm.id], dor ? '#FFD98A' : '#FFFFFF', 480), scx - 100, scy - 100, 200, 200);
+        x.beginPath(); x.arc(scx + 82, scy - 82, 27, 0, 7); x.fillStyle = dor ? '#F2B84B' : '#18B37E'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(scx + 70, scy - 82); x.lineTo(scx + 80, scy - 72); x.lineTo(scx + 96, scy - 94); x.stroke();
+      } else {
+        x.save(); x.setLineDash([14, 12]); x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.arc(scx, scy, 90, 0, 7); x.stroke(); x.restore();
+        x.fillStyle = 'rgba(255,255,255,.4)'; x.font = '800 80px ' + F; x.fillText('?', scx, scy + 28);
+      }
+      fitImg(x, ims.marcas[mm.id], ox + 340, oy + 78, 190, 70, ok ? 1 : .5);
+      x.fillStyle = ok ? (dor ? '#FFD98A' : '#fff') : 'rgba(255,255,255,.6)'; fitText(x, ok ? (dor ? 'SELLO DORADO' : 'SELLO LISTO') : 'POR GANAR', ox + 340, oy + 172, 210, 30, 800);
+      if (q && q.pos) { rrect(x, ox + 240, oy + 205, 200, 52, 26); x.fillStyle = 'rgba(255,255,255,.16)'; x.fill(); x.fillStyle = '#fff'; fitText(x, 'Puesto #' + q.pos, ox + 340, oy + 240, 176, 28, 700); }
+    });
+    /* cierre */
+    x.fillStyle = '#fff'; fitText(x, 'Juega tú también', W / 2, 1620, 900, 66, 800);
+    x.fillStyle = '#D5E1FA'; fitText(x, 'Retira tu pasaporte en tu Salcobrand', W / 2, 1676, 900, 38, 600);
+    rrect(x, 150, 1708, 780, 62, 31); var pg = x.createLinearGradient(150, 0, 930, 0); pg.addColorStop(0, '#F2B84B'); pg.addColorStop(1, '#FFD98A'); x.fillStyle = pg; x.fill();
+    x.fillStyle = '#4A3000'; fitText(x, '2 entradas al Festival de Viña 2027', W / 2, 1750, 720, 32, 800);
+    if (ims.sb) fitImg(x, ims.sb, W / 2, 1846, 120, 90);
+    x.restore();
+    return cv;
+  }
+  function compartir(tipo) {
+    if (!T.cuenta) return;
+    var ids = C.MARCAS.map(function (m) { return m.id; });
+    var rkp = RK || !API.activo() ? Promise.resolve() : Promise.race([API.ranking(T.cuenta.id).then(function (r) { if (r && r.ok && r.juegos && r.general) { RK = r; RKERR = false; } }).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 4500); })]);
+    toast('Creando tu imagen');
+    Promise.all([imgp('img/logo-vina27.png'), imgp('img/logo-salcobrand.png')].concat(ids.map(function (id) { return imgp('img/marcas/' + id + '.png'); }), ids.map(function (id) { return imgp('img/sellos/' + id + '.png'); }), [document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 60px Poppins'), document.fonts.load('600 30px Poppins')]).catch(function () {}) : 0, rkp])).then(function (r) {
+      var ims = { vina: r[0], sb: r[1], marcas: {}, sellos: {} }; ids.forEach(function (id, n) { ims.marcas[id] = r[2 + n]; ims.sellos[id] = r[2 + ids.length + n]; });
+      var cv = dibujaCompartir(tipo, ims);
+      cv.toBlob(function (blob) {
+        if (!blob) return toast('No pudimos crear la imagen');
+        var file; try { file = new File([blob], 'mi-pasaporte-vina.png', { type: 'image/png' }); } catch (e) {}
+        var txt = 'Estoy participando en Pasaporte a Viña de Salcobrand. Retira tu pasaporte en tu local y juega.';
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Pasaporte a Viña', text: txt }).catch(function () {}); return; }
+        var u = URL.createObjectURL(blob);
+        var o = overlay('<h2 style="text-align:center">Tu imagen está lista</h2><img class="shimg" src="' + u + '" alt="Tu pasaporte para compartir"><a class="btn w shdl" href="' + u + '" download="mi-pasaporte-vina.png">Descargar imagen</a><div class="row2"><button class="btn w" id="bX" style="background:#E8EFFF;color:#2F6BFF;box-shadow:none">Cerrar</button></div>');
+        $('#bX', o).onclick = closeOv;
+      }, 'image/png');
+    });
   }
 
   /* ---------- vista Pasaporte ---------- */
@@ -92,6 +210,8 @@
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +
       '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
+    h += '<div class="card tg"><span class="tgi">' + IC.campana + '</span><b>Recordatorios por correo</b><button class="sw' + (c.avisos ? ' on' : '') + '" id="bAvs" role="switch" aria-checked="' + (c.avisos ? 'true' : 'false') + '" aria-label="Recordatorios por correo"><i></i></button></div>';
+    h += '<div class="shr"><div class="sht"><span>' + IC.share + '</span><b>Comparte tu avance</b></div><button class="shbtn" id="bShare">Crear imagen para historias</button></div>';
     h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.sello + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
       '<div class="gl b"><div class="tt"><i>' + IC.estrella + '</i>Puntos</div><div><div class="n">' + cu(c3.puntos, 'tot') + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
     if (cerr()) h += '<div class="card"><h2 class="hi"><span class="hic">' + IC.candado + '</span>Concurso cerrado</h2><p>El concurso terminó el ' + C.CIERRE + '. Ya no se pueden jugar los juegos ni registrar compras. Tus sellos y stickers siguen aquí.</p></div>';
@@ -108,13 +228,16 @@
     if (API.activo()) h += '<div class="net" id="net"></div>';
     root.innerHTML = h;
     $('#bOut').onclick = confirmOut;
+    $('#bAvs').onclick = function () { cambiarAvisos(!T.cuenta.avisos); };
+    $('#bShare').onclick = function () { compartir('sellos'); };
     initFlip();
     animNums(root);
     var net = $('#net'); if (net) net.textContent = T.cola.length ? 'Pendiente de sincronizar: ' + T.cola.length : 'Sincronizado';
   }
   function renderMar() {
     var root = $('#v-mar'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello. Juega para ganarlo; la compra da el mayor puntaje.</p><div class="aviso box">' + esc(C.AVISO) + '</div>';
+    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello. Juega para ganarlo.</p>' +
+      '<div class="buy"><div class="bh"><div><b>Compra y suma</b><small>Opcional</small></div><em>+' + pts(C.PUNTOS.compra) + '<i>pts</i></em></div><ol class="bs"><li><span class="n">1</span><b>Compra</b><small>sobre ' + C.MONTO_COMPRA + '</small></li><li><span class="n">2</span><b>Guarda</b><small>tu boleta</small></li><li><span class="n">3</span><b>Ingresa</b><small>el folio</small></li></ol></div>';
     C.MARCAS.forEach(function (m) {
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
       ['juego', 'compra'].forEach(function (t) { dd += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
@@ -160,7 +283,7 @@
     if (!m.pos) h += '<div class="rkmsg">' + (RKTAB === 'juegos' ? 'Juega tu primer juego para entrar al ranking.' : 'Juega o registra una compra para entrar al ranking.') + '</div>';
     else {
       var pct = Math.max(1, Math.ceil(m.pos / m.total * 100));
-      h += '<div class="rkhero"><div class="rkpos"><small>Tu número en el ranking</small><b>#' + m.pos + '</b><span>de ' + m.total + ' ' + (m.total === 1 ? 'persona' : 'personas') + '</span></div><div class="rkpts"><b>' + cu(m.puntos, 'rk-' + RKTAB) + '</b><span>puntos</span><em>' + (m.pos === 1 ? 'Vas primero' : 'Entre el ' + pct + '% mejor') + '</em></div></div>';
+      h += '<div class="rkhero"><div class="rkpos"><small>Tu número en el ranking</small><b>#' + m.pos + '</b><span>de ' + m.total + ' ' + (m.total === 1 ? 'persona' : 'personas') + '</span></div><div class="rkpts"><b>' + cu(m.puntos, 'rk-' + RKTAB) + '</b><span>puntos</span><em>' + (m.pos === 1 ? 'Vas primero' : 'Entre el ' + pct + '% mejor') + '</em></div></div><button class="pillb shb" id="rkSh">' + IC.share + 'Compartir mi posición</button>';
     }
     h += '<div class="rkm">';
     C.MARCAS.forEach(function (mm) { var q = RK.marcas && RK.marcas[mm.id]; h += '<div><img src="img/marcas/' + mm.id + '.png" alt="' + esc(mm.nombre) + '"><b>' + (q && q.pos ? '#' + q.pos : '-') + '</b><small>' + (q && q.pos ? 'de ' + q.total : 'sin jugar') + '</small></div>'; });
@@ -178,6 +301,7 @@
     var el = $('#rk'); if (!el) return;
     el.innerHTML = rankHtml();
     var re = $('#rkRe', el); if (re) re.onclick = function () { cargarRank(true); pintaRank(); };
+    var sh = $('#rkSh', el); if (sh) sh.onclick = function () { compartir('pos'); };
     animNums(el);
   }
   function renderJue() {
@@ -201,7 +325,7 @@
   function jue2() {
     var i = t2info(), ab = i.est === 'abierta' && !cerr(), h = '<div class="t2top"><h2 class="t2h">Segunda tanda</h2><span class="t2pill">' + (ab ? 'Abierta' : 'Última oportunidad') + '</span></div>';
     if (i.est === 'previo') h += '<div class="t2cd off"><div class="cdk">' + IC.candado + '</div><b class="cdt">Aún bloqueada</b><p>Juega los 4 juegos de arriba para activar la cuenta regresiva. Una semana después se abren 4 juegos nuevos y más difíciles.</p></div>';
-    else if (i.est === 'espera') h += '<div class="t2cd"><div class="cdk">' + IC.candado + '</div><small class="cdl">Se desbloquea en</small>' + cdBox(i.ms) + '<div class="cdf"><span>Se abren el <b>' + fechaLarga(i.abre) + '</b></span><span>4 juegos nuevos, más difíciles, 1 oportunidad cada uno</span></div></div>';
+    else if (i.est === 'espera') h += '<div class="t2cd"><div class="cdk">' + IC.candado + '</div><small class="cdl">Se desbloquea en</small>' + cdBox(i.ms) + '<div class="cdf"><span>Se abren el <b>' + fechaLarga(i.abre) + '</b></span><span>4 juegos nuevos, más difíciles, 1 oportunidad cada uno</span></div>' + recordar(i) + '</div>';
     else if (i.est === 'nunca') h += '<div class="t2cd off"><div class="cdk">' + IC.candado + '</div><b class="cdt">No disponible</b><p>Se habría abierto después del cierre del concurso.</p></div>';
     else h += '<div class="t2cd open"><div class="cdk">' + IC.estrella + '</div><b class="cdt">¡Ya están abiertos!</b><p>Juegos más difíciles y una sola oportunidad en cada uno. Hasta 600 puntos por juego.</p></div>';
     C.MARCAS.forEach(function (m) {
@@ -261,6 +385,7 @@
       h = '<h2>Crea tu pasaporte</h2><p>Regístrate una vez. Tu cuenta queda guardada en este teléfono y tus sellos, puntos y juegos siempre aparecen aquí. Si cambias de teléfono o navegador, entra con tu correo y teléfono.</p>' + demo + (enApp() ? '<div class="demo" style="background:#FFF1E0;color:#8A4B00">Estás en un navegador dentro de otra app. Para que tu cuenta no se pierda, abre este enlace en Chrome o Safari.</div>' : '') + '<div id="em"></div>' +
         fld('nombre', 'Nombre completo', 'text', 'Ej: María Fernanda Soto', 'name') + fld('correo', 'Correo', 'email', 'tucorreo@ejemplo.cl', 'email') + fld('tel', 'Número de teléfono', 'tel', '+56 9 1234 5678', 'tel') +
         '<label class="cons"><input type="checkbox" id="cons"><span>Acepto que Salcobrand use mis datos para administrar mi pasaporte, los sorteos y las bases de la campaña.</span></label>' +
+        '<label class="cons"><input type="checkbox" id="avs"><span>Quiero recibir recordatorios por correo (opcional)</span></label>' +
         '<button class="btn w" id="go">Crear mi pasaporte</button><div class="alt">¿Ya tienes cuenta? <button id="sw">Entrar</button></div>';
     } else {
       h = '<h2>Entrar a mi pasaporte</h2><p>Usa el mismo correo y número de teléfono con los que te registraste.</p>' + demo + '<div id="em"></div>' +
@@ -287,7 +412,7 @@
     if (!valTel(tel)) { bad(o, 'tel', 'Escribe un número válido'); ok = false; }
     if (!$('#cons', o).checked) { $('#em', o).innerHTML = '<div class="errmsg">Debes aceptar para continuar.</div>'; ok = false; }
     if (!ok) return;
-    var cuenta = { id: genId(), nombre: nombre, correo: correo, telefono: normTel(tel), creada: Date.now() };
+    var cuenta = { id: genId(), nombre: nombre, correo: correo, telefono: normTel(tel), creada: Date.now(), avisos: !!$('#avs', o).checked };
     function fin() { T.setCuenta(cuenta); closeOv(); afterLogin(true); }
     if (!API.activo()) return fin();
     busy(o, true, 'Creando');
@@ -298,7 +423,7 @@
       else $('#em', o).innerHTML = '<div class="errmsg">No pudimos crear el pasaporte. Intenta de nuevo.</div>';
     }).catch(function () {
       /* sin conexión: se crea local y se envía después */
-      T.push({ accion: 'registrar', id: cuenta.id, nombre: cuenta.nombre, correo: cuenta.correo, telefono: cuenta.telefono });
+      T.push({ accion: 'registrar', id: cuenta.id, nombre: cuenta.nombre, correo: cuenta.correo, telefono: cuenta.telefono, avisos: cuenta.avisos });
       fin();
     });
   }
@@ -312,7 +437,7 @@
     busy(o, true, 'Buscando');
     API.entrar(correo, normTel(tel)).then(function (r) {
       busy(o, false);
-      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now() }); T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); if (r.t2) T.setT2(Date.parse(r.t2)); closeOv(); afterLogin(false); }
+      if (r && r.ok && r.cuenta) { T.setCuenta({ id: r.cuenta.id, nombre: r.cuenta.nombre, correo: r.cuenta.correo, telefono: r.cuenta.telefono, creada: Date.now(), avisos: !!r.cuenta.avisos }); T.merge(r.sellos, r.juegos); T.setIntentos(r.intentos); if (r.t2) T.setT2(Date.parse(r.t2)); closeOv(); afterLogin(false); }
       else $('#em', o).innerHTML = '<div class="errmsg">No encontramos un pasaporte con esos datos.</div>';
     }).catch(function () { busy(o, false); $('#em', o).innerHTML = '<div class="errmsg">Sin conexión. Intenta de nuevo.</div>'; });
   }
@@ -343,7 +468,7 @@
     }
     if (t === 'juego') { var qd = cerr() ? 0 : C.INTENTOS - T.intentos(mid); h += qd > 0 && window.PV_JUEGOS ? '<button class="btn w" id="bJugar" style="margin-bottom:8px">' + (done ? 'Jugar de nuevo' : 'Jugar') + ' (' + qd + ' de ' + C.INTENTOS + ' intentos)</button>' : '<div class="demo">' + (cerr() ? 'El concurso cerró el ' + C.CIERRE + '.' : 'Ya usaste tus ' + C.INTENTOS + ' intentos.') + '</div>'; }
     if (!done && t === 'compra' && cerr()) h += '<div class="demo">El concurso cerró el ' + C.CIERRE + '. Ya no se pueden registrar compras.</div>';
-    else if (!done && t === 'compra') h += '<label class="fld"><small>N° de folio de la boleta</small><input id="fFol" placeholder="Ej: 1234567" inputmode="numeric" autocomplete="off" maxlength="14"></label><div id="em"></div><button class="btn w" id="bEnv">Registrar compra</button>';
+    else if (!done && t === 'compra') h += '<p class="fhelp">Escribe solo los números del folio de tu boleta.</p><label class="fld"><small>N° de folio de la boleta</small><input id="fFol" placeholder="Ej: 1234567" inputmode="numeric" autocomplete="off" maxlength="14"></label><div id="em"></div><button class="btn w" id="bEnv">Registrar compra</button>';
     if (prueba) h += '<button class="btn gold w" id="bTest" style="margin-top:8px">' + (done ? 'Desmarcar (prueba)' : 'Marcar como hecha (prueba)') + '</button>';
     h += '<div class="row2"><button class="btn w" id="bX" style="background:#E8EFFF;color:#2F6BFF;box-shadow:none">Cerrar</button></div>';
     var o = overlay(h);

@@ -4,13 +4,17 @@
  * Implementar > Nueva implementación > Aplicación web > Ejecutar como: yo > Acceso: Cualquier usuario.
  */
 var HOJAS = {
-  Personas: ['id', 'fecha', 'nombre', 'correo', 'telefono', 'origen', 'ultimo_acceso'],
+  Personas: ['id', 'fecha', 'nombre', 'correo', 'telefono', 'origen', 'ultimo_acceso', 'avisos', 'ultimo_aviso'],
   Sellos: ['fecha', 'id', 'marca', 'actividad', 'tipo', 'origen'],
   Eventos: ['fecha', 'id', 'evento', 'detalle'],
   Completos: ['fecha', 'id', 'marca'],
   Puntajes: ['fecha', 'id', 'marca', 'puntaje', 'origen'],
-  Puntos: ['fecha', 'id', 'marca', 'tipo', 'puntos', 'estado', 'evidencia', 'origen']
+  Puntos: ['fecha', 'id', 'marca', 'tipo', 'puntos', 'estado', 'evidencia', 'origen'],
+  Avisos: ['fecha', 'id', 'tipo', 'estado'],
+  Errores: ['fecha', 'id', 'origen', 'tipo', 'detalle']
 };
+/* direccion publica de la app (la que va en los correos de aviso) */
+var URL_APP = 'https://cvaldovinos25.github.io/PASAPORTE-A-VI-A/';
 var MARCAS = ['ogx', 'cluny', 'mossy', 'cacao'];
 /* segunda tanda: un juego nuevo por marca (id = marca + '2'), 1 sola oportunidad, se abre T2_DIAS despues de jugar los 4 de la primera */
 var MARCAS2 = ['ogx2', 'cluny2', 'mossy2', 'cacao2'];
@@ -64,6 +68,13 @@ function abreviar_(n) {
   var p = String(n).trim().split(/\s+/);
   return p.length < 2 ? p[0] : p[0] + ' ' + p[p.length - 1].charAt(0) + '.';
 }
+/** Registra un fallo en la hoja Errores (del servidor o reportado por la app). Tope de filas para que no crezca sin límite. */
+function error_(id, origen, tipo, detalle) {
+  try {
+    var h = hoja_('Errores'); if (h.getLastRow() > 3000) return;
+    h.appendRow([new Date(), String(id || '').slice(0, 20), origen, String(tipo || '').slice(0, 40), String(detalle || '').slice(0, 300)]);
+  } catch (x) {}
+}
 function ev_(id, e, d) { hoja_('Eventos').appendRow([new Date(), id || '', e, d || '']); }
 
 /** Ranking visible para cada persona: su puesto, el top 10 (nombres abreviados, sin datos de contacto) y su puesto en cada marca.
@@ -112,9 +123,12 @@ function doPost(e) {
     if (a === 'sello') return salida_(sello_(d));
     if (a === 'puntaje') return salida_(puntaje_(d));
     if (a === 'compra') return salida_(compra_(d));
+    if (a === 'avisos') return salida_(avisosPref_(d));
+    if (a === 'error') { error_(d.id, 'app', d.tipo, d.detalle); return salida_({ ok: true }); }
     if (a === 'evento') { ev_(d.id, d.evento, d.detalle); return salida_({ ok: true }); }
     return salida_({ ok: false, error: 'accion_invalida' });
   } catch (err) {
+    error_('', 'servidor', 'doPost', (err && err.message ? err.message : String(err)) + ' | ' + String(e && e.postData && e.postData.contents).slice(0, 120));
     return salida_({ ok: false, error: 'error_servidor' });
   } finally { lock.releaseLock(); }
 }
@@ -130,9 +144,24 @@ function registrar_(d) {
     return { ok: false, error: 'existe_id' };
   }
   if (buscar_(h, 3, correo)) return { ok: false, error: 'correo_existe' };
-  h.appendRow([id, new Date(), nombre, correo, "'" + tel, 'app', new Date()]);
+  h.appendRow([id, new Date(), nombre, correo, "'" + tel, 'app', new Date(), d.avisos ? 'si' : 'no', '']);
   ev_(id, 'registro', '');
   return { ok: true, id: id };
+}
+
+/** La persona activa o desactiva los recordatorios por correo desde su pasaporte. */
+function avisosPref_(d) {
+  var h = hoja_('Personas'), p = buscar_(h, 0, String(d.id || '').toUpperCase());
+  if (!p) return { ok: false, error: 'no_existe' };
+  asegurarColumnas_();
+  h.getRange(p.fila, 8).setValue(d.avisos ? 'si' : 'no');
+  ev_(p.datos[0], d.avisos ? 'avisos_si' : 'avisos_no', '');
+  return { ok: true, avisos: !!d.avisos };
+}
+/** Si la hoja Personas es anterior a los avisos, agrega las dos columnas nuevas. */
+function asegurarColumnas_() {
+  var h = hoja_('Personas');
+  if (h.getLastColumn() < 9) h.getRange(1, 8, 1, 2).setValues([['avisos', 'ultimo_aviso']]);
 }
 
 function entrar_(d) {
@@ -140,7 +169,7 @@ function entrar_(d) {
   if (!p || tel_(p.datos[4]) !== tel) { ev_('', 'entrar_fallido', ''); return { ok: false, error: 'no_coincide' }; }
   h.getRange(p.fila, 7).setValue(new Date());
   ev_(p.datos[0], 'entrar', '');
-  return { ok: true, cuenta: { id: p.datos[0], nombre: p.datos[2], correo: p.datos[3], telefono: tel_(p.datos[4]) }, sellos: sellosDe_(p.datos[0]), juegos: juegosDe_(p.datos[0]), intentos: intentosDe_(p.datos[0]), t2: t2Iso_(p.datos[0]) };
+  return { ok: true, cuenta: { id: p.datos[0], nombre: p.datos[2], correo: p.datos[3], telefono: tel_(p.datos[4]), avisos: p.datos[7] === 'si' }, sellos: sellosDe_(p.datos[0]), juegos: juegosDe_(p.datos[0]), intentos: intentosDe_(p.datos[0]), t2: t2Iso_(p.datos[0]) };
 }
 
 function sello_(d) {
@@ -314,19 +343,23 @@ function hojaR_(n) { var ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.g
 /** Recalcula todas las hojas derivadas. Se llama sola; también desde el menú Pasaporte > Recalcular. */
 function actualizar_() { var d = datos_(); ranking_(d); general_(d); finalistas_(d); }
 
-/** "Ranking juegos": mejor partida de cada jugador por marca (tope 600) y puntaje de juegos. */
+/** "Ranking juegos": mejor partida por marca (tope 600), la segunda tanda en columnas aparte, y el puntaje total de juegos (ambas tandas). */
 function ranking_(d) {
   d = d || datos_(); var h = hojaR_('Ranking juegos'), r = d.juegos;
   h.clear(); h.setFrozenRows(1);
-  encabezado_(h, 1, ['Puesto', 'ID pasaporte', 'Nombre', 'OGX', 'Cluny', 'Mossy', 'Cacao Butter', 'Puntaje juegos', 'Partidas']);
+  encabezado_(h, 1, ['Puesto', 'ID pasaporte', 'Nombre', 'OGX', 'Cluny', 'Mossy', 'Cacao Butter', 'OGX 2', 'Cluny 2', 'Mossy 2', 'Cacao Butter 2', 'Puntaje juegos', 'Partidas']);
   if (r.length) {
-    var filas = r.map(function (u, i) { return [i + 1, u.id, u.nombre].concat(MARCAS.map(function (m) { return u.mejor[m] === undefined ? '' : u.mejor[m]; })).concat([u.pjuego, u.partidas]); });
-    h.getRange(2, 1, filas.length, 9).setValues(filas);
-    h.getRange(2, 1, filas.length, 1).setHorizontalAlignment('center'); h.getRange(2, 4, filas.length, 6).setHorizontalAlignment('center');
-    h.getRange(2, 8, filas.length, 1).setFontWeight('bold').setBackground('#E8EFFF');
+    var filas = r.map(function (u, i) {
+      return [i + 1, u.id, u.nombre].concat(MARCAS.map(function (m) { return u.mejor[m] === undefined ? '' : u.mejor[m]; }))
+        .concat(MARCAS2.map(function (m) { return u.mejor[m] === undefined ? '' : u.mejor[m]; })).concat([u.pjuego, u.partidas]);
+    });
+    h.getRange(2, 1, filas.length, 13).setValues(filas);
+    h.getRange(2, 1, filas.length, 1).setHorizontalAlignment('center'); h.getRange(2, 4, filas.length, 10).setHorizontalAlignment('center');
+    h.getRange(2, 8, filas.length, 4).setBackground('#F1ECFF');
+    h.getRange(2, 12, filas.length, 1).setFontWeight('bold').setBackground('#E8EFFF');
   }
-  h.setColumnWidth(1, 60); h.setColumnWidth(2, 110); h.setColumnWidth(3, 200); h.setColumnWidths(4, 6, 105);
-  h.getRange('K1').setValue('Mejor de 2 partidas por marca, tope 600. Empate: gana quien lo logró antes.').setFontColor('#6B7A99');
+  h.setColumnWidth(1, 60); h.setColumnWidth(2, 110); h.setColumnWidth(3, 200); h.setColumnWidths(4, 10, 105);
+  h.getRange('O1').setValue('Primera tanda: mejor de 2 partidas por marca. Segunda tanda (columnas con 2): 1 partida. Tope 600 en cada juego. El puntaje suma ambas tandas. Empate: gana quien lo logró antes.').setFontColor('#6B7A99');
 }
 
 /** "Ranking general": puntos totales (juegos + compras, sin las rechazadas). */
@@ -381,7 +414,7 @@ function alEditar_(e) {
   var n = e && e.range && e.range.getSheet().getName();
   if (n === 'Puntos' || n === 'Puntajes') actualizar_();
 }
-function onOpen() { SpreadsheetApp.getUi().createMenu('Pasaporte').addItem('Recalcular rankings', 'actualizar_').addToUi(); }
+function onOpen() { SpreadsheetApp.getUi().createMenu('Pasaporte').addItem('Recalcular rankings', 'actualizar_').addItem('Enviar avisos ahora', 'enviarAvisos').addItem('Probar aviso en mi correo', 'probarAviso').addToUi(); }
 /** Ejecutar una vez a mano: instala el recálculo automático al editar. */
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'alEditar_') ScriptApp.deleteTrigger(t); });
@@ -390,7 +423,7 @@ function instalar() {
 
 /** Ejecutar una vez a mano: crea las hojas, la hoja Cuentas y la hoja Resumen. */
 function preparar() {
-  Object.keys(HOJAS).forEach(hoja_);
+  Object.keys(HOJAS).forEach(hoja_); asegurarColumnas_();
   cuentas_(); formatoPuntos_(); actualizar_();
   var ss = SpreadsheetApp.getActiveSpreadsheet(), r = ss.getSheetByName('Resumen') || ss.insertSheet('Resumen');
   r.clear();
@@ -401,4 +434,60 @@ function preparar() {
   r.getRange(2, 1, filas.length, 2).setFormulas(filas.map(function (f) { return [f[0], f[1]]; }));
   r.getRange('D1').setValue('Pasaportes'); r.getRange('E1').setFormula('=COUNTA(Personas!A:A)-1');
   r.getRange('D2').setValue('Sellos completos (marca)'); r.getRange('E2').setFormula('=COUNTA(Completos!A:A)-1');
+}
+
+
+/* ---------- avisos por correo (solo a quien los activó) ---------- */
+var NOMBRES = { ogx: 'OGX', cluny: 'Cluny', mossy: 'Mossy', cacao: 'Cocoa Butter' };
+var DIA_MS = 86400000;
+function plantilla_(titulo, parrafos, boton, stats) {
+  var chips = (stats || []).map(function (c) { return '<td align="center" width="' + Math.floor(100 / (stats.length || 1)) + '%" style="background:#eef3fb;border-radius:14px;padding:10px 6px"><div style="font-size:24px;font-weight:bold;color:#0b5fe0">' + c[0] + '</div><div style="font-size:11px;color:#62729a;text-transform:uppercase;letter-spacing:1px">' + c[1] + '</div></td>'; });
+  var fila = chips.length ? '<table width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 14px;border-spacing:8px;border-collapse:separate"><tr>' + chips.join('') + '</tr></table>' : '';
+  var cuerpo = parrafos.map(function (t) { return '<p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#33415f">' + t + '</p>'; }).join('');
+  return '<div style="background:#f4f7fd;padding:20px 10px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:440px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden">' +
+    '<div style="background:#1a55c4;background-image:linear-gradient(135deg,#0b2a78,#1a55c4);padding:20px 22px;text-align:center"><div style="color:#d5e1fa;font-size:12px;letter-spacing:4px;font-weight:bold">PASAPORTE A</div><img src="' + URL_APP + 'img/logo-vina27.png" alt="Viña 27" width="180" style="margin-top:6px"></div>' +
+    '<div style="padding:22px"><h2 style="margin:0 0 14px;font-size:21px;color:#0a1f4d">' + titulo + '</h2>' + fila + cuerpo +
+    '<p style="margin:18px 0 6px;text-align:center"><a href="' + URL_APP + '" style="display:inline-block;background:#0b5fe0;color:#fff;text-decoration:none;padding:13px 30px;border-radius:26px;font-weight:bold;font-size:15px">' + boton + '</a></p>' +
+    '<p style="margin:16px 0 0;font-size:11px;color:#98a3bd;text-align:center">Puedes apagar estos avisos en Tus datos, dentro de tu pasaporte.</p></div></div></div>';
+}
+function enviar_(p, tipo, asunto, titulo, parrafos, boton, stats) {
+  var texto = titulo + '\n\n' + parrafos.join('\n\n').replace(/<[^>]+>/g, '') + '\n\n' + URL_APP + '\n\nPuedes apagar estos avisos en Tus datos, dentro de tu pasaporte.';
+  MailApp.sendEmail({ to: p.correo, subject: asunto, body: texto, htmlBody: plantilla_(titulo, parrafos, boton, stats), name: 'Pasaporte a Viña' });
+  hoja_('Avisos').appendRow([new Date(), p.id, tipo, 'enviado']);
+}
+/** Se ejecuta sola una vez al día (ver instalarAvisos). Envía solo a quien activó los recordatorios, y solo dos avisos: segunda tanda abierta y últimos días. */
+function enviarAvisos() {
+  if (cerrado_()) return;
+  asegurarColumnas_();
+  var ahora = Date.now(), hp = hoja_('Personas'), filas = hp.getDataRange().getValues(); filas.shift();
+  var d = datos_(), por = {}, pos = {}, ult = {};
+  d.lista.forEach(function (u) { por[u.id] = u; });
+  d.general.forEach(function (u, i) { pos[u.id] = i + 1; });
+  var lv = hoja_('Avisos').getDataRange().getValues(); lv.shift();
+  lv.forEach(function (r) { var k = r[1] + '|' + r[2], t = new Date(r[0]).getTime(); if (!ult[k] || t > ult[k]) ult[k] = t; });
+  var quedan = FIN.getTime() - ahora, enviados = 0, cupo = MailApp.getRemainingDailyQuota() - 2;
+  filas.forEach(function (f, i) {
+    if (enviados >= cupo) return;
+    var id = f[0], u = por[id]; if (!id || f[7] !== 'si' || !u) return;
+    var p = { id: id, correo: f[3] }, nombre = String(f[2]).split(' ')[0], acceso = f[6] ? new Date(f[6]).getTime() : 0, tipo = '', a, t, falt;
+    falt = MARCAS.filter(function (m) { return u.mejor[m] === undefined; }).map(function (m) { return NOMBRES[m]; });
+    t = t2De_(id); var abre = t ? t + T2_DIAS * DIA_MS : 0;
+    if (abre && abre <= ahora && ahora - abre < 2 * DIA_MS && abre < FIN.getTime() && !ult[id + '|t2abre']) {
+      enviar_(p, 't2abre', nombre + ', se abrió tu segunda tanda', 'Ya puedes jugar los 4 juegos nuevos', ['Hola ' + nombre + ', ya puedes jugar los 4 juegos nuevos. Son más difíciles y tienes una sola partida en cada uno.'], 'Jugar ahora', [['4', 'juegos nuevos'], ['+600', 'pts c/u']]); tipo = 't2abre';
+    } else if (quedan > 0 && quedan <= 3 * DIA_MS && !ult[id + '|ultimos']) {
+      var q = falt.length ? ' y te faltan los sellos de ' + falt.join(', ') : (abre && abre <= ahora ? ' y aún puedes jugar tu segunda tanda' : '');
+      enviar_(p, 'ultimos', nombre + ', quedan 3 días', 'Últimos días del concurso', ['Hola ' + nombre + ', el concurso cierra el 19 de febrero a las 23:59' + q + '.'], 'Entrar a mi pasaporte', [[u.sellos + '/4', 'sellos'], [pos[id] ? '#' + pos[id] : '-', 'ranking']]); tipo = 'ultimos';
+    }
+    if (tipo) { hp.getRange(i + 2, 9).setValue(tipo + ' ' + new Date().toISOString().slice(0, 10)); enviados++; }
+  });
+}
+/** Ejecutar una vez a mano: programa el envío diario de avisos a las 11:00. */
+function instalarAvisos() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { var f = t.getHandlerFunction(); if (f === 'enviarAvisos' || f === 'resumenErrores') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('enviarAvisos').timeBased().everyDays(1).atHour(11).create();
+}
+/** Ejecutar a mano para ver cómo se ve un aviso: lo manda solo a tu propio correo. */
+function probarAviso() {
+  var yo = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail({ to: yo, subject: 'Prueba: aviso de Pasaporte a Viña', body: 'Prueba de aviso.\n' + URL_APP, htmlBody: plantilla_('Ya puedes jugar los 4 juegos nuevos', ['Hola Camila, ya puedes jugar los 4 juegos nuevos. Son más difíciles y tienes una sola partida en cada uno.'], 'Jugar ahora', [['4', 'juegos nuevos'], ['+600', 'pts c/u']]), name: 'Pasaporte a Viña' });
 }
