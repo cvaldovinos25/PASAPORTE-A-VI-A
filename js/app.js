@@ -121,17 +121,17 @@
     /* velo azul para dar contraste al texto de la mitad baja */
     var vg = x.createLinearGradient(0, 810, 0, H); vg.addColorStop(0, 'rgba(6,22,78,0)'); vg.addColorStop(.25, 'rgba(6,22,78,.45)'); vg.addColorStop(1, 'rgba(5,16,60,.7)'); x.fillStyle = vg; x.fillRect(0, 810, W, H - 810);
     [[1040, 1500, 16, .8], [40, 1740, 12, .6], [1030, 1030, 12, .7]].forEach(function (q) { spark(x, q[0], q[1], q[2], q[3]); });
-    var c3 = T.counts(), nombre = String(T.cuenta.nombre).split(' ')[0].toUpperCase(), m = RK && RK.general;
+    var c3 = T.counts(), nombre = String(T.cuenta.nombre).split(' ')[0], m = RK && RK.general;
     function panel(a, b, w, h, r, al) { rrect(x, a, b, w, h, r); x.fillStyle = 'rgba(6,20,72,' + (al || .55) + ')'; x.fill(); glass(x, a, b, w, h, r, .12); }
     /* arriba: de quién es el pasaporte, y el logo Salcobrand */
-    x.textAlign = 'left'; x.fillStyle = '#BCD0F5'; x.font = '700 24px ' + F; x.fillText('P A S A P O R T E   D E', 60, 180);
+    x.textAlign = 'left'; x.fillStyle = '#BCD0F5'; x.font = '600 30px ' + F; x.fillText('Pasaporte de', 60, 180);
     x.fillStyle = '#fff'; fitText(x, nombre, 60, 242, 440, 72, 800); x.textAlign = 'center';
     if (ims.sb) fitImg(x, ims.sb, 965, 240, 150, 126);
     /* tarjeta principal: puesto en el ranking y puntos */
     panel(60, 820, 960, 190, 44, .5);
     x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; x.beginPath(); x.moveTo(560, 856); x.lineTo(560, 976); x.stroke();
     var hg = x.createLinearGradient(110, 0, 520, 0); hg.addColorStop(0, '#7CF2E6'); hg.addColorStop(.5, '#FFFFFF'); hg.addColorStop(1, '#FFB3E0');
-    x.fillStyle = '#BCD0F5'; x.font = '700 26px ' + F; x.fillText(m && m.pos ? 'RANKING GENERAL' : 'SELLOS', 310, 858);
+    x.fillStyle = '#BCD0F5'; x.font = '600 30px ' + F; x.fillText(m && m.pos ? 'Ranking general' : 'Sellos', 310, 858);
     if (m && m.pos) {
       x.fillStyle = hg; fitText(x, '#' + m.pos, 310, 950, 420, 104, 800);
       x.fillStyle = '#D5E1FA'; fitText(x, 'de ' + m.total + (m.total === 1 ? ' persona' : ' personas'), 310, 993, 420, 28, 600);
@@ -139,11 +139,11 @@
       x.fillStyle = hg; fitText(x, c3.sellos + '/4', 310, 950, 420, 104, 800);
       x.fillStyle = '#D5E1FA'; fitText(x, c3.sellos === 1 ? 'sello conseguido' : 'sellos conseguidos', 310, 993, 420, 28, 600);
     }
-    x.fillStyle = '#BCD0F5'; x.font = '700 26px ' + F; x.fillText('PUNTOS', 810, 858);
+    x.fillStyle = '#BCD0F5'; x.font = '600 30px ' + F; x.fillText('Puntos', 810, 858);
     x.fillStyle = '#fff'; fitText(x, pts(c3.puntos), 810, 946, 400, 92, 800);
     x.fillStyle = '#D5E1FA'; fitText(x, (m && m.pos ? c3.sellos + ' de 4 sellos' : c3.dorados + (c3.dorados === 1 ? ' sello dorado' : ' sellos dorados')), 810, 993, 400, 28, 600);
     /* sellos por marca */
-    x.fillStyle = '#fff'; x.font = '800 34px ' + F; x.fillText('MIS SELLOS', W / 2, 1056);
+    x.fillStyle = '#fff'; x.font = '800 40px ' + F; x.fillText('Mis sellos', W / 2, 1056);
     C.MARCAS.forEach(function (mm, n) {
       var ox = n % 2 ? 550 : 60, oy = 1076 + Math.floor(n / 2) * 234, ok = T.completa(mm.id), dor = T.dorado(mm.id), q = RK && RK.marcas && RK.marcas[mm.id];
       panel(ox, oy, 470, 222, 40, ok ? .55 : .42);
@@ -158,7 +158,7 @@
         x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '800 62px ' + F; x.fillText('?', scx, scy + 21);
       }
       fitImg(x, ims.marcas[mm.id], ox + 335, oy + 54, 190, 60, ok ? 1 : .55);
-      x.fillStyle = ok ? (dor ? '#FFD98A' : '#fff') : 'rgba(255,255,255,.7)'; fitText(x, ok ? (dor ? 'SELLO DORADO' : 'SELLO LISTO') : 'POR GANAR', ox + 335, oy + 120, 200, 28, 800);
+      x.fillStyle = ok ? (dor ? '#FFD98A' : '#fff') : 'rgba(255,255,255,.7)'; fitText(x, ok ? (dor ? 'Sello dorado' : 'Sello listo') : 'Por ganar', ox + 335, oy + 120, 200, 28, 800);
       if (q && q.pos) { rrect(x, ox + 235, oy + 140, 200, 44, 22); x.fillStyle = 'rgba(255,255,255,.18)'; x.fill(); x.fillStyle = '#fff'; fitText(x, 'Puesto #' + q.pos, ox + 335, oy + 171, 176, 25, 700); }
     });
     /* cierre */
@@ -193,7 +193,7 @@
     var c = T.cuenta, root = $('#v-pas');
     if (!c) { root.innerHTML = ''; return; }
     var c3 = T.counts(), pr = premios();
-    var h = '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Dar vuelta el pasaporte"><div class="fl" id="fl"><div class="pass ff"><div class="tp"><span>PASAPORTE · VIÑA 27</span><span class="chip">' + esc(c.id) + '</span></div>' +
+    var h = '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Dar vuelta el pasaporte"><div class="fl" id="fl"><div class="pass ff"><div class="tp"><span>Pasaporte · Viña 27</span><span class="chip">' + esc(c.id) + '</span></div>' +
       '<div class="row big"><small>Nombre completo</small><span>' + esc(c.nombre) + '</span></div>' +
       '<div class="cup"><b>' + c3.sellos + '</b><span>de 4 sellos conseguidos</span></div><div class="dm">';
     C.MARCAS.forEach(function (m) {
@@ -202,7 +202,7 @@
       h += '</div></div>';
     });
     h += '</div><div class="dml">';
-    C.MARCAS.forEach(function (m) { h += '<span>' + m.nombre.split(' ')[0].toUpperCase() + '</span>'; });
+    C.MARCAS.forEach(function (m) { h += '<span>' + m.nombre.split(' ')[0] + '</span>'; });
     h += '</div></div><div class="fb"><img src="img/pasaporte-reverso.jpg" alt="Pasaporte a Viña 27, Farmacias Salcobrand" draggable="false"></div></div></div><p class="fliph">Toca o desliza la tarjeta para darla vuelta</p>';
     h += '<div class="card datos"><h2 class="hi"><span class="hic">' + IC.user + '</span>Tus datos</h2><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +
@@ -240,11 +240,12 @@
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
       ['juego', 'compra'].forEach(function (t) { dd += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
       var fecha = ok ? fmt(Math.max.apply(null, ['juego'].map(function (t) { return T.sellos[m.id + '-' + t]; }))) : '';
-      h += '<div class="marca" data-m="' + m.id + '"><div class="h" style="--c1:' + m.color + '33;--c2:' + m.color + '1f"><div><h3 style="color:' + m.color + '">' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + cu(T.puntos(m.id), 'm-' + m.id) + ' pts</div></div>' +
-        '<div class="sbig"><div class="stw">' + ST.svg(m.id, 104, ok ? 'on' : 'vacio', fecha) + '</div><div class="stx"><b>' + (ok ? (T.dorado(m.id) ? 'Sello dorado' : 'Sello conseguido') : 'Sello pendiente') + '</b><span>' + (ok ? (T.dorado(m.id) ? 'Juego y compra registrados' : 'Con tu compra suma 1.000 puntos y lo vuelves dorado') : 'Juega ' + esc(C.JUEGOS[m.id].nombre) + ' para ganar el sello') + '</span><div class="dots">' + dd + '</div></div></div><ul class="acts">';
+      var dor = ok && T.dorado(m.id), tinta = dor ? '#A86A0C' : ST.tinta(m.id);
+      h += '<div class="mk' + (dor ? ' dor' : '') + '" data-m="' + m.id + '" style="--mc:' + m.color + '"><div class="mh"><div><h3>' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + cu(T.puntos(m.id), 'm-' + m.id) + ' pts</div></div>' +
+        '<div class="mst"><div class="disc' + (ok ? '' : ' vac') + '"><img alt="" src="' + ST.tinted(m.id, ok ? fecha : '', ok ? tinta : '#FFFFFF') + '"></div><b>' + (ok ? (dor ? 'Sello dorado' : 'Sello conseguido') : 'Sello pendiente') + '</b><span>' + (ok ? (dor ? 'Juego y compra registrados' : 'Con tu compra suma 1.000 puntos y lo vuelves dorado') : 'Juega ' + esc(C.JUEGOS[m.id].nombre) + ' para ganar el sello') + '</span><div class="dots">' + dd + '</div></div><ul class="acts">';
       ['juego', 'compra'].forEach(function (t) {
         var d = T.has(m.id, t), a = m.acts[t];
-        h += '<li><button class="act' + (d ? ' done' : '') + '" data-m="' + m.id + '" data-a="' + t + '"><span class="chk">' + (d ? IC.check : '') + '</span><span class="tx"><b>' + esc(a.titulo) + '</b><small>' + TIPO_TXT[t].toUpperCase() + (d && T.estado(m.id, t) && t !== 'juego' ? ' · ' + ESTADO_TXT[T.estado(m.id, t)].toUpperCase() : '') + '</small></span><span class="go">' + IC.go + '</span></button></li>';
+        h += '<li><button class="act' + (d ? ' done' : '') + '" data-m="' + m.id + '" data-a="' + t + '"><span class="chk">' + (d ? IC.check : '') + '</span><span class="tx"><b>' + esc(a.titulo) + '</b><small>' + TIPO_TXT[t] + (d && T.estado(m.id, t) && t !== 'juego' ? ' · ' + ESTADO_TXT[T.estado(m.id, t)] : '') + '</small></span><span class="go">' + IC.go + '</span></button></li>';
       });
       h += '</ul></div>';
     });

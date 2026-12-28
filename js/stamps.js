@@ -63,7 +63,18 @@
     for (i = 0; i < 12; i++) { var a2 = R() * 6.2832, l = 12 + R() * 12; x.lineWidth = 3; x.beginPath(); x.moveTo(128 + 98 * Math.cos(a2), 128 + 98 * Math.sin(a2)); x.lineTo(128 + (98 + l) * Math.cos(a2), 128 + (98 + l) * Math.sin(a2)); x.stroke(); }
     return (SPL[k] = c);
   }
+  var TIN = {};
+  /* sello en un solo color (el de la marca, o dorado) con la fecha en el mismo tono */
+  function tinted(k, fecha, hex) {
+    var key = k + '|' + (fecha || '') + '|' + hex; if (TIN[key]) return TIN[key];
+    if (!LOADED[k]) return 'img/sellos/' + k + '.png';
+    var c = document.createElement('canvas'); c.width = c.height = 480; var x = c.getContext('2d');
+    x.drawImage(LOADED[k], 0, 0, 480, 480); x.globalCompositeOperation = 'source-in'; x.fillStyle = hex; x.fillRect(0, 0, 480, 480); x.globalCompositeOperation = 'source-over';
+    if (fecha) { x.fillStyle = hex; x.font = '700 36px Poppins, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(fecha) + ' ' + String(new Date().getFullYear()).slice(2), 240, 311); }
+    return (TIN[key] = c.toDataURL('image/png'));
+  }
   window.PV_STAMP = {
+    tinted: tinted, tinta: function (k) { return INK[k]; },
     ink: inkCanvas, splat: splat, inkColor: function (k) { return INK[k]; },
     color: function (k) { return COL[k]; },
     url: url,
