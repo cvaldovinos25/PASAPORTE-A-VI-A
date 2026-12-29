@@ -201,7 +201,7 @@
     });
     h += '<i class="end"><img src="img/logo-vina27.png" alt="Viña 27"></i></div><div class="cnt"><span><b>' + c3.sellos + '</b> de 4 sellos</span><span>Rumbo al Festival</span></div></div>' +
       '<div class="bb">' + (qrs ? '<img class="q" src="' + qrs + '" alt="QR del pasaporte">' : '') + '<div class="st"><div><small>Puntos</small><b>' + pts(c3.puntos) + '</b></div><div><small>Ranking</small><b>' + rkp + '</b></div><div><small>Sello dorado</small><b>' + c3.dorados + '</b></div><div><small>Juegos</small><b>' + c3.juego + '</b></div></div></div></div></div>' +
-      '<div class="fb"><img src="img/pasaporte-reverso.jpg" alt="Pasaporte a Viña 27, Farmacias Salcobrand" draggable="false"></div></div></div><p class="fliph">Toca o desliza la tarjeta para darla vuelta</p>' +
+      '<div class="fb"><img src="img/pasaporte-reverso-tarjeta.jpg" alt="Pasaporte a Viña 27, Farmacias Salcobrand" draggable="false"></div></div></div><p class="fliph">Toca o desliza la tarjeta para darla vuelta</p>' +
       '<div class="prog glass"><div class="pt"><b>' + (falta ? 'Te faltan ' + falta + (falta === 1 ? ' sello' : ' sellos') : 'Ya estás concursando') + '</b><span>' + (falta ? 'para concursar' : '4 de 4 sellos') + '</span></div><div class="pb"><i style="width:' + (c3.sellos * 25) + '%"></i></div><p>Gana 2 entradas al Festival de Viña 2027</p></div>';
     h += '<div class="card datos"><h2 class="hi"><span class="hic">' + IC.user + '</span>Tus datos</h2><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +

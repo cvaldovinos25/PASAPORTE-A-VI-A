@@ -656,9 +656,6 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .bp .bb .q{flex:none;width:92px;height:92px;border-radius:14px;background:#fff;padding:5px;box-shadow:0 6px 14px rgba(10,100,200,.12)}
 .bp .st{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}
 .bp .st small{display:block;font-size:12px;color:var(--mut);font-weight:500}.bp .st b{font-size:19px;font-weight:700;color:var(--navy)}
-.flip .fb{border-radius:30px;background:rgba(255,255,255,.7);box-shadow:0 20px 30px -8px rgba(10,100,200,.25)}
-.flip .fb img{object-fit:contain;padding:10px;border-radius:30px}
-.flip .fb:after{display:none}
 /* avance */
 .prog{margin-top:6px;padding:14px 16px;border-radius:24px}
 .prog .pt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:700;color:var(--navy)}.prog .pt span{color:var(--mut);font-weight:500;font-size:13px}
@@ -687,10 +684,6 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .tabs button{min-width:66px;padding:0 8px;font-size:10.5px}
 .tabs button[data-t=jue]{min-width:0;padding:0}
 .bp .st b{white-space:nowrap}
-.flip .fb{background:linear-gradient(135deg,#244584,#142a53)}
-.flip .fb img{padding:0;border-radius:0}
-.flip .fb:before{content:"";position:absolute;inset:-30px;background:url(../img/pasaporte-reverso.jpg) center/cover;filter:blur(22px) saturate(1.1)}
-.flip .fb img{position:relative}
 /* tarjetas de juegos: misma línea que marcas */
 .jg{padding:0;border:1px solid rgba(255,255,255,.9);background:var(--jbg) center top/cover no-repeat,var(--g2);box-shadow:0 14px 30px rgba(10,100,200,.18)}
 .jg[data-m^=ogx]{--jbg:url(../img/marcas/fondo-ogx.jpg);--pc:#0A6676}
@@ -732,3 +725,14 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .jg.t2.lock[data-m^=mossy] .jh,.jg.t2.lock[data-m^=cacao] .jh{background:rgba(6,18,48,.5)}
 .jg.t2.lock .jh img{filter:brightness(0) invert(1);opacity:.9}
 .jg.t2.lock .jh b,.jg.t2.lock .jh span{color:#fff;opacity:1}
+
+/* reverso del pasaporte: imagen a sangre y esquinas redondeadas (también en Safari) */
+.flip .fb{border-radius:30px;overflow:hidden;background:#1d4b9a;box-shadow:0 20px 30px -10px rgba(10,100,200,.3);-webkit-mask-image:-webkit-radial-gradient(#fff,#000);transform:rotateY(180deg) translateZ(0)}
+.flip .fb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:30px}
+.flip .fb:after{display:none}
+/* encabezado: sin barra, logos sobre el fondo */
+.top{height:48px;margin:0 2px 14px;padding:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:12px}
+.top .hs{height:40px;width:40px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(10,100,200,.25))}
+.top .hv{height:24px;width:auto;margin:0;filter:brightness(0) invert(.14) sepia(1) saturate(4) hue-rotate(185deg) brightness(.75)}
+.top:after{content:"";order:1;flex:1;height:0;border-top:2px dotted rgba(10,120,200,.4);margin:0 2px}
+.top .hv{order:2}.top .tagp{order:1}
