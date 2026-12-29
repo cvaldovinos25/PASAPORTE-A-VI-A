@@ -193,23 +193,24 @@
     var c = T.cuenta, root = $('#v-pas');
     if (!c) { root.innerHTML = ''; return; }
     var c3 = T.counts(), pr = premios();
-    var h = '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Dar vuelta el pasaporte"><div class="fl" id="fl"><div class="pass ff"><div class="tp"><span>Pasaporte · Viña 27</span><span class="chip">' + esc(c.id) + '</span></div>' +
-      '<div class="row big"><small>Nombre completo</small><span>' + esc(c.nombre) + '</span></div>' +
-      '<div class="cup"><b>' + c3.sellos + '</b><span>de 4 sellos conseguidos</span></div><div class="dm">';
-    C.MARCAS.forEach(function (m) {
-      h += '<div class="g"><div class="c">';
-      ['juego', 'compra'].forEach(function (t) { h += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
-      h += '</div></div>';
+    var rkp = RK && RK.general && RK.general.pos ? '#' + RK.general.pos : 'Sin dato', falta = Math.max(0, 4 - c3.sellos), qrs = '';
+    try { qrs = qrCanvas(BASE + '?p=' + c.id, 240).toDataURL('image/png'); } catch (e) {}
+    var h = '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Dar vuelta el pasaporte"><div class="fl" id="fl"><div class="ff"><div class="bp"><div class="bt"><div class="r1"><span>Pasaporte a Viña</span><span class="code">' + esc(c.id) + '</span></div>' +
+      '<div class="who"><img src="img/salcotin-cara.jpg" alt="" width="54" height="54"><div><small>Pasaporte de</small><h2>' + esc(c.nombre) + '</h2></div></div><div class="route">';
+    C.MARCAS.forEach(function (m, n) {
+      var ok = T.completa(m.id);
+      h += '<i class="' + (ok ? '' : 'no') + '" data-m="' + m.id + '" style="left:' + (n * 20.5) + '%"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '">' + (ok ? '<em>✓</em>' : '') + '</i>';
     });
-    h += '</div><div class="dml">';
-    C.MARCAS.forEach(function (m) { h += '<span>' + m.nombre.split(' ')[0] + '</span>'; });
-    h += '</div></div><div class="fb"><img src="img/pasaporte-reverso.jpg" alt="Pasaporte a Viña 27, Farmacias Salcobrand" draggable="false"></div></div></div><p class="fliph">Toca o desliza la tarjeta para darla vuelta</p>';
+    h += '<i class="end"><img src="img/logo-vina27.png" alt="Viña 27"></i></div><div class="cnt"><span><b>' + c3.sellos + '</b> de 4 sellos</span><span>Rumbo al Festival</span></div></div>' +
+      '<div class="bb">' + (qrs ? '<img class="q" src="' + qrs + '" alt="QR del pasaporte">' : '') + '<div class="st"><div><small>Puntos</small><b>' + pts(c3.puntos) + '</b></div><div><small>Ranking</small><b>' + rkp + '</b></div><div><small>Sello dorado</small><b>' + c3.dorados + '</b></div><div><small>Juegos</small><b>' + c3.juego + '</b></div></div></div></div></div>' +
+      '<div class="fb"><img src="img/pasaporte-reverso.jpg" alt="Pasaporte a Viña 27, Farmacias Salcobrand" draggable="false"></div></div></div><p class="fliph">Toca o desliza la tarjeta para darla vuelta</p>' +
+      '<div class="prog glass"><div class="pt"><b>' + (falta ? 'Te faltan ' + falta + (falta === 1 ? ' sello' : ' sellos') : 'Ya estás concursando') + '</b><span>' + (falta ? 'para concursar' : '4 de 4 sellos') + '</span></div><div class="pb"><i style="width:' + (c3.sellos * 25) + '%"></i></div><p>Gana 2 entradas al Festival de Viña 2027</p></div>';
     h += '<div class="card datos"><h2 class="hi"><span class="hic">' + IC.user + '</span>Tus datos</h2><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +
       '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
     h += '<div class="card tg"><span class="tgi">' + IC.campana + '</span><b>Recordatorios por correo</b><button class="sw' + (c.avisos ? ' on' : '') + '" id="bAvs" role="switch" aria-checked="' + (c.avisos ? 'true' : 'false') + '" aria-label="Recordatorios por correo"><i></i></button></div>';
-    h += '<div class="shr"><div class="sht"><span>' + IC.share + '</span><b>Comparte tu avance</b></div><button class="shbtn" id="bShare">Crear imagen para historias</button></div>';
+    h += '<div class="shr"><button class="shbtn" id="bShare">Compartir avance</button></div>';
     h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.sello + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
       '<div class="gl b"><div class="tt"><i>' + IC.estrella + '</i>Puntos</div><div><div class="n">' + cu(c3.puntos, 'tot') + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
     if (cerr()) h += '<div class="card"><h2 class="hi"><span class="hic">' + IC.candado + '</span>Concurso cerrado</h2><p>El concurso terminó el ' + C.CIERRE + '. Ya no se pueden jugar los juegos ni registrar compras. Tus sellos y stickers siguen aquí.</p></div>';
