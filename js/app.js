@@ -255,7 +255,7 @@
   }
   function renderMar() {
     var root = $('#v-mar'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello. Juega para ganarlo. Toca una tarjeta para ver su video y de nuevo para volver.</p>' +
+    var h = '<h1 class="t">Marcas</h1><p class="sub">¡Toca la tarjeta!</p>' +
       '<div class="buy"><div class="bh"><div><b>Compra y suma</b><small>Opcional</small></div><em>+' + pts(C.PUNTOS.compra) + '<i>pts</i></em></div><ol class="bs"><li><span class="n">1</span><b>Compra</b><small>sobre ' + C.MONTO_COMPRA + '</small></li><li><span class="n">2</span><b>Guarda</b><small>tu boleta</small></li><li><span class="n">3</span><b>Ingresa</b><small>el folio</small></li></ol></div>';
     C.MARCAS.forEach(function (m) {
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
@@ -271,15 +271,35 @@
       h += '</ul></div><div class="mkb" aria-hidden="true"><video muted loop playsinline preload="none" poster="img/marcas/video-' + m.id + '.jpg" data-src="img/marcas/video-' + m.id + '.mp4" tabindex="-1"></video></div></div></div>';
     });
     root.innerHTML = h;
-    [].forEach.call(root.querySelectorAll('.mkw'), function (w) {
-      var v = w.querySelector('video');
-      function gira(on) {
-        w.classList.toggle('on', on);
-        if (on) { if (!v.src) v.src = v.dataset.src; v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        else setTimeout(function () { if (!w.classList.contains('on')) v.pause(); }, 700);
+    var tarj = [].slice.call(root.querySelectorAll('.mkw')).map(function (w) { return { w: w, r: w.querySelector('.mkr'), v: w.querySelector('video'), k: 0 }; });
+    function cara(t, back) {
+      t.w.classList.toggle('on', back);
+      if (back) { if (!t.v.src) t.v.src = t.v.dataset.src; t.v.muted = true; var pr = t.v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      else setTimeout(function () { if (!t.w.classList.contains('on')) t.v.pause(); }, 750);
+    }
+    function pon(t, a, anim) { t.r.style.transition = anim ? '' : 'none'; t.r.style.transform = 'rotateY(' + a + 'deg)'; }
+    function suelta(t, k) {
+      t.k = k; pon(t, k * 180, true); var back = Math.abs(k) % 2 === 1; cara(t, back);
+      if (back) tarj.forEach(function (o) { if (o !== t && Math.abs(o.k) % 2 === 1) { o.k = 0; pon(o, 0, true); cara(o, false); } });
+    }
+    tarj.forEach(function (t) {
+      var d = null, w = t.w;
+      w.addEventListener('pointerdown', function (e) { w._sup = 0; d = { x: e.clientX, y: e.clientY, a: t.k * 180, m: false, t: Date.now(), id: e.pointerId }; });
+      w.addEventListener('pointermove', function (e) {
+        if (!d) return; var dx = e.clientX - d.x;
+        if (!d.m && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { d.m = true; w.classList.add('drag'); try { w.setPointerCapture(d.id); } catch (x) {} }
+        if (d.m) { var a = d.a + dx * .8; pon(t, a, false); var n = Math.round(a / 180); cara(t, Math.abs(n) % 2 === 1); }
+      });
+      function fin(e) {
+        if (!d) return; var dx = e.clientX - d.x, dt = Math.max(1, Date.now() - d.t), v = dx / dt, base = t.k, m = d.m, tg = e.target; d = null; w.classList.remove('drag');
+        if (!m) { if (tg.closest && tg.closest('.mh,.mst,.mkb')) suelta(t, Math.abs(base) % 2 === 1 ? 0 : 1); return; }
+        var k = Math.round((base * 180 + dx * .8) / 180); if (Math.abs(v) > .45 && k === base) k = base + (dx > 0 ? 1 : -1);
+        suelta(t, Math.max(-1, Math.min(1, k)));
       }
-      w.querySelector('.mh').onclick = w.querySelector('.mst').onclick = function () { gira(true); };
-      w.querySelector('.mkb').onclick = function () { gira(false); };
+      w.addEventListener('pointerup', fin);
+      w.addEventListener('pointercancel', function () { if (!d) return; d = null; w.classList.remove('drag'); suelta(t, t.k); });
+      w.addEventListener('click', function (e) { if (w._sup) { e.stopPropagation(); e.preventDefault(); w._sup = 0; } }, true);
+      w.addEventListener('pointermove', function () { if (d && d.m) w._sup = 1; });
     });
     [].forEach.call(root.querySelectorAll('.act'), function (b) { b.onclick = function () { actSheet(b.dataset.m, b.dataset.a); }; });
     animNums(root);
