@@ -13,14 +13,14 @@
 <meta name="application-name" content="Pasaporte Viña">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/app.css?v=60">
-<link rel="stylesheet" href="css/pixel.css?v=60">
+<link rel="stylesheet" href="css/app.css?v=61">
+<link rel="stylesheet" href="css/pixel.css?v=61">
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite">
   <div class="sp-in">
-    <img class="sp-vina" src="img/logo-vina27.png" alt="Viña 2027" width="720" height="214">
     <img class="sp-sb" src="img/logo-salcobrand.png" alt="Farmacias Salcobrand" width="360" height="344">
+    <div class="sp-vslot"><img class="sp-vina" src="img/logo-vina27.png" alt="Viña 2027" width="720" height="214"></div>
     <div class="sp-dots"><i></i><i></i><i></i></div>
     <p class="sp-tx">Cargando...</p>
   </div>
@@ -57,24 +57,24 @@
 <div id="ovHost"></div>
 
 <script type="importmap">{"imports":{"three":"./js/vendor/mindar/three.module.js","three/addons/renderers/CSS3DRenderer.js":"./js/vendor/mindar/CSS3DRenderer.js"}}</script>
-<script src="js/vendor/jsQR.js?v=60"></script>
-<script src="js/vendor/qrcode.js?v=60"></script>
-<script src="js/config.js?v=60"></script>
-<script src="js/store.js?v=60"></script>
-<script src="js/api.js?v=60"></script>
-<script src="js/stamps.js?v=60"></script>
-<script src="js/scanner.js?v=60"></script>
-<script type="module" src="js/ar-mindar.js?v=60"></script>
-<script src="js/app.js?v=60"></script>
-<script src="js/pixel.js?v=60"></script>
-<script src="js/juegos.js?v=60"></script>
-<script src="js/juegos2.js?v=60"></script>
+<script src="js/vendor/jsQR.js?v=61"></script>
+<script src="js/vendor/qrcode.js?v=61"></script>
+<script src="js/config.js?v=61"></script>
+<script src="js/store.js?v=61"></script>
+<script src="js/api.js?v=61"></script>
+<script src="js/stamps.js?v=61"></script>
+<script src="js/scanner.js?v=61"></script>
+<script type="module" src="js/ar-mindar.js?v=61"></script>
+<script src="js/app.js?v=61"></script>
+<script src="js/pixel.js?v=61"></script>
+<script src="js/juegos.js?v=61"></script>
+<script src="js/juegos2.js?v=61"></script>
 <script>
 (function () {
-  /* Pantalla de carga: se muestra al menos 1,4 s y se retira cuando la pagina termino de cargar. */
+  /* Pantalla de carga: se muestra al menos 2,1 s y se retira cuando la pagina termino de cargar. */
   var t0 = Date.now(), sp = document.getElementById('splash'), done = false;
   function quitar() { if (done || !sp) return; done = true; sp.classList.add('out'); try { document.dispatchEvent(new Event('pvsplash')); } catch (e) {} setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 500); }
-  function listo() { setTimeout(quitar, Math.max(0, 1400 - (Date.now() - t0))); }
+  function listo() { setTimeout(quitar, Math.max(0, 2100 - (Date.now() - t0))); }
   if (document.readyState === 'complete') listo(); else window.addEventListener('load', listo);
   setTimeout(quitar, 6000); /* respaldo: nunca bloquea la app */
 })();

@@ -240,8 +240,8 @@
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
       ['juego', 'compra'].forEach(function (t) { dd += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
       var fecha = ok ? fmt(Math.max.apply(null, ['juego'].map(function (t) { return T.sellos[m.id + '-' + t]; }))) : '';
-      var dor = ok && T.dorado(m.id), tinta = dor ? '#A86A0C' : ST.tinta(m.id);
-      h += '<div class="mk' + (dor ? ' dor' : '') + '" data-m="' + m.id + '" style="--mc:' + m.color + '"><div class="mh"><div><h3>' + m.nombre + '</h3><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + cu(T.puntos(m.id), 'm-' + m.id) + ' pts</div></div>' +
+      var dor = ok && T.dorado(m.id), tinta = dor ? '#A86A0C' : ({ ogx: '#0A6676', cluny: '#0A4FC0', mossy: '#6A4CB8', cacao: '#7A4B3C' })[m.id];
+      h += '<div class="mk' + (dor ? ' dor' : '') + '" data-m="' + m.id + '" style="--mc:' + m.color + '"><div class="mh"><div><img class="lg" src="img/marcas/' + m.id + '.png" alt="' + m.nombre + '"><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + cu(T.puntos(m.id), 'm-' + m.id) + ' pts</div></div>' +
         '<div class="mst"><div class="disc' + (ok ? '' : ' vac') + '"><img alt="" src="' + ST.tinted(m.id, ok ? fecha : '', ok ? tinta : '#FFFFFF') + '"></div><b>' + (ok ? (dor ? 'Sello dorado' : 'Sello conseguido') : 'Sello pendiente') + '</b><span>' + (ok ? (dor ? 'Juego y compra registrados' : 'Con tu compra suma 1.000 puntos y lo vuelves dorado') : 'Juega ' + esc(C.JUEGOS[m.id].nombre) + ' para ganar el sello') + '</span><div class="dots">' + dd + '</div></div><ul class="acts">';
       ['juego', 'compra'].forEach(function (t) {
         var d = T.has(m.id, t), a = m.acts[t];
