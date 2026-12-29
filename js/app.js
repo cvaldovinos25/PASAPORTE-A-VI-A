@@ -6,7 +6,6 @@
     share: '<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/></svg>',
     campana: '<svg class="i" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>',
     cal: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
-    boleta: '<svg class="i" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.4-1.6-1.8 1.6-1.8-1.6-1.8 1.6-1.8-1.6L6 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/></svg>',
     check: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     trofeo: '<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>',
     user: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.7 2 7.5 5.6"/></svg>',
@@ -53,7 +52,6 @@
     return '<div class="cdr">' + b(d, d === 1 ? 'día' : 'días') + '<i>:</i>' + b(h, 'horas') + '<i>:</i>' + b(m, 'min') + '</div>';
   }
   function fechaLarga(ms) { var f = new Date(ms), me = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], di = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']; return di[f.getDay()] + ' ' + f.getDate() + ' de ' + me[f.getMonth()]; }
-  function fechaT2(ms) { var f = new Date(ms), me = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; return f.getDate() + ' ' + me[f.getMonth()]; }
   function avisoT2() {
     var i = t2info(); if (T.flag('t2aviso') || i.est === 'previo' || cerr()) return;
     if (document.querySelector('.ov')) return setTimeout(avisoT2, 1200);
@@ -211,8 +209,6 @@
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
     h += '<div class="card tg"><span class="tgi">' + IC.campana + '</span><b>Recordatorios por correo</b><button class="sw' + (c.avisos ? ' on' : '') + '" id="bAvs" role="switch" aria-checked="' + (c.avisos ? 'true' : 'false') + '" aria-label="Recordatorios por correo"><i></i></button></div>';
     h += '<div class="shr"><button class="shbtn" id="bShare">Compartir avance</button></div>';
-    h += '<div class="duo"><div class="gl a"><div class="tt"><i>' + IC.sello + '</i>Sellos</div><div><div class="n">' + c3.sellos + '<small>/4</small></div><div class="s">marcas completadas</div></div></div>' +
-      '<div class="gl b"><div class="tt"><i>' + IC.estrella + '</i>Puntos</div><div><div class="n">' + cu(c3.puntos, 'tot') + '</div><div class="s">' + c3.dorados + ' sello' + (c3.dorados === 1 ? '' : 's') + ' dorado' + (c3.dorados === 1 ? '' : 's') + '</div></div></div></div>';
     if (cerr()) h += '<div class="card"><h2 class="hi"><span class="hic">' + IC.candado + '</span>Concurso cerrado</h2><p>El concurso terminó el ' + C.CIERRE + '. Ya no se pueden jugar los juegos ni registrar compras. Tus sellos y stickers siguen aquí.</p></div>';
     h += '<div class="card prem"><div class="kpi"><h2><span class="tro">' + IC.ticket + '</span>Premios</h2><span>' + c3.sellos + ' de 4 sellos</span></div><p class="sb2">Se desbloquean con tus sellos</p>';
     pr.forEach(function (x) {
@@ -313,8 +309,8 @@
       if (q > 0) quedan1 += q;
       for (var i = 0; i < C.INTENTOS; i++) dots += '<i class="' + (i < T.intentos(m.id) ? 'used' : '') + '"></i>';
       h1 += '<div class="jg" data-m="' + m.id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + esc(J.nombre) + '</b><span>' + esc(m.nombre) + '</span></div><div class="js"><em>' + (ok ? cu(mejor, 'j-' + m.id) : '0') + '</em><small>mejor partida</small></div></div>' +
-        '<p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : cerr() ? 'Cerrado' : maxs ? 'Puntaje máximo' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
-        '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : cerr() ? 'Concurso cerrado' : maxs ? '¡Obtuviste el puntaje máximo!' : 'Intentos agotados') + '</button></div>';
+        '<div class="jbd"><p>' + esc(J.ayuda) + '</p><div class="jf"><div class="jd"><div class="dots2">' + dots + '</div><small>' + (q > 0 ? q + ' de ' + C.INTENTOS + ' intentos' : cerr() ? 'Cerrado' : maxs ? 'Puntaje máximo' : 'Sin intentos') + '</small></div><span class="jst' + (ok ? ' on' : '') + '">' + (ok ? 'Sticker ganado' : 'Gana tu sticker') + '</span></div>' +
+        '<button class="jb' + (q > 0 ? '' : ' dis') + '" data-j="' + m.id + '"' + (q > 0 ? '' : ' disabled') + '>' + (q > 0 ? (T.intentos(m.id) ? 'Jugar de nuevo' : 'Jugar') : cerr() ? 'Concurso cerrado' : maxs ? '¡Obtuviste el puntaje máximo!' : 'Intentos agotados') + '</button></div></div>';
     });
     if (!pasada) h += h1 + jue2();
     else h += jue2() + (quedan1 > 0 ? '<details class="t1d"><summary>Primera tanda<small>Te quedan ' + quedan1 + (quedan1 === 1 ? ' intento' : ' intentos') + '</small></summary>' + h1 + '</details>' : '');
@@ -323,7 +319,7 @@
     animNums(root);
   }
   function jue2() {
-    var i = t2info(), ab = i.est === 'abierta' && !cerr(), h = '<div class="t2top"><h2 class="t2h">Segunda tanda</h2><span class="t2pill">' + (ab ? 'Abierta' : 'Última oportunidad') + '</span></div>';
+    var i = t2info(), ab = i.est === 'abierta' && !cerr(), h = '<div class="t2top"><h2 class="t2h">Segunda tanda</h2><span class="t2pill">' + (ab ? 'Abierta' : i.est === 'espera' ? 'Pronto' : i.est === 'previo' ? 'Bloqueada' : 'Última oportunidad') + '</span></div>';
     if (i.est === 'previo') h += '<div class="t2cd off"><div class="cdk">' + IC.candado + '</div><b class="cdt">Aún bloqueada</b><p>Juega los 4 juegos de arriba para activar la cuenta regresiva. Una semana después se abren 4 juegos nuevos y más difíciles.</p></div>';
     else if (i.est === 'espera') h += '<div class="t2cd"><div class="cdk">' + IC.candado + '</div><small class="cdl">Se desbloquea en</small>' + cdBox(i.ms) + '<div class="cdf"><span>Se abren el <b>' + fechaLarga(i.abre) + '</b></span><span>4 juegos nuevos, más difíciles, 1 oportunidad cada uno</span></div>' + recordar(i) + '</div>';
     else if (i.est === 'nunca') h += '<div class="t2cd off"><div class="cdk">' + IC.candado + '</div><b class="cdt">No disponible</b><p>Se habría abierto después del cierre del concurso.</p></div>';
@@ -331,8 +327,8 @@
     C.MARCAS.forEach(function (m) {
       var id = m.id + '2', J = C.JUEGOS[id], jug = T.intentos(id) > 0 || T.mejor(id) > 0, lock = !ab && !jug;
       h += '<div class="jg t2' + (lock ? ' lock' : '') + '" data-m="' + id + '" style="--g1:' + GP[m.id][0] + ';--g2:' + GP[m.id][1] + '"><div class="jh"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '"><div><b>' + (lock ? 'Juego sorpresa' : esc(J.nombre)) + '</b><span>' + esc(m.nombre) + '</span></div>' + (lock ? '<div class="lk">' + IC.candado + '</div>' : '<div class="js"><em>' + (jug ? T.mejor(id) : '0') + '</em><small>puntaje</small></div>') + '</div>' +
-        '<p>' + (lock ? 'Un juego nuevo y más difícil te espera. ' + (i.est === 'espera' ? 'Se desbloquea en ' + cuenta(i.ms) + '.' : i.est === 'nunca' ? 'No alcanzará a abrirse.' : 'Se desbloquea al jugar los 4 juegos.') : esc(J.ayuda)) + '</p>' +
-        '<button class="jb' + (ab && !jug ? '' : ' dis') + '" data-j="' + id + '"' + (ab && !jug ? '' : ' disabled') + '>' + (jug ? (T.mejor(id) >= C.PUNTOS.juego ? '¡Obtuviste el puntaje máximo!' : 'Oportunidad usada') : lock ? 'Bloqueado' : 'Jugar (1 oportunidad)') + '</button></div>';
+        '<div class="jbd"><p>' + (lock ? 'Un juego nuevo y más difícil te espera. ' + (i.est === 'espera' ? 'Se desbloquea en ' + cuenta(i.ms) + '.' : i.est === 'nunca' ? 'No alcanzará a abrirse.' : 'Se desbloquea al jugar los 4 juegos.') : esc(J.ayuda)) + '</p>' +
+        '<button class="jb' + (ab && !jug ? '' : ' dis') + '" data-j="' + id + '"' + (ab && !jug ? '' : ' disabled') + '>' + (jug ? (T.mejor(id) >= C.PUNTOS.juego ? '¡Obtuviste el puntaje máximo!' : 'Oportunidad usada') : lock ? 'Bloqueado' : 'Jugar (1 oportunidad)') + '</button></div></div>';
     });
     return h;
   }
@@ -361,14 +357,6 @@
     }
     box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', function () { if (d) { var a0 = d.a; d = null; suelta(Math.round(a0 / 180)); } });
     box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); suelta(Math.round(ang / 180) + 1); } });
-  }
-  function showQr() {
-    var c = T.cuenta; if (!c) return;
-    var o = overlay('<h2 style="text-align:center">Mi QR</h2><p style="text-align:center">Muéstralo en caja para el sello de compra. Si lo imprimes en una página de pasaporte, al escanearlo con la cámara de la app verás tus sellos en realidad aumentada.</p><div class="qrbox" id="qrbox" style="box-shadow:none;padding:0"></div><div class="row2"><button class="btn" id="qrDl">Descargar</button><button class="btn ghost" id="qrX">Cerrar</button></div>', true);
-    var box = $('#qrbox', o), cv = qrCanvas(BASE + '?p=' + c.id, 520); box.appendChild(cv);
-    box.insertAdjacentHTML('beforeend', '<b>' + esc(c.nombre) + '</b><span class="nro">' + esc(c.id) + '</span>');
-    $('#qrX', o).onclick = closeOv;
-    $('#qrDl', o).onclick = function () { var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'pasaporte-' + c.id + '.png'; a.click(); };
   }
   function confirmOut() {
     var o = overlay('<h2>Cerrar sesión</h2><p>Se borrará la cuenta de este teléfono. Podrás volver a entrar con tu correo y tu número de teléfono.</p><div class="row2"><button class="btn ghost" style="color:#0A1A3A;background:#E8EFFF" id="no">Cancelar</button><button class="btn" id="si">Cerrar sesión</button></div>', true);
