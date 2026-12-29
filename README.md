@@ -74,6 +74,7 @@ Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hor
 - La segunda tanda también ofrece "Agregar al calendario" (archivo .ics).
 - Inicio y Ranking tienen un botón para crear una imagen para historias (1080x1920, con márgenes seguros de 100 px arriba y 200 px abajo). Se arma en el celular de cada persona con su nombre, puntos, sellos por marca y puestos del ranking; no se guarda nada en el servidor.
 - En Marcas, la tarjeta "Compra y suma" explica el paso opcional de la compra en 3 pasos (monto en `MONTO_COMPRA` de `js/config.js`).
+- Cada tarjeta de marca en Marcas gira al tocarla y muestra el video de la marca en bucle y sin sonido (`img/marcas/video-{marca}.mp4`, con su cuadro inicial `.jpg`). El video se descarga solo la primera vez que se gira.
 
 ## Errores y segunda tanda en la hoja
 - La hoja Errores se crea sola y guarda los fallos del servidor y los que reporta la app (errores de JavaScript, operaciones descartadas).

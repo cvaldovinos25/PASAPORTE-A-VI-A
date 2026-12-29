@@ -255,22 +255,32 @@
   }
   function renderMar() {
     var root = $('#v-mar'); if (!T.cuenta) { root.innerHTML = ''; return; }
-    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello. Juega para ganarlo.</p>' +
+    var h = '<h1 class="t">Marcas</h1><p class="sub">Cada marca entrega 1 sello. Juega para ganarlo. Toca una tarjeta para ver su video y de nuevo para volver.</p>' +
       '<div class="buy"><div class="bh"><div><b>Compra y suma</b><small>Opcional</small></div><em>+' + pts(C.PUNTOS.compra) + '<i>pts</i></em></div><ol class="bs"><li><span class="n">1</span><b>Compra</b><small>sobre ' + C.MONTO_COMPRA + '</small></li><li><span class="n">2</span><b>Guarda</b><small>tu boleta</small></li><li><span class="n">3</span><b>Ingresa</b><small>el folio</small></li></ol></div>';
     C.MARCAS.forEach(function (m) {
       var n = T.hechas(m.id), ok = T.completa(m.id), dd = '';
       ['juego', 'compra'].forEach(function (t) { dd += '<i class="' + (T.has(m.id, t) ? 'on' : '') + '"></i>'; });
       var fecha = ok ? fmt(Math.max.apply(null, ['juego'].map(function (t) { return T.sellos[m.id + '-' + t]; }))) : '';
       var dor = ok && T.dorado(m.id), tinta = dor ? '#A86A0C' : ({ ogx: '#0A6676', cluny: '#0A4FC0', mossy: '#6A4CB8', cacao: '#7A4B3C' })[m.id];
-      h += '<div class="mk' + (dor ? ' dor' : '') + '" data-m="' + m.id + '" style="--mc:' + m.color + '"><div class="mh"><div><img class="lg" src="img/marcas/' + m.id + '.png" alt="' + m.nombre + '"><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + cu(T.puntos(m.id), 'm-' + m.id) + ' pts</div></div>' +
+      h += '<div class="mkw" data-m="' + m.id + '"><div class="mkr"><div class="mk' + (dor ? ' dor' : '') + '" data-m="' + m.id + '" style="--mc:' + m.color + '"><div class="mh"><div><img class="lg" src="img/marcas/' + m.id + '.png" alt="' + m.nombre + '"><p>' + m.tag + ' · desde ' + m.desde + '</p></div><div class="cnt">' + cu(T.puntos(m.id), 'm-' + m.id) + ' pts</div></div>' +
         '<div class="mst"><div class="disc' + (ok ? '' : ' vac') + '"><img alt="" src="' + ST.tinted(m.id, ok ? fecha : '', ok ? tinta : '#FFFFFF') + '"></div><b>' + (ok ? (dor ? 'Sello dorado' : 'Sello conseguido') : 'Sello pendiente') + '</b><span>' + (ok ? (dor ? 'Juego y compra registrados' : 'Con tu compra suma 1.000 puntos y lo vuelves dorado') : 'Juega ' + esc(C.JUEGOS[m.id].nombre) + ' para ganar el sello') + '</span><div class="dots">' + dd + '</div></div><ul class="acts">';
       ['juego', 'compra'].forEach(function (t) {
         var d = T.has(m.id, t), a = m.acts[t];
         h += '<li><button class="act' + (d ? ' done' : '') + '" data-m="' + m.id + '" data-a="' + t + '"><span class="chk">' + (d ? IC.check : '') + '</span><span class="tx"><b>' + esc(a.titulo) + '</b><small>' + TIPO_TXT[t] + (d && T.estado(m.id, t) && t !== 'juego' ? ' · ' + ESTADO_TXT[T.estado(m.id, t)] : '') + '</small></span><span class="go">' + IC.go + '</span></button></li>';
       });
-      h += '</ul></div>';
+      h += '</ul></div><div class="mkb" aria-hidden="true"><video muted loop playsinline preload="none" poster="img/marcas/video-' + m.id + '.jpg" data-src="img/marcas/video-' + m.id + '.mp4" tabindex="-1"></video></div></div></div>';
     });
     root.innerHTML = h;
+    [].forEach.call(root.querySelectorAll('.mkw'), function (w) {
+      var v = w.querySelector('video');
+      function gira(on) {
+        w.classList.toggle('on', on);
+        if (on) { if (!v.src) v.src = v.dataset.src; v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else setTimeout(function () { if (!w.classList.contains('on')) v.pause(); }, 700);
+      }
+      w.querySelector('.mh').onclick = w.querySelector('.mst').onclick = function () { gira(true); };
+      w.querySelector('.mkb').onclick = function () { gira(false); };
+    });
     [].forEach.call(root.querySelectorAll('.act'), function (b) { b.onclick = function () { actSheet(b.dataset.m, b.dataset.a); }; });
     animNums(root);
   }

@@ -743,3 +743,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .bp .who .av i svg{width:12px;height:12px}
 .fpv{width:104px;height:104px;margin:6px auto 12px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--sb),0 10px 22px rgba(10,100,200,.3)}
 .fpv img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* tarjetas de marca: giran para mostrar su video */
+.mkw{perspective:1400px;margin:0 0 14px}
+.mkr{position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.2,.45,1)}
+.mkw.on .mkr{transform:rotateY(180deg)}
+.mkw .mk{margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mkw .mh,.mkw .mst{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mkb{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:#0A2A5E;transform:rotateY(180deg) translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer;box-shadow:0 14px 30px rgba(10,100,200,.25);-webkit-mask-image:-webkit-radial-gradient(#fff,#000)}
+.mkb video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mkr{transition-duration:.01s}}
