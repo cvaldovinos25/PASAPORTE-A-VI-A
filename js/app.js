@@ -68,6 +68,29 @@
   function genId() { var al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = 'SB-27-', a = new Uint8Array(5); (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < 5; i++) s += al[a[i] % al.length]; return s; }
   function premios() { var c = T.counts(); return C.PREMIOS.map(function (p) { return { p: p, ok: p.ok(c), prog: p.prog(c) }; }); }
   function overlay(html, center) { closeOv(true); var o = document.createElement('div'); o.className = 'ov' + (center ? ' center' : ''); o.innerHTML = '<div class="sheet">' + html + '</div>'; $('#ovHost').appendChild(o); return o; }
+  /* ---------- foto de perfil (solo en este teléfono) ---------- */
+  var FOTO_K = 'pv_foto';
+  function foto() { try { return localStorage.getItem(FOTO_K) || ''; } catch (e) { return ''; } }
+  function guardaFoto(file, ok, mal) {
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h), cv = document.createElement('canvas');
+      cv.width = cv.height = 256; cv.getContext('2d').drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 256, 256); URL.revokeObjectURL(u);
+      try { localStorage.setItem(FOTO_K, cv.toDataURL('image/jpeg', .85)); ok(); } catch (e) { mal(); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); mal(); };
+    img.src = u;
+  }
+  function menuFoto() {
+    var tiene = !!foto();
+    var o = overlay('<h2 style="text-align:center">Foto de perfil</h2><div class="fpv"><img src="' + (foto() || 'img/salcotin-cara.jpg') + '" alt=""></div><p style="text-align:center">Aparece en tu pasaporte y se queda solo en este teléfono.</p><div id="fe"></div><label class="btn w" style="display:flex;justify-content:center;cursor:pointer">Elegir o tomar foto<input type="file" accept="image/*" id="fFoto" hidden></label>' + (tiene ? '<button class="btn ghost w" id="fQuita" style="margin-top:10px;color:#0A1A3A;background:#E8EFFF">Usar a Salcotín</button>' : '') + '<button class="btn ghost w" id="fNo" style="margin-top:10px;color:#0A1A3A;background:#E8EFFF">Cerrar</button>', true);
+    $('#fNo', o).onclick = closeOv;
+    if (tiene) $('#fQuita', o).onclick = function () { try { localStorage.removeItem(FOTO_K); } catch (e) {} closeOv(); renderIni(); };
+    $('#fFoto', o).onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      guardaFoto(f, function () { closeOv(); renderIni(); }, function () { $('#fe', o).innerHTML = '<div class="errmsg">No pudimos usar esa foto. Prueba con otra.</div>'; });
+    };
+  }
   function closeOv(ya) {
     var host = $('#ovHost'), nodos = [].slice.call(host.children);
     if (ya === true || !nodos.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { host.innerHTML = ''; return; }
@@ -194,7 +217,7 @@
     var rkp = RK && RK.general && RK.general.pos ? '#' + RK.general.pos : 'Sin dato', falta = Math.max(0, 4 - c3.sellos), qrs = '';
     try { qrs = qrCanvas(BASE + '?p=' + c.id, 240).toDataURL('image/png'); } catch (e) {}
     var h = '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Dar vuelta el pasaporte"><div class="fl" id="fl"><div class="ff"><div class="bp"><div class="bt"><div class="r1"><span>Pasaporte a Viña</span><span class="code">' + esc(c.id) + '</span></div>' +
-      '<div class="who"><img src="img/salcotin-cara.jpg" alt="" width="54" height="54"><div><small>Pasaporte de</small><h2>' + esc(c.nombre) + '</h2></div></div><div class="route">';
+      '<div class="who"><button class="av" id="bFoto" aria-label="Cambiar foto de perfil"><img src="' + (foto() || 'img/salcotin-cara.jpg') + '" alt="" width="54" height="54"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.2"/></svg></i></button><div><small>Pasaporte de</small><h2>' + esc(c.nombre) + '</h2></div></div><div class="route">';
     C.MARCAS.forEach(function (m, n) {
       var ok = T.completa(m.id);
       h += '<i class="' + (ok ? '' : 'no') + '" data-m="' + m.id + '" style="left:' + (n * 20.5) + '%"><img src="img/marcas/' + m.id + '.png" alt="' + esc(m.nombre) + '">' + (ok ? '<em>✓</em>' : '') + '</i>';
@@ -225,6 +248,7 @@
     $('#bOut').onclick = confirmOut;
     $('#bAvs').onclick = function () { cambiarAvisos(!T.cuenta.avisos); };
     $('#bShare').onclick = function () { compartir('sellos'); };
+    $('#bFoto').onclick = function (e) { e.stopPropagation(); menuFoto(); };
     initFlip();
     animNums(root);
     var net = $('#net'); if (net) net.textContent = T.cola.length ? 'Pendiente de sincronizar: ' + T.cola.length : 'Sincronizado';
@@ -347,7 +371,7 @@
     if (!introFlip) { introFlip = true; FLANG = ang = 180; box.classList.add('atras'); pon(180, false); var voltea = function () { setTimeout(function () { var b2 = $('#flip'), f2 = $('#fl'); if (!b2 || !f2 || FLANG !== 180) return; FLANG = 0; b2.classList.remove('atras'); f2.style.transition = ''; f2.style.transform = 'rotateY(0deg)'; }, 1000); }; if (document.getElementById('splash')) document.addEventListener('pvsplash', function () { setTimeout(voltea, 350); }, { once: true }); else voltea(); }
     else pon(ang, false);
     function suelta(k) { ang = k * 180; FLANG = ang; box.classList.toggle('atras', Math.abs(k) % 2 === 1); pon(ang, true); }
-    box.addEventListener('pointerdown', function (e) { ang = FLANG; d = { x: e.clientX, a: ang, m: false, t: Date.now(), id: e.pointerId }; pon(ang, false); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+    box.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('#bFoto')) return; ang = FLANG; d = { x: e.clientX, a: ang, m: false, t: Date.now(), id: e.pointerId }; pon(ang, false); try { box.setPointerCapture(e.pointerId); } catch (x) {} });
     box.addEventListener('pointermove', function (e) { if (!d) return; var dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.m = true; if (d.m) pon(d.a + dx * .75, false); });
     function fin(e) {
       if (!d) return; var dx = e.clientX - d.x, dt = Math.max(1, Date.now() - d.t), v = dx / dt, base = d.a / 180, k;
@@ -361,7 +385,7 @@
   function confirmOut() {
     var o = overlay('<h2>Cerrar sesión</h2><p>Se borrará la cuenta de este teléfono. Podrás volver a entrar con tu correo y tu número de teléfono.</p><div class="row2"><button class="btn ghost" style="color:#0A1A3A;background:#E8EFFF" id="no">Cancelar</button><button class="btn" id="si">Cerrar sesión</button></div>', true);
     $('#no', o).onclick = closeOv;
-    $('#si', o).onclick = function () { closeOv(); SC.stop(); T.logout(); tab('pas'); render(); showReg(); };
+    $('#si', o).onclick = function () { closeOv(); try { localStorage.removeItem(FOTO_K); } catch (e) {} SC.stop(); T.logout(); tab('pas'); render(); showReg(); };
   }
 
   /* ---------- registro / ingreso ---------- */
