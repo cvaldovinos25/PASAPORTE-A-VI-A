@@ -15,6 +15,8 @@ var HOJAS = {
 };
 /* direccion publica de la app (la que va en los correos de aviso) */
 var URL_APP = 'https://cvaldovinos25.github.io/PASAPORTE-A-VI-A/';
+/* direccion de la aplicacion web (Implementar > Administrar implementaciones); se usa en el enlace de baja de los correos */
+var URL_EXEC = 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec';
 var MARCAS = ['ogx', 'cluny', 'mossy', 'cacao'];
 /* segunda tanda: un juego nuevo por marca (id = marca + '2'), 1 sola oportunidad, se abre T2_DIAS despues de jugar los 4 de la primera */
 var MARCAS2 = ['ogx2', 'cluny2', 'mossy2', 'cacao2'];
@@ -97,8 +99,25 @@ function rankingDe_(r, id) {
   return out;
 }
 
+/* enlace de baja: firma por cuenta con una clave propia del script (nadie puede dar de baja a otra persona adivinando el id) */
+function tokenBaja_(id) {
+  var pr = PropertiesService.getScriptProperties(), k = pr.getProperty('baja_clave');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); pr.setProperty('baja_clave', k); }
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(String(id), k)).slice(0, 22);
+}
+function urlBaja_(id) { return URL_EXEC + '?accion=baja&id=' + encodeURIComponent(id) + '&t=' + tokenBaja_(id); }
+function paginaBaja_(ok) {
+  var t = ok ? 'Listo, ya no recibirás avisos' : 'No pudimos darte de baja', m = ok ? 'Apagamos los avisos por correo de tu pasaporte. Si cambias de opinión, puedes volver a activarlos en Tus datos, dentro de la app.' : 'El enlace no es válido. Entra a tu pasaporte y apaga los avisos en Tus datos.';
+  return HtmlService.createHtmlOutput('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#EAF3FC;font-family:Poppins,Arial,sans-serif"><div style="max-width:420px;margin:40px auto;padding:0 14px"><div style="background:#fff;border:1px solid #DCE8F6;border-radius:28px;padding:28px 24px;text-align:center"><img src="' + URL_APP + 'img/logo-salcobrand.png" width="52" height="52" alt="Salcobrand" style="border-radius:50%"><h2 style="margin:16px 0 8px;font-size:22px;color:#0A2A5E">' + t + '</h2><p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#586988">' + m + '</p><a href="' + URL_APP + '" target="_top" style="display:inline-block;background:#0A78C8;color:#fff;text-decoration:none;padding:13px 30px;border-radius:99px;font-weight:700;font-size:15px">Ir a mi pasaporte</a></div></div></body></html>').setTitle('Pasaporte a Viña').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
 function doGet(e) {
   var a = e.parameter.accion;
+  if (a === 'baja') {
+    var bid = String(e.parameter.id || '').toUpperCase(), bp = buscar_(hoja_('Personas'), 0, bid);
+    if (!bp || String(e.parameter.t || '') !== tokenBaja_(bid)) return paginaBaja_(false);
+    asegurarColumnas_(); hoja_('Personas').getRange(bp.fila, 8).setValue('no'); ev_(bid, 'avisos_no', 'correo');
+    return paginaBaja_(true);
+  }
   if (a === 'ranking') {
     var rid = String(e.parameter.id || '').toUpperCase();
     if (!buscar_(hoja_('Personas'), 0, rid)) return salida_({ ok: false, error: 'no_existe' });
@@ -440,7 +459,7 @@ function preparar() {
 /* ---------- avisos por correo (solo a quien los activó) ---------- */
 var NOMBRES = { ogx: 'OGX', cluny: 'Cluny', mossy: 'Mossy', cacao: 'Cocoa Butter' };
 var DIA_MS = 86400000;
-function plantilla_(titulo, parrafos, boton, stats) {
+function plantilla_(titulo, parrafos, boton, stats, baja) {
   var AZ = '#0A78C8', NV = '#0A2A5E', MU = '#586988', F = 'Poppins,Arial,Helvetica,sans-serif';
   var n = (stats || []).length, ancho = n ? Math.floor(100 / n) : 100;
   var chips = (stats || []).map(function (c) { return '<td align="center" width="' + ancho + '%" style="padding:0 4px"><div style="background:#F1F7FD;border:1px solid #DCE8F6;border-radius:16px;padding:12px 6px"><div style="font-size:24px;font-weight:700;color:' + AZ + ';line-height:1.1">' + c[0] + '</div><div style="font-size:12px;color:' + MU + ';margin-top:3px">' + c[1] + '</div></div></td>'; });
@@ -458,12 +477,14 @@ function plantilla_(titulo, parrafos, boton, stats) {
     '<div style="border-top:2px dashed #DCE8F6;margin:18px 18px 0"></div>' +
     '<div style="padding:16px 24px 22px;text-align:center"><div style="font-size:14px;font-weight:700;color:' + NV + '">Pide tu pasaporte en cualquier Salcobrand</div>' +
     '<div style="font-size:12px;color:' + MU + ';margin-top:4px">Juega y concursa por 2 entradas al Festival de Viña 2027</div></div></div>' +
-    '<div style="text-align:center;font-size:11px;color:#8A97B1;padding:14px 10px 0">Puedes apagar estos avisos en Tus datos, dentro de tu pasaporte.</div></div></div>';
+    (baja ? '<div style="text-align:center;padding:18px 10px 0"><a href="' + baja + '" style="display:inline-block;border:1px solid #B9D3EE;background:#FFFFFF;color:' + MU + ';text-decoration:none;padding:9px 22px;border-radius:99px;font-weight:700;font-size:13px">Dejar de recibir avisos</a></div>' : '') +
+    '<div style="text-align:center;font-size:11px;color:#8A97B1;padding:12px 10px 0">También puedes apagarlos en Tus datos, dentro de tu pasaporte.</div></div></div>';
 }
 function miles_(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 function enviar_(p, tipo, asunto, titulo, parrafos, boton, stats) {
-  var texto = titulo + '\n\n' + parrafos.join('\n\n').replace(/<[^>]+>/g, '') + '\n\n' + URL_APP + '\n\nPide tu pasaporte en cualquier Salcobrand.\n\nPuedes apagar estos avisos en Tus datos, dentro de tu pasaporte.';
-  MailApp.sendEmail({ to: p.correo, subject: asunto, body: texto, htmlBody: plantilla_(titulo, parrafos, boton, stats), name: 'Pasaporte a Viña' });
+  var baja = urlBaja_(p.id);
+  var texto = titulo + '\n\n' + parrafos.join('\n\n').replace(/<[^>]+>/g, '') + '\n\n' + URL_APP + '\n\nPide tu pasaporte en cualquier Salcobrand.\n\nDejar de recibir avisos: ' + baja;
+  MailApp.sendEmail({ to: p.correo, subject: asunto, body: texto, htmlBody: plantilla_(titulo, parrafos, boton, stats, baja), name: 'Pasaporte a Viña' });
   hoja_('Avisos').appendRow([new Date(), p.id, tipo, 'enviado']);
 }
 /** Se ejecuta sola una vez al día (ver instalarAvisos). Envía solo a quien activó los recordatorios, y solo dos avisos: segunda tanda abierta y últimos días. */
@@ -526,6 +547,6 @@ function probarAviso() {
   var nombre = f ? String(f[2]).split(' ')[0] : 'amiga', d = datos_(), u = f ? d.lista.filter(function (x) { return x.id === f[0]; })[0] : null, pos = 0;
   d.general.forEach(function (x, i) { if (f && x.id === f[0]) pos = i + 1; });
   var stats = u ? [[u.sellos + '/4', 'sellos'], [miles_(u.total), 'puntos'], [pos ? '#' + pos : '-', 'ranking']] : [['4', 'juegos nuevos'], ['+600', 'pts c/u']];
-  MailApp.sendEmail({ to: yo, subject: 'Prueba: ' + nombre + ', ¡ya puedes seguir jugando!', body: 'Prueba de aviso.\n' + URL_APP, htmlBody: plantilla_('Ya puedes jugar los 4 juegos nuevos', ['Hola ' + nombre + ', pasaron 7 días desde que completaste tus 4 sellos y hoy se abre tu segunda tanda. Son 4 juegos más difíciles, con una sola partida en cada uno.'], 'Jugar ahora', stats), name: 'Pasaporte a Viña' });
+  MailApp.sendEmail({ to: yo, subject: 'Prueba: ' + nombre + ', ¡ya puedes seguir jugando!', body: 'Prueba de aviso.\n' + URL_APP, htmlBody: plantilla_('Ya puedes jugar los 4 juegos nuevos', ['Hola ' + nombre + ', pasaron 7 días desde que completaste tus 4 sellos y hoy se abre tu segunda tanda. Son 4 juegos más difíciles, con una sola partida en cada uno.'], 'Jugar ahora', stats, f ? urlBaja_(f[0]) : ''), name: 'Pasaporte a Viña' });
 }
 

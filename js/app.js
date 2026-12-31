@@ -246,16 +246,17 @@
     pr.forEach(function (x) {
       var n = x.p.total, on = Math.round(x.prog * n), d = '';
       for (var i = 0; i < n; i++) d += '<i class="' + (i < on ? 'on' : '') + '"></i>';
-      h += '<div class="pr' + (x.ok ? ' ok' : '') + '"><div class="t"><span>' + x.p.titulo + '</span>' + (x.ok ? '<em>DESBLOQUEADO</em>' : '<span class="p">' + Math.round(x.prog * 100) + '%</span>') + '</div><div class="r">' + x.p.regla + '</div><div class="dots">' + d + '</div>' + (x.p.id === 'dcto' && x.ok ? '<div class="dc">Válido en: ' + C.MARCAS.filter(function (m) { return T.completa(m.id); }).map(function (m) { return m.nombre; }).join(', ') + '</div>' : '') + '</div>';
+      h += '<div class="pr' + (x.ok ? ' ok' : '') + '"><div class="t"><span>' + x.p.titulo + '</span>' + (x.ok ? '<em>' + (x.p.estado || 'DESBLOQUEADO') + '</em>' : '<span class="p">' + Math.round(x.prog * 100) + '%</span>') + '</div><div class="r">' + x.p.regla + '</div><div class="dots">' + d + '</div>' + (x.p.ir && x.ok ? '<button class="dc" data-ir="rk">' + x.p.ir + '</button>' : '') + (x.p.canje && x.ok ? '<div class="dc">' + x.p.canje + '</div>' : '') + (x.p.id === 'dcto' && x.ok ? '<div class="dc">Válido en: ' + C.MARCAS.filter(function (m) { return T.completa(m.id); }).map(function (m) { return m.nombre; }).join(', ') + '</div>' : '') + '</div>';
     });
     h += '</div>';
     h += '<div class="card how"><h2 class="hi"><span class="hic">' + IC.ruta + '</span>Cómo conseguir un sello</h2><ol><li><b>Juega</b> el juego virtual de la marca (2 intentos, cuenta tu mejor partida): ganas el sello y hasta 600 puntos.</li><li><b>Compra</b> sobre ' + C.MONTO_COMPRA + ' en la marca (opcional): da 1.000 puntos, el mayor puntaje, y vuelve dorado tu sello.</li></ol><p class="aviso">' + esc(C.AVISO) + '</p></div>';
     h += '<div class="card faq"><h2 class="hi"><span class="hic">' + IC.ayuda + '</span>Ayuda · Preguntas frecuentes</h2>' + C.FAQ.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div>';
-    h += '<div class="card bases"><h2 class="hi"><span class="hic">' + IC.bases + '</span>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small></div>';
+    h += '<div class="card bases"><h2 class="hi"><span class="hic">' + IC.bases + '</span>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small>' + pol() + '</div>';
     if (API.activo()) h += '<div class="net" id="net"></div>';
     h += '</div>';
     root.innerHTML = h;
     $('#bOut').onclick = confirmOut;
+    [].forEach.call(root.querySelectorAll('[data-ir]'), function (b) { b.onclick = function () { var t = $('.tabs button[data-t="' + b.getAttribute('data-ir') + '"]'); if (t) t.click(); }; });
     $('#bAvs').onclick = function () { cambiarAvisos(!T.cuenta.avisos); };
     $('#bShare').onclick = function () { compartir('sellos'); };
     $('#bFoto').onclick = function (e) { e.stopPropagation(); menuFoto(); };
@@ -428,6 +429,7 @@
     $('#si', o).onclick = function () { closeOv(); try { localStorage.removeItem(FOTO_K); } catch (e) {} SC.stop(); T.logout(); tab('pas'); render(); showReg(); };
   }
 
+  function pol() { return '<details class="pol"><summary>Política de privacidad</summary><ul>' + C.PRIVACIDAD.map(function (b) { return '<li>' + esc(b).replace('##CONTACTO##', esc(C.CONTACTO_DATOS)) + '</li>'; }).join('') + '</ul></details>'; }
   /* ---------- registro / ingreso ---------- */
   function showReg(mode) {
     mode = mode || 'reg';
@@ -436,8 +438,8 @@
     if (mode === 'reg') {
       h = '<h2>Crea tu pasaporte</h2><p>Regístrate una vez. Tu cuenta queda guardada en este teléfono y tus sellos, puntos y juegos siempre aparecen aquí. Si cambias de teléfono o navegador, entra con tu correo y teléfono.</p>' + demo + (enApp() ? '<div class="demo" style="background:#FFF1E0;color:#8A4B00">Estás en un navegador dentro de otra app. Para que tu cuenta no se pierda, abre este enlace en Chrome o Safari.</div>' : '') + '<div id="em"></div>' +
         fld('nombre', 'Nombre completo', 'text', 'Ej: María Fernanda Soto', 'name') + fld('correo', 'Correo', 'email', 'tucorreo@ejemplo.cl', 'email') + fld('tel', 'Número de teléfono', 'tel', '+56 9 1234 5678', 'tel') +
-        '<label class="cons"><input type="checkbox" id="cons"><span>Acepto que Salcobrand use mis datos para administrar mi pasaporte, los sorteos y las bases de la campaña.</span></label>' +
-        '<label class="cons"><input type="checkbox" id="avs"><span>Quiero recibir recordatorios por correo (opcional)</span></label>' +
+        '<label class="cons"><input type="checkbox" id="cons"><span>Acepto el uso de mis datos para administrar mi pasaporte y el concurso, según las bases y la política de privacidad.</span></label>' + pol() +
+        '<label class="cons"><input type="checkbox" id="avs"><span>Quiero recibir avisos por correo cuando se abra la segunda tanda y cuando el concurso esté por terminar (opcional)</span></label>' +
         '<button class="btn w" id="go">Crear mi pasaporte</button><div class="alt">¿Ya tienes cuenta? <button id="sw">Entrar</button></div>';
     } else {
       h = '<h2>Entrar a mi pasaporte</h2><p>Usa el mismo correo y número de teléfono con los que te registraste.</p>' + demo + '<div id="em"></div>' +
@@ -551,7 +553,7 @@
     var ok = T.completa(mid), n = T.hechas(mid), nuevo = premios().filter(function (x, i) { return x.ok && !antes[i]; }), h;
     if (t === 'compra') {
       h = '<div class="ico">' + ST.svg(mid, 84, ok ? 'on' : 'vacio', ok ? fmt(Date.now()) : '') + '</div><h2 style="text-align:center">¡Compra registrada!</h2><p style="text-align:center">Sumaste ' + pts(C.PUNTOS.compra) + ' puntos en <b style="color:' + m.color + '">' + m.nombre + '</b>. Quedó en validación: la revisamos antes de entregar premios.</p>' + (ok ? '' : '<div class="demo" style="text-align:center">Para el sello de ' + esc(m.nombre) + ' te falta jugar y subir tu historia.</div>');
-      nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>Desbloqueaste: ' + x.p.titulo + '</b></div>'; });
+      nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>' + (x.p.estado ? 'Estás concursando: ' : 'Desbloqueaste: ') + x.p.titulo + '</b></div>'; });
       h += '<button class="btn w" id="bOk">Seguir</button>';
       var oc = overlay(h, true); $('#bOk', oc).onclick = function () { closeOv(); tab('mar'); }; return;
     }
@@ -563,7 +565,7 @@
       var dd = ''; for (var i = 0; i < 2; i++) dd += '<i class="' + (i < n ? 'on' : '') + '"></i>';
       h = '<div class="ico">' + ST.svg(mid, 84, 'vacio', '') + '</div><h2 style="text-align:center">¡Actividad lista!</h2><p style="text-align:center"><b style="color:' + m.color + '">' + m.nombre + '</b> · ' + esc(m.acts[t].titulo) + '<br>Llevas ' + n + ' de 2 para el sello de ' + m.nombre + '.</p><div class="dots" style="justify-content:center;margin:0 0 14px">' + dd + '</div>';
     }
-    nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>Desbloqueaste: ' + x.p.titulo + '</b></div>'; });
+    nuevo.forEach(function (x) { h += '<div class="demo" style="background:#FFF6E0;color:#7A5A00;text-align:center"><b>' + (x.p.estado ? 'Estás concursando: ' : 'Desbloqueaste: ') + x.p.titulo + '</b></div>'; });
     h += '<button class="btn w" id="bOk">' + (ok ? (scan ? 'Ver el sello' : 'Ver mi pasaporte') : 'Seguir') + '</button>';
     var o = overlay(h, true); $('#bOk', o).onclick = function () { closeOv(); if (scan && window.PV_MIND && PV_MIND.activo()) { PV_MIND.refresh(); return; } tab(ok ? 'pas' : 'mar'); };
     if (ok) setTimeout(function () { var sh = $('.sheet', o); if (sh) { sh.classList.add('shake'); setTimeout(function () { sh.classList.remove('shake'); }, 400); } }, 380);

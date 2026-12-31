@@ -1,6 +1,6 @@
 /* Configuración del Pasaporte a Viña. Edita solo este archivo. */
 window.PV = {
-  VERSION: '70',
+  VERSION: '71',
   /* URL del Apps Script (Implementar > Aplicación web > URL que termina en /exec).
      Vacía = modo local: todo queda solo en el teléfono (sirve para probar). */
   URL: 'https://script.google.com/macros/s/AKfycbz6xLSXl7pXLmIdIuPXUO_3akw0IhMSyGquKmo260sunMyNDbSiJUekuUB-Uq3Inu8N/exec',
@@ -93,7 +93,9 @@ window.PV = {
     ['¿Qué es la segunda tanda?', 'Una semana después de haber jugado los 4 juegos (hayas usado o no tus 2 intentos), se desbloquean 4 juegos nuevos, uno por marca, más difíciles y con una sola oportunidad cada uno. Suman hasta 600 puntos más por marca. Mientras esperas los verás bloqueados con una cuenta regresiva.'],
     ['Cambié de teléfono o cerré sesión', 'Toca Entrar e ingresa tu número de pasaporte (aparece en Inicio, por ejemplo SB-27-XXXXX). Tus sellos se recuperan desde el servidor.'],
     ['¿Funciona sin internet?', 'Los juegos funcionan sin internet y tus puntajes se envían cuando vuelva la señal. Para registrar una compra necesitas conexión, porque se valida en el momento.'],
-    ['¿Qué premios hay?', 'Con los 4 sellos quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Antes de premiar se validan las compras de los ganadores.'],
+    ['¿Qué premios hay?', 'Premio principal: 2 entradas al Festival de Viña 2027 para 1 ganador, quien tenga el mayor puntaje total con sus compras validadas. Tiene 7 días desde el aviso para reclamarlo. Además, con los 4 sellos puedes canjear 1 premio de las marcas en el stand de Salcobrand en el Festival, hasta agotar stock, ganes o no las entradas.'],
+    ['¿Para qué piden el folio?', 'Solo para validar tu compra. Salcobrand puede revisarlo antes de entregar premios.'],
+    ['¿Qué pasa con mis datos?', 'Se usan solo para el concurso. Mira la política de privacidad al final de Inicio. Puedes pedir acceso o eliminación cuando quieras.'],
     ['¿Qué pasa si mi compra es rechazada?', 'Deja de sumar sus 1.000 puntos y tu sello deja de ser dorado. Si crees que fue un error, acércate a una tienda Salcobrand con tu boleta.']
   ],
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
@@ -104,11 +106,26 @@ window.PV = {
     'La compra sobre $5.000 en una marca no es obligatoria: es la actividad que más puntos da (1.000) y vuelve dorado el sello de esa marca. Se cuenta una boleta por marca.',
     'El puntaje total suma juegos (hasta 600 por marca) y compras (1.000). Con 4 sellos quedas en la lista de finalistas, ordenada por puntaje.',
     'Los stickers y el pasaporte impreso son coleccionables: no dan puntos.',
-    '4 sellos: quedas entre los principales concursantes por 2 entradas al Festival de Viña 2027.',
+    'Premio principal: 2 entradas al Festival de Viña 2027 para 1 ganador, quien tenga el mayor puntaje total con sus compras validadas.',
+    'El ganador se publica en esta app y en las redes de Salcobrand, y se le contacta por correo o teléfono. Tiene 7 días desde el aviso para reclamar su premio.',
+    'Premio de las marcas: con 4 sellos puedes canjear 1 premio de las marcas en el stand de Salcobrand en el Festival de Viña, hasta agotar stock. Es personal, intransferible y uno por persona. Se canjea mostrando tu pasaporte en la app.',
+    'El folio de la boleta se usa solo para validar tu compra y Salcobrand puede revisarlo.',
     'Antes de entregar premios se validan las compras (folio de boleta). Una actividad rechazada deja de sumar puntos. Sujeto a las bases legales completas.'
+  ],
+  /* Politica de privacidad (editable). CONTACTO_DATOS: donde se piden acceso, correccion o eliminacion de datos. */
+  CONTACTO_DATOS: 'en cualquier tienda Salcobrand',
+  PRIVACIDAD: [
+    'Responsable: Salcobrand.',
+    'Datos que guardamos: nombre, correo, teléfono, puntajes, folios de compra y tu actividad en la app. La foto de perfil queda solo en tu teléfono.',
+    'Los usamos para administrar tu pasaporte y el ranking, validar compras y premios, y contactar al ganador. Los avisos por correo solo llegan si los activas.',
+    'Tu nombre y puntaje pueden verse en el ranking.',
+    'Se guardan en servicios en la nube de Google (fuera de Chile), solo mientras dure el concurso y la entrega de premios. Luego se eliminan o anonimizan.',
+    'Puedes pedir acceso, corrección, eliminación u oposición al tratamiento de tus datos ##CONTACTO##.',
+    'Puedes apagar los avisos en Tus datos o desde el botón del correo.'
   ],
   /* Premios por sellos completos (editable). c.sellos = marcas completadas (0 a 4). */
   PREMIOS: [
-    { id: 'entradas', titulo: '2 entradas al Festival de Viña 2027', regla: '4 sellos: estás entre los principales concursantes', total: 4, ok: function (c) { return c.sellos >= 4; }, prog: function (c) { return Math.min(c.sellos, 4) / 4; } }
+    { id: 'entradas', titulo: '2 entradas al Festival de Viña 2027', regla: '4 sellos: estás entre los principales concursantes', estado: 'CONCURSANDO', ir: 'Revisa tu ranking', total: 4, ok: function (c) { return c.sellos >= 4; }, prog: function (c) { return Math.min(c.sellos, 4) / 4; } },
+    { id: 'stand', titulo: 'Premio de las marcas en el stand de Viña', regla: '4 sellos: canjéalo en el stand de Salcobrand en el Festival', canje: 'Muestra tu pasaporte en el stand', total: 4, ok: function (c) { return c.sellos >= 4; }, prog: function (c) { return Math.min(c.sellos, 4) / 4; } }
   ]
 };

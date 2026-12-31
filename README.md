@@ -5,7 +5,7 @@ App web estática (HTML, CSS y JS, sin compilar) para GitHub Pages. La cámara r
 ## Reglas actuales
 - Sello de marca = jugar el juego virtual de la marca (2 intentos, cuenta la mejor partida). Ya no hay historias en redes.
 - Puntos por marca: juego hasta 600, segunda tanda hasta 600 más y compra 1.000 (máximo 8.800 con la segunda tanda). La compra es opcional: da el mayor puntaje, vuelve dorado el sello y se registra con el folio de la boleta ("por validar" hasta que TI la confirme en la hoja Puntos).
-- Premio: 4 sellos = principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Se valida solo a los ganadores.
+- Premio: 4 sellos = principales concursantes por 2 entradas al Festival de Viña 2027, ordenados por puntaje. Se valida solo a los ganadores. Con los 4 sellos también se puede canjear un premio de las marcas en el stand de Salcobrand en Viña (la hoja Finalistas sirve para verificar).
 - Los stickers físicos son solo coleccionables (no dan puntos).
 
 ## Sticker virtual en el pasaporte

@@ -799,3 +799,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #v-rk{max-width:780px;margin:0 auto}
 }
 @media (min-width:1280px){#v-mar.on{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.pr button.dc{border:0;font-family:inherit;cursor:pointer;margin-right:6px}
+
+.pol{margin:0 0 14px;font-size:11.5px;color:#4C5A7C}.pol summary{cursor:pointer;font-weight:700;color:var(--sb);padding:4px 0}.pol ul{margin:6px 0 0;padding-left:18px;line-height:1.45}.pol li{margin-bottom:4px}
