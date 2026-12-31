@@ -803,3 +803,29 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .pr button.dc{border:0;font-family:inherit;cursor:pointer;margin-right:6px}
 
 .pol{margin:0 0 14px;font-size:11.5px;color:#4C5A7C}.pol summary{cursor:pointer;font-weight:700;color:var(--sb);padding:4px 0}.pol ul{margin:6px 0 0;padding-left:18px;line-height:1.45}.pol li{margin-bottom:4px}
+
+/* pantalla de cierre */
+body.fin>*:not(#fin){display:none!important}
+.finw{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px 14px}
+.finc{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:26px 22px 24px;text-align:center;box-shadow:0 14px 40px rgba(10,60,140,.12)}
+.finl{display:flex;align-items:center;gap:12px;margin-bottom:18px}.finl img{height:52px;width:auto;border-radius:50%}.finl img.fv{height:34px;border-radius:0}.finl i{flex:1;border-top:2.5px dotted #B9D3EE}
+.finc h1{margin:0 0 8px;font-size:23px;line-height:1.2;color:var(--ink)}.finc p{margin:0 0 22px;font-size:14.5px;line-height:1.5;color:#4C5A7C}
+.fino{border-top:2px dashed #DCE8F6;padding-top:20px}.fino h2{margin:0 0 12px;font-size:16px}
+.ests{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.est{background:none;padding:2px;line-height:0}.est svg{width:40px;height:40px;fill:#fff;stroke:#9AAECB;stroke-width:1.6;transition:transform .15s}.est.on svg{fill:var(--gold);stroke:#D9961B}.est:active svg{transform:scale(.88)}
+.finc textarea{width:100%;border:1.5px solid #D3E0F2;border-radius:16px;padding:11px 13px;font:inherit;font-size:14px;color:var(--ink);background:#F7FAFF;resize:none;margin-bottom:12px}
+.finc textarea:focus{outline:2px solid var(--sb);border-color:transparent}
+.finc .btn:disabled{opacity:.45}.fing{padding:6px 0 2px;font-size:16px;color:var(--ink)}
+.finc p{margin-bottom:12px}.finc p.finw2{font-weight:700;color:var(--ink);margin-bottom:12px}.finig{display:inline-block;margin-bottom:22px;border:1.5px solid #B9D3EE;background:#fff;color:#0A78C8;text-decoration:none;padding:10px 22px;border-radius:99px;font-weight:700;font-size:14px}
+
+/* animaciones del cierre */
+.finc{position:relative}
+.finc .finl,.finc h1,.finc>p,.finc .finig,.finc .fino{animation:finUp .6s cubic-bezier(.2,.9,.3,1) both}
+.finc .finl{animation-delay:.15s}.finc h1{animation-delay:.25s}.finc>p{animation-delay:.33s}.finc .finig{animation-delay:.41s}.finc .fino{animation-delay:.5s}
+.est.pop svg{animation:estPop .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:inherit}
+.est:hover svg{transform:scale(1.12)}
+.cf{position:absolute;left:50%;top:6px;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:3;animation:cfx 1.5s cubic-bezier(.15,.7,.4,1) both}
+@keyframes finUp{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes estPop{0%{transform:scale(.6) rotate(-25deg)}60%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes cfx{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.finc .finl,.finc h1,.finc>p,.finc .finig,.finc .fino,.est.pop svg,.cf{animation:none!important}}

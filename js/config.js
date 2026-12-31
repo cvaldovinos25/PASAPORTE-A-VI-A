@@ -13,6 +13,9 @@ window.PV = {
   FIN: '2027-02-19T23:59:59-03:00',
   /* segunda tanda: se abre esta cantidad de dias despues de haber jugado los 4 juegos de la primera tanda */
   T2_DIAS: 7,
+  /* la app deja de funcionar al terminar este dia (hora de Chile): solo queda la pantalla de cierre y la opinion */
+  APAGADO: '2027-02-28T23:59:59-03:00',
+  apagada: function () { return Date.now() > Date.parse(window.PV.APAGADO); },
   cerrado: function () { return Date.now() > Date.parse(window.PV.FIN); },
   /* REGLAS: el sello de cada marca se gana jugando su juego virtual (2 intentos, cuenta la mejor partida: hasta 600 puntos).
      La compra NO es necesaria: da el mayor puntaje (1.000) y vuelve dorado el sello. Los premios se entregan tras validar las compras. */

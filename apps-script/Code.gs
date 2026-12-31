@@ -11,7 +11,8 @@ var HOJAS = {
   Puntajes: ['fecha', 'id', 'marca', 'puntaje', 'origen'],
   Puntos: ['fecha', 'id', 'marca', 'tipo', 'puntos', 'estado', 'evidencia', 'origen'],
   Avisos: ['fecha', 'id', 'tipo', 'estado'],
-  Errores: ['fecha', 'id', 'origen', 'tipo', 'detalle']
+  Errores: ['fecha', 'id', 'origen', 'tipo', 'detalle'],
+  Opiniones: ['fecha', 'id', 'puntaje', 'comentario']
 };
 /* direccion publica de la app (la que va en los correos de aviso) */
 var URL_APP = 'https://cvaldovinos25.github.io/PASAPORTE-A-VI-A/';
@@ -26,6 +27,18 @@ var ACTS = ['juego', 'compra'];
 /* el concurso cierra al terminar el 19 de febrero (hora de Chile): despues no se aceptan sellos, puntajes ni compras */
 var FIN = new Date('2027-02-19T23:59:59-03:00');
 function cerrado_() { return new Date() > FIN; }
+/* la app deja de funcionar al terminar el 28 de febrero: no se entra a las cuentas ni se guarda nada (los datos se conservan). Solo se aceptan opiniones y la baja de avisos */
+var APAGADO = new Date('2027-02-28T23:59:59-03:00');
+function apagado_() { return new Date() > APAGADO; }
+/* opinion de cierre: puntaje de 1 a 5 y comentario opcional */
+function opinion_(d) {
+  var p = Math.round(Number(d.puntaje));
+  if (!(p >= 1 && p <= 5)) return { ok: false, error: 'datos_invalidos' };
+  var c = String(d.comentario || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 500);
+  if (/^[=+\-@]/.test(c)) c = "'" + c;
+  hoja_('Opiniones').appendRow([new Date(), String(d.id || '').slice(0, 20), p, c]);
+  return { ok: true };
+}
 
 function hoja_(n) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName(n);
@@ -118,6 +131,7 @@ function doGet(e) {
     asegurarColumnas_(); hoja_('Personas').getRange(bp.fila, 8).setValue('no'); ev_(bid, 'avisos_no', 'correo');
     return paginaBaja_(true);
   }
+  if (apagado_()) return salida_({ ok: false, error: 'concurso_finalizado' });
   if (a === 'ranking') {
     var rid = String(e.parameter.id || '').toUpperCase();
     if (!buscar_(hoja_('Personas'), 0, rid)) return salida_({ ok: false, error: 'no_existe' });
@@ -137,13 +151,15 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var d = JSON.parse(e.postData.contents), a = d.accion;
+    if (a === 'opinion') return salida_(opinion_(d));
+    if (a === 'error') { error_(d.id, 'app', d.tipo, d.detalle); return salida_({ ok: true }); }
+    if (apagado_()) return salida_({ ok: false, error: 'concurso_finalizado' });
     if (a === 'registrar') return salida_(registrar_(d));
     if (a === 'entrar') return salida_(entrar_(d));
     if (a === 'sello') return salida_(sello_(d));
     if (a === 'puntaje') return salida_(puntaje_(d));
     if (a === 'compra') return salida_(compra_(d));
     if (a === 'avisos') return salida_(avisosPref_(d));
-    if (a === 'error') { error_(d.id, 'app', d.tipo, d.detalle); return salida_({ ok: true }); }
     if (a === 'evento') { ev_(d.id, d.evento, d.detalle); return salida_({ ok: true }); }
     return salida_({ ok: false, error: 'accion_invalida' });
   } catch (err) {

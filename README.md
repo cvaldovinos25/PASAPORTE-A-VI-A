@@ -81,3 +81,6 @@ Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hor
 ## Errores y segunda tanda en la hoja
 - La hoja Errores se crea sola y guarda los fallos del servidor y los que reporta la app (errores de JavaScript, operaciones descartadas).
 - En Ranking juegos, la segunda tanda aparece en columnas propias (OGX 2, Cluny 2, Mossy 2, Cacao Butter 2). El Puntaje juegos y el Ranking general suman ambas tandas.
+
+## Cierre
+- La app deja de funcionar el 28 de febrero de 2027 a las 23:59 (hora de Chile, `APAGADO` en `js/config.js` y en `Code.gs`): solo muestra la pantalla de cierre, el aviso del ganador (Instagram de Salcobrand) y una opinión de 1 a 5 estrellas con comentario opcional, que llega a la hoja Opiniones. No se borra ningún dato.

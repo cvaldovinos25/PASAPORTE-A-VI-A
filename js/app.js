@@ -93,6 +93,7 @@
   }
   /* computador: recomienda usar el teléfono (la cámara escanea el pasaporte) */
   function avisoPC() {
+    if (apagada()) return;
     var pc = window.matchMedia && matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches;
     try { if (!pc || sessionStorage.getItem('pv_pc')) return; sessionStorage.setItem('pv_pc', '1'); } catch (e) { if (!pc) return; }
     var q = ''; try { q = qrCanvas(BASE, 260).toDataURL('image/png'); } catch (e) {}
@@ -689,7 +690,45 @@
   function render() { renderIni(); renderMar(); renderJue(); renderRk(); $('#tagPrueba').classList.toggle('hide', !T.prueba()); }
 
   /* ---------- inicio ---------- */
+  /* ---------- cierre: la app deja de funcionar y solo pide una opinion ---------- */
+  function apagada() { return C.apagada && C.apagada() && !T.prueba(); }
+  function confeti(host) {
+    var w = host.querySelector('.finc'), cs = ['#F2B84B', '#0A78C8', '#18B37E', '#F58A6B', '#4C8DFF'];
+    for (var i = 0; i < 30; i++) {
+      var s = document.createElement('i'), ang = -Math.random() * Math.PI, d = 90 + Math.random() * 150;
+      s.className = 'cf'; s.style.cssText = 'background:' + cs[i % cs.length] + ';--dx:' + Math.round(Math.cos(ang) * d) + 'px;--dy:' + Math.round(Math.sin(ang) * d + 90) + 'px;--r:' + Math.round(Math.random() * 540 - 270) + 'deg;animation-delay:' + Math.round(Math.random() * 120) + 'ms';
+      w.appendChild(s); (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1700); })(s);
+    }
+  }
+  function pantallaFin() {
+    document.body.classList.add('fin');
+    var ya = ''; try { ya = localStorage.getItem('pv_op') || ''; } catch (e) {}
+    var el = document.createElement('div'); el.id = 'fin'; el.className = 'finw';
+    var est = ''; for (var i = 1; i <= 5; i++) est += '<button class="est" data-n="' + i + '" aria-label="' + i + ' de 5">' + IC.estrella + '</button>';
+    el.innerHTML = '<div class="finc"><div class="finl"><img src="img/logo-salcobrand.png" alt="Salcobrand" width="360" height="344"><i></i><img class="fv" src="img/logo-vina27-azul.png" alt="Viña 2027" width="480" height="143"></div>' +
+      '<h1>Este concurso ha finalizado</h1><p>Muchas gracias por participar. Esperamos que hayas disfrutado de los juegos.</p>' +
+      '<p class="finw2">El ganador fue anunciado en las redes sociales de Salcobrand.</p><a class="finig" href="https://www.instagram.com/salcobrandcl/" target="_blank" rel="noopener">Ver Instagram de Salcobrand</a>' +
+      '<div class="fino" id="finO">' + (ya ? '<div class="fing"><b>¡Gracias por tu opinión!</b></div>' :
+      '<h2>¿Qué te pareció la app?</h2><div class="ests" id="ests" role="radiogroup" aria-label="Puntaje de 1 a 5">' + est + '</div>' +
+      '<textarea id="finT" maxlength="500" rows="3" placeholder="Cuéntanos más (opcional)" aria-label="Comentario"></textarea><div class="errmsg" id="finE" hidden></div>' +
+      '<button class="btn w" id="finB" disabled>Enviar</button>') + '</div></div>';
+    document.body.appendChild(el);
+    var sp = document.getElementById('splash'); if (sp) sp.style.display = 'none';
+    if (ya) return;
+    var pun = 0, b = $('#finB', el);
+    [].forEach.call(el.querySelectorAll('.est'), function (e) { e.onclick = function () { pun = +e.dataset.n; [].forEach.call(el.querySelectorAll('.est'), function (x) { var on = +x.dataset.n <= pun; x.classList.remove('pop'); x.style.animationDelay = (on ? (+x.dataset.n - 1) * 55 : 0) + 'ms'; x.classList.toggle('on', on); if (on) { void x.offsetWidth; x.classList.add('pop'); } }); b.disabled = false; }; });
+    b.onclick = function () {
+      if (!pun || b.disabled) return; b.disabled = true; b.textContent = 'Enviando...'; $('#finE', el).hidden = true;
+      (API.activo() ? API.opinion(pun, $('#finT', el).value) : Promise.resolve({ ok: true })).then(function (r) {
+        if (!r || !r.ok) throw 0;
+        try { localStorage.setItem('pv_op', String(pun)); } catch (e) {}
+        $('#finO', el).innerHTML = '<div class="fing"><b>¡Gracias por tu opinión!</b></div>';
+        confeti(el);
+      }).catch(function () { b.disabled = false; b.textContent = 'Enviar'; var m = $('#finE', el); m.textContent = 'No pudimos enviarlo. Intenta de nuevo.'; m.hidden = false; });
+    };
+  }
   function init() {
+    if (apagada()) { pantallaFin(); return; }
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!T.cuenta) { showReg(); return; } tab(b.dataset.t); }; });
     $('#btnCam').onclick = function () { startCam(); };
     $('#camVacioIc').innerHTML = IC.sello; $('#btnJugar').onclick = function () { tab('jue'); };
