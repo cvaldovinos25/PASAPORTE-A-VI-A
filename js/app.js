@@ -91,6 +91,15 @@
       guardaFoto(f, function () { closeOv(); renderIni(); }, function () { $('#fe', o).innerHTML = '<div class="errmsg">No pudimos usar esa foto. Prueba con otra.</div>'; });
     };
   }
+  /* computador: recomienda usar el teléfono (la cámara escanea el pasaporte) */
+  function avisoPC() {
+    var pc = window.matchMedia && matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches;
+    try { if (!pc || sessionStorage.getItem('pv_pc')) return; sessionStorage.setItem('pv_pc', '1'); } catch (e) { if (!pc) return; }
+    var q = ''; try { q = qrCanvas(BASE, 260).toDataURL('image/png'); } catch (e) {}
+    var o = overlay('<div class="pcn"><div class="pcx"><h2>Te recomendamos revisar tu pasaporte y concursar desde tu teléfono</h2><p>Para escanear tu pasaporte necesitas una cámara.</p><button class="btn w" id="pcOk">Entendido</button></div>' + (q ? '<div class="pcq"><img src="' + q + '" alt="QR para abrir la app en tu teléfono"><small>Escanéalo con tu teléfono</small></div>' : '') + '</div>', true);
+    o.classList.add('pcov'); $('#pcOk', o).onclick = closeOv;
+  }
+  document.addEventListener('pvsplash', function () { setTimeout(avisoPC, 350); });
   function closeOv(ya) {
     var host = $('#ovHost'), nodos = [].slice.call(host.children);
     if (ya === true || !nodos.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { host.innerHTML = ''; return; }
@@ -216,7 +225,7 @@
     var c3 = T.counts(), pr = premios();
     var rkp = RK && RK.general && RK.general.pos ? '#' + RK.general.pos : 'Sin dato', falta = Math.max(0, 4 - c3.sellos), qrs = '';
     try { qrs = qrCanvas(BASE + '?p=' + c.id, 240).toDataURL('image/png'); } catch (e) {}
-    var h = '<div class="flip" id="flip" role="button" tabindex="0" aria-label="Dar vuelta el pasaporte"><div class="fl" id="fl"><div class="ff"><div class="bp"><div class="bt"><div class="r1"><span>Pasaporte a Viña</span><span class="code">' + esc(c.id) + '</span></div>' +
+    var h = '<div class="c1"><div class="flip" id="flip" role="button" tabindex="0" aria-label="Dar vuelta el pasaporte"><div class="fl" id="fl"><div class="ff"><div class="bp"><div class="bt"><div class="r1"><span>Pasaporte a Viña</span><span class="code">' + esc(c.id) + '</span></div>' +
       '<div class="who"><button class="av" id="bFoto" aria-label="Cambiar foto de perfil"><img src="' + (foto() || 'img/salcotin-cara.jpg') + '" alt="" width="54" height="54"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.2"/></svg></i></button><div><small>Pasaporte de</small><h2>' + esc(c.nombre) + '</h2></div></div><div class="route">';
     C.MARCAS.forEach(function (m, n) {
       var ok = T.completa(m.id);
@@ -226,7 +235,7 @@
       '<div class="bb">' + (qrs ? '<img class="q" src="' + qrs + '" alt="QR del pasaporte">' : '') + '<div class="st"><div><small>Puntos</small><b>' + pts(c3.puntos) + '</b></div><div><small>Ranking</small><b>' + rkp + '</b></div><div><small>Sello dorado</small><b>' + c3.dorados + '</b></div><div><small>Juegos</small><b>' + c3.juego + '</b></div></div></div></div></div>' +
       '<div class="fb"><img src="img/pasaporte-reverso-tarjeta.jpg" alt="Pasaporte a Viña 27, Farmacias Salcobrand" draggable="false"></div></div></div><p class="fliph">Toca o desliza la tarjeta para darla vuelta</p>' +
       '<div class="prog glass"><div class="pt"><b>' + (falta ? 'Te faltan ' + falta + (falta === 1 ? ' sello' : ' sellos') : 'Ya estás concursando') + '</b><span>' + (falta ? 'para concursar' : '4 de 4 sellos') + '</span></div><div class="pb"><i style="width:' + (c3.sellos * 25) + '%"></i></div><p>Gana 2 entradas al Festival de Viña 2027</p></div>';
-    h += '<div class="card datos"><h2 class="hi"><span class="hic">' + IC.user + '</span>Tus datos</h2><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
+    h += '</div><div class="c2"><div class="card datos"><h2 class="hi"><span class="hic">' + IC.user + '</span>Tus datos</h2><div class="row"><small>Correo</small><span>' + esc(c.correo) + '</span></div>' +
       '<div class="row"><small>Número de teléfono</small><span>' + esc(c.telefono) + '</span></div>' +
       '<div class="row"><small>N° de pasaporte</small><span class="nro">' + esc(c.id) + '</span></div>' +
       '<div class="btns"><button class="pillb out" id="bOut">Cerrar sesión</button></div></div>';
@@ -244,6 +253,7 @@
     h += '<div class="card faq"><h2 class="hi"><span class="hic">' + IC.ayuda + '</span>Ayuda · Preguntas frecuentes</h2>' + C.FAQ.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div>';
     h += '<div class="card bases"><h2 class="hi"><span class="hic">' + IC.bases + '</span>Bases del concurso</h2><ul>' + C.BASES.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><small>Resumen. Las bases legales completas se publicarán antes del lanzamiento.</small></div>';
     if (API.activo()) h += '<div class="net" id="net"></div>';
+    h += '</div>';
     root.innerHTML = h;
     $('#bOut').onclick = confirmOut;
     $('#bAvs').onclick = function () { cambiarAvisos(!T.cuenta.avisos); };
