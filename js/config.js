@@ -8,13 +8,13 @@ window.PV = {
      CÁMBIALA antes del lanzamiento. */
   CLAVE_PRUEBA: 'pasaporte-prueba',
   FESTIVAL: 'Festival de Viña 2027',
-  CIERRE: '19 de febrero',
-  /* el concurso (juegos y compras) cierra al terminar el 19 de febrero, hora de Chile */
-  FIN: '2027-02-19T23:59:59-03:00',
+  CIERRE: '18 de febrero',
+  /* el concurso (juegos y compras) cierra al terminar el 18 de febrero, hora de Chile */
+  FIN: '2027-02-18T23:59:59-03:00',
   /* segunda tanda: se abre esta cantidad de dias despues de haber jugado los 4 juegos de la primera tanda */
   T2_DIAS: 7,
   /* la app deja de funcionar al terminar este dia (hora de Chile): solo queda la pantalla de cierre y la opinion */
-  APAGADO: '2027-02-28T23:59:59-03:00',
+  APAGADO: '2027-02-19T23:59:59-03:00',
   apagada: function () { return Date.now() > Date.parse(window.PV.APAGADO); },
   cerrado: function () { return Date.now() > Date.parse(window.PV.FIN); },
   /* REGLAS: el sello de cada marca se gana jugando su juego virtual (2 intentos, cuenta la mejor partida: hasta 600 puntos).
@@ -96,7 +96,7 @@ window.PV = {
     ['¿Qué es la segunda tanda?', 'Una semana después de haber jugado los 4 juegos (hayas usado o no tus 2 intentos), se desbloquean 4 juegos nuevos, uno por marca, más difíciles y con una sola oportunidad cada uno. Suman hasta 600 puntos más por marca. Mientras esperas los verás bloqueados con una cuenta regresiva.'],
     ['Cambié de teléfono o cerré sesión', 'Toca Entrar e ingresa tu número de pasaporte (aparece en Inicio, por ejemplo SB-27-XXXXX). Tus sellos se recuperan desde el servidor.'],
     ['¿Funciona sin internet?', 'Los juegos funcionan sin internet y tus puntajes se envían cuando vuelva la señal. Para registrar una compra necesitas conexión, porque se valida en el momento.'],
-    ['¿Qué premios hay?', 'Premio principal: 2 entradas al Festival de Viña 2027 para 1 ganador, quien tenga el mayor puntaje total con sus compras validadas. Tiene 7 días desde el aviso para reclamarlo. Además, con los 4 sellos puedes canjear 1 premio de las marcas en el stand de Salcobrand en el Festival, hasta agotar stock, ganes o no las entradas.'],
+    ['¿Qué premios hay?', 'Premio principal: 2 entradas al Festival de Viña 2027 para 1 ganador, quien tenga el mayor puntaje total con sus compras validadas. Se anuncia el 19 de febrero en las redes sociales de Salcobrand y tiene 7 días desde el aviso para reclamarlo. Además, con los 4 sellos puedes canjear 1 premio de las marcas en el stand de Salcobrand en el Festival, hasta agotar stock, ganes o no las entradas.'],
     ['¿Para qué piden el folio?', 'Solo para validar tu compra. Salcobrand puede revisarlo antes de entregar premios.'],
     ['¿Qué pasa con mis datos?', 'Se usan solo para el concurso. Mira la política de privacidad al final de Inicio. Puedes pedir acceso o eliminación cuando quieras.'],
     ['¿Qué pasa si mi compra es rechazada?', 'Deja de sumar sus 1.000 puntos y tu sello deja de ser dorado. Si crees que fue un error, acércate a una tienda Salcobrand con tu boleta.']
@@ -104,16 +104,25 @@ window.PV = {
   /* Resumen de bases que se muestra en Inicio. Reemplazar por el texto legal definitivo. */
   BASES: [
     'Participan personas mayores de 18 años con pasaporte registrado.',
-    'Vigencia: del 18 de enero al 19 de febrero.',
+    'Vigencia: del 18 de enero al 18 de febrero.',
     'Cada marca entrega 1 sello: se gana jugando su juego virtual (2 intentos, cuenta tu mejor partida). Son 4 marcas, 4 sellos.',
     'La compra sobre $5.000 en una marca no es obligatoria: es la actividad que más puntos da (1.000) y vuelve dorado el sello de esa marca. Se cuenta una boleta por marca.',
     'El puntaje total suma juegos (hasta 600 por marca) y compras (1.000). Con 4 sellos quedas en la lista de finalistas, ordenada por puntaje.',
     'Los stickers y el pasaporte impreso son coleccionables: no dan puntos.',
     'Premio principal: 2 entradas al Festival de Viña 2027 para 1 ganador, quien tenga el mayor puntaje total con sus compras validadas.',
-    'El ganador se publica en esta app y en las redes de Salcobrand, y se le contacta por correo o teléfono. Tiene 7 días desde el aviso para reclamar su premio.',
+    'El ganador se anuncia el 19 de febrero en las redes sociales de Salcobrand, y se le contacta por correo o teléfono. Tiene 7 días desde el aviso para reclamar su premio.',
     'Premio de las marcas: con 4 sellos puedes canjear 1 premio de las marcas en el stand de Salcobrand en el Festival de Viña, hasta agotar stock. Es personal, intransferible y uno por persona. Se canjea mostrando tu pasaporte en la app.',
+    'Para retirar el premio principal se debe presentar la cédula de identidad. Es personal e intransferible, y el lugar y la fecha de entrega se informan al ganador.',
     'El folio de la boleta se usa solo para validar tu compra y Salcobrand puede revisarlo.',
     'Antes de entregar premios se validan las compras (folio de boleta). Una actividad rechazada deja de sumar puntos. Sujeto a las bases legales completas.'
+  ],
+  /* Lo que ve el ganador al abrir la app tras el cierre (editable) */
+  GANADOR_INFO: [
+    'Te contactaremos por el correo y el teléfono con los que te registraste.',
+    'Tienes 7 días desde el aviso para reclamar tu premio.',
+    'Para retirarlo, presenta tu cédula de identidad y tu N° de pasaporte.',
+    'El premio es personal e intransferible. Antes de entregarlo validamos tus compras.',
+    'Te indicaremos dónde y cuándo retirarlo.'
   ],
   /* Politica de privacidad (editable). CONTACTO_DATOS: donde se piden acceso, correccion o eliminacion de datos. */
   CONTACTO_DATOS: 'en cualquier tienda Salcobrand',

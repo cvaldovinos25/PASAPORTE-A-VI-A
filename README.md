@@ -59,7 +59,7 @@ El menú inferior tiene 5 botones (Inicio, Escanear, Juegos, Ranking y Cuenta). 
 La app muestra el motivo y una solución corta: cámara deshabilitada (activar el permiso de cámara del sitio en Chrome o Safari), sin cámara, cámara ocupada por otra app, navegador dentro de Instagram o WhatsApp (abrir en Chrome o Safari), página sin https o escáner que tarda en cargar. El código del error aparece entre paréntesis para poder reportarlo.
 
 ## Cierre del concurso
-Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hora de Chile). La fecha está en `FIN` de `js/config.js` y en `FIN` de `apps-script/Code.gs`. Después del cierre la app muestra "Concurso cerrado", y el servidor rechaza sellos, puntajes y compras nuevos. Los sellos y stickers ya ganados se siguen viendo y se pueden escanear.
+Los juegos y el registro de compras se cierran al terminar el 18 de febrero (hora de Chile). La fecha está en `FIN` de `js/config.js` y en `FIN` de `apps-script/Code.gs`. Después del cierre la app muestra "Concurso cerrado", y el servidor rechaza sellos, puntajes y compras nuevos. Los sellos y stickers ya ganados se siguen viendo y se pueden escanear.
 
 ## Segunda tanda de juegos
 - Cada marca tiene un segundo juego, más difícil y con una sola oportunidad: OGX Rompe Frizz, Cluny Golpea la Resequedad, Mossy Serpiente de Rulos y Cocoa Butter Cacao Flap (`js/juegos2.js`).
@@ -83,4 +83,4 @@ Los juegos y el registro de compras se cierran al terminar el 19 de febrero (hor
 - En Ranking juegos, la segunda tanda aparece en columnas propias (OGX 2, Cluny 2, Mossy 2, Cacao Butter 2). El Puntaje juegos y el Ranking general suman ambas tandas.
 
 ## Cierre
-- La app deja de funcionar el 28 de febrero de 2027 a las 23:59 (hora de Chile, `APAGADO` en `js/config.js` y en `Code.gs`): solo muestra la pantalla de cierre, el aviso del ganador (Instagram de Salcobrand) y una opinión de 1 a 5 estrellas con comentario opcional, que llega a la hoja Opiniones. No se borra ningún dato.
+- La app deja de funcionar el 19 de febrero de 2027 a las 23:59 (hora de Chile, `APAGADO` en `js/config.js` y en `Code.gs`): solo muestra la pantalla de cierre, el aviso del ganador (Instagram de Salcobrand) y una opinión de 1 a 5 estrellas con comentario opcional, que llega a la hoja Opiniones. No se borra ningún dato. Para probarla antes de la fecha: abrir la app con `?fin=` y la clave de prueba (`?fin=off` para salir); las opiniones de prueba se guardan con id PRUEBA.

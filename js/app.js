@@ -691,7 +691,9 @@
 
   /* ---------- inicio ---------- */
   /* ---------- cierre: la app deja de funcionar y solo pide una opinion ---------- */
-  function apagada() { return C.apagada && C.apagada() && !T.prueba(); }
+  /* vista previa del cierre para probar: ?fin=<clave de prueba> (y ?fin=off para salir); las opiniones se guardan como PRUEBA y se pueden repetir */
+  function finPrueba() { try { return sessionStorage.getItem('pv_fin') === '1'; } catch (e) { return false; } }
+  function apagada() { return (C.apagada && C.apagada() && !T.prueba()) || finPrueba(); }
   function confeti(host) {
     var w = host.querySelector('.finc'), cs = ['#F2B84B', '#0A78C8', '#18B37E', '#F58A6B', '#4C8DFF'];
     for (var i = 0; i < 30; i++) {
@@ -702,32 +704,43 @@
   }
   function pantallaFin() {
     document.body.classList.add('fin');
-    var ya = ''; try { ya = localStorage.getItem('pv_op') || ''; } catch (e) {}
+    var ya = ''; try { ya = finPrueba() ? '' : localStorage.getItem('pv_op') || ''; } catch (e) {}
     var el = document.createElement('div'); el.id = 'fin'; el.className = 'finw';
     var est = ''; for (var i = 1; i <= 5; i++) est += '<button class="est" data-n="' + i + '" aria-label="' + i + ' de 5">' + IC.estrella + '</button>';
     el.innerHTML = '<div class="finc"><div class="finl"><img src="img/logo-salcobrand.png" alt="Salcobrand" width="360" height="344"><i></i><img class="fv" src="img/logo-vina27-azul.png" alt="Viña 2027" width="480" height="143"></div>' +
       '<h1>Este concurso ha finalizado</h1><p>Muchas gracias por participar. Esperamos que hayas disfrutado de los juegos.</p>' +
-      '<p class="finw2">El ganador fue anunciado en las redes sociales de Salcobrand.</p><a class="finig" href="https://www.instagram.com/salcobrandcl/" target="_blank" rel="noopener">Ver Instagram de Salcobrand</a>' +
+      '<div class="fing2" id="finG" hidden></div><p class="finw2">El ganador fue anunciado en las redes sociales de Salcobrand.</p><a class="finig" href="https://www.instagram.com/salcobrandcl/" target="_blank" rel="noopener">Ver Instagram de Salcobrand</a>' +
       '<div class="fino" id="finO">' + (ya ? '<div class="fing"><b>¡Gracias por tu opinión!</b></div>' :
       '<h2>¿Qué te pareció la app?</h2><div class="ests" id="ests" role="radiogroup" aria-label="Puntaje de 1 a 5">' + est + '</div>' +
       '<textarea id="finT" maxlength="500" rows="3" placeholder="Cuéntanos más (opcional)" aria-label="Comentario"></textarea><div class="errmsg" id="finE" hidden></div>' +
       '<button class="btn w" id="finB" disabled>Enviar</button>') + '</div></div>';
     document.body.appendChild(el);
+    if (API.activo() && !finPrueba()) API.ganador(T.cuenta ? T.cuenta.id : '').then(function (r) {
+      if (!r || !r.ok || !r.ganador) return; var g = $('#finG', el);
+      if (r.soyYo) {
+        var nm = T.cuenta && T.cuenta.nombre ? String(T.cuenta.nombre).trim().split(/\s+/)[0] : '';
+        g.className = 'fing2 gan'; g.innerHTML = '<span class="gic">' + IC.estrella + '</span><small>' + (nm ? '¡Felicitaciones, ' + esc(nm) + '!' : '¡Felicitaciones!') + '</small><strong>¡Ganaste!</strong><b>2 entradas al Festival de Viña 2027</b><h3>Cómo reclamar tu premio</h3><ul>' + C.GANADOR_INFO.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (T.cuenta ? '<p class="gid">Tu N° de pasaporte <b>' + esc(T.cuenta.id) + '</b></p>' : '');
+        g.hidden = false; setTimeout(function () { confeti(el); }, 600); return;
+      }
+      g.innerHTML = '<span class="gic">' + IC.estrella + '</span><small>Ganador del concurso</small><b>' + esc(r.ganador.nombre) + '</b>' + (r.ganador.puntos ? '<em>' + pts(r.ganador.puntos) + ' puntos</em>' : ''); g.hidden = false;
+    }).catch(function () {});
     var sp = document.getElementById('splash'); if (sp) sp.style.display = 'none';
     if (ya) return;
     var pun = 0, b = $('#finB', el);
     [].forEach.call(el.querySelectorAll('.est'), function (e) { e.onclick = function () { pun = +e.dataset.n; [].forEach.call(el.querySelectorAll('.est'), function (x) { var on = +x.dataset.n <= pun; x.classList.remove('pop'); x.style.animationDelay = (on ? (+x.dataset.n - 1) * 55 : 0) + 'ms'; x.classList.toggle('on', on); if (on) { void x.offsetWidth; x.classList.add('pop'); } }); b.disabled = false; }; });
     b.onclick = function () {
       if (!pun || b.disabled) return; b.disabled = true; b.textContent = 'Enviando...'; $('#finE', el).hidden = true;
-      (API.activo() ? API.opinion(pun, $('#finT', el).value) : Promise.resolve({ ok: true })).then(function (r) {
+      (API.activo() ? API.opinion(pun, $('#finT', el).value, finPrueba()) : Promise.resolve({ ok: true })).then(function (r) {
         if (!r || !r.ok) throw 0;
-        try { localStorage.setItem('pv_op', String(pun)); } catch (e) {}
+        if (!finPrueba()) try { localStorage.setItem('pv_op', String(pun)); } catch (e) {}
         $('#finO', el).innerHTML = '<div class="fing"><b>¡Gracias por tu opinión!</b></div>';
         confeti(el);
       }).catch(function () { b.disabled = false; b.textContent = 'Enviar'; var m = $('#finE', el); m.textContent = 'No pudimos enviarlo. Intenta de nuevo.'; m.hidden = false; });
     };
   }
   function init() {
+    var PF = new URLSearchParams(location.search).get('fin');
+    if (PF != null) { try { if (PF === C.CLAVE_PRUEBA) sessionStorage.setItem('pv_fin', '1'); else if (PF === 'off') sessionStorage.removeItem('pv_fin'); } catch (e) {} history.replaceState(null, '', location.pathname); }
     if (apagada()) { pantallaFin(); return; }
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!T.cuenta) { showReg(); return; } tab(b.dataset.t); }; });
     $('#btnCam').onclick = function () { startCam(); };

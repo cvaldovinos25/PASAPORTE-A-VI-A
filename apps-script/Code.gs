@@ -24,11 +24,11 @@ var MARCAS2 = ['ogx2', 'cluny2', 'mossy2', 'cacao2'];
 var T2_DIAS = 7;
 var T2_HOLGURA_MS = 15 * 60 * 1000;
 var ACTS = ['juego', 'compra'];
-/* el concurso cierra al terminar el 19 de febrero (hora de Chile): despues no se aceptan sellos, puntajes ni compras */
-var FIN = new Date('2027-02-19T23:59:59-03:00');
+/* el concurso cierra al terminar el 18 de febrero (hora de Chile): despues no se aceptan sellos, puntajes ni compras */
+var FIN = new Date('2027-02-18T23:59:59-03:00');
 function cerrado_() { return new Date() > FIN; }
-/* la app deja de funcionar al terminar el 28 de febrero: no se entra a las cuentas ni se guarda nada (los datos se conservan). Solo se aceptan opiniones y la baja de avisos */
-var APAGADO = new Date('2027-02-28T23:59:59-03:00');
+/* la app deja de funcionar al terminar el 19 de febrero: no se entra a las cuentas ni se guarda nada (los datos se conservan). Solo se aceptan opiniones y la baja de avisos */
+var APAGADO = new Date('2027-02-19T23:59:59-03:00');
 function apagado_() { return new Date() > APAGADO; }
 /* opinion de cierre: puntaje de 1 a 5 y comentario opcional */
 function opinion_(d) {
@@ -123,6 +123,24 @@ function paginaBaja_(ok) {
   var t = ok ? 'Listo, ya no recibirás avisos' : 'No pudimos darte de baja', m = ok ? 'Apagamos los avisos por correo de tu pasaporte. Si cambias de opinión, puedes volver a activarlos en Tus datos, dentro de la app.' : 'El enlace no es válido. Entra a tu pasaporte y apaga los avisos en Tus datos.';
   return HtmlService.createHtmlOutput('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#EAF3FC;font-family:Poppins,Arial,sans-serif"><div style="max-width:420px;margin:40px auto;padding:0 14px"><div style="background:#fff;border:1px solid #DCE8F6;border-radius:28px;padding:28px 24px;text-align:center"><img src="' + URL_APP + 'img/logo-salcobrand.png" width="52" height="52" alt="Salcobrand" style="border-radius:50%"><h2 style="margin:16px 0 8px;font-size:22px;color:#0A2A5E">' + t + '</h2><p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#586988">' + m + '</p><a href="' + URL_APP + '" target="_top" style="display:inline-block;background:#0A78C8;color:#fff;text-decoration:none;padding:13px 30px;border-radius:99px;font-weight:700;font-size:15px">Ir a mi pasaporte</a></div></div></body></html>').setTitle('Pasaporte a Viña').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
+/* ganador que se muestra en la pantalla de cierre: primero de la lista de Finalistas (minimo de sellos de la celda B1). Solo nombre e inicial del apellido */
+function ganadorPublico_(id) {
+  if (!apagado_()) return { ok: true, ganador: null };
+  var ca = CacheService.getScriptCache(), c = ca.get('ganador'), r;
+  if (c) r = JSON.parse(c);
+  else {
+    var d = datos_(), min = Number(hoja_('Finalistas').getRange('B1').getValue()); if (!(min >= 1 && min <= 4)) min = 4;
+    var l = d.lista.filter(function (u) { return u.sellos >= min; }).sort(d.orden); r = { ganador: null, id: '' };
+    if (l.length) {
+      var p = String(l[0].nombre || '').trim().split(/\s+/), cap = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1).toLowerCase() : ''; };
+      var ap = p.length >= 3 ? p[p.length - 2] : p[1];
+      r = { ganador: { nombre: cap(p[0]) + (ap ? ' ' + ap.charAt(0).toUpperCase() + '.' : ''), puntos: l[0].total }, id: String(l[0].id) };
+    }
+    try { ca.put('ganador', JSON.stringify(r), 600); } catch (x) {}
+  }
+  /* el id del ganador nunca sale del servidor: solo se responde si quien consulta es el ganador */
+  return { ok: true, ganador: r.ganador, soyYo: !!(r.ganador && id && String(id).toUpperCase() === r.id.toUpperCase()) };
+}
 function doGet(e) {
   var a = e.parameter.accion;
   if (a === 'baja') {
@@ -131,6 +149,7 @@ function doGet(e) {
     asegurarColumnas_(); hoja_('Personas').getRange(bp.fila, 8).setValue('no'); ev_(bid, 'avisos_no', 'correo');
     return paginaBaja_(true);
   }
+  if (a === 'ganador') return salida_(ganadorPublico_(e.parameter.id));
   if (apagado_()) return salida_({ ok: false, error: 'concurso_finalizado' });
   if (a === 'ranking') {
     var rid = String(e.parameter.id || '').toUpperCase();
@@ -524,7 +543,7 @@ function enviarAvisos() {
       enviar_(p, 't2abre', nombre + ', ¡ya puedes seguir jugando!', 'Ya puedes jugar los 4 juegos nuevos', ['Hola ' + nombre + ', pasaron 7 días desde que completaste tus 4 sellos y hoy se abre tu segunda tanda. Son 4 juegos más difíciles, con una sola partida en cada uno.'], 'Jugar ahora', [[u.sellos + '/4', 'sellos'], [miles_(u.total), 'puntos'], [pos[id] ? '#' + pos[id] : '-', 'ranking']]); tipo = 't2abre';
     } else if (quedan > 0 && quedan <= 3 * DIA_MS && !ult[id + '|ultimos']) {
       var q = falt.length ? ' y te faltan los sellos de ' + falt.join(', ') : (abre && abre <= ahora ? ' y aún puedes jugar tu segunda tanda' : '');
-      enviar_(p, 'ultimos', nombre + ', quedan 3 días', 'Últimos días del concurso', ['Hola ' + nombre + ', el concurso cierra el 19 de febrero a las 23:59' + q + '.'], 'Entrar a mi pasaporte', [[u.sellos + '/4', 'sellos'], [pos[id] ? '#' + pos[id] : '-', 'ranking']]); tipo = 'ultimos';
+      enviar_(p, 'ultimos', nombre + ', quedan 3 días', 'Últimos días del concurso', ['Hola ' + nombre + ', el concurso cierra el 18 de febrero a las 23:59' + q + '.'], 'Entrar a mi pasaporte', [[u.sellos + '/4', 'sellos'], [pos[id] ? '#' + pos[id] : '-', 'ranking']]); tipo = 'ultimos';
     }
     if (tipo) { hp.getRange(i + 2, 9).setValue(tipo + ' ' + new Date().toISOString().slice(0, 10)); enviados++; }
   });

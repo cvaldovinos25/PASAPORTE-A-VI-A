@@ -54,7 +54,8 @@
       var c = T.cuenta; post({ accion: 'error', id: c ? c.id : '', tipo: tipo, detalle: det + ' | v' + C.VERSION }).catch(function () {});
     },
     /* opinion de cierre: se envia directo (sin cola) para poder avisar si falla */
-    opinion: function (puntaje, comentario) { var c = T.cuenta; return post({ accion: 'opinion', id: c ? c.id : '', puntaje: puntaje, comentario: comentario || '' }); },
+    opinion: function (puntaje, comentario, prueba) { var c = T.cuenta; return post({ accion: 'opinion', id: prueba ? 'PRUEBA' : c ? c.id : '', puntaje: puntaje, comentario: comentario || '' }); },
+    ganador: function (id) { return fetch(C.URL + '?accion=ganador' + (id ? '&id=' + encodeURIComponent(id) : '')).then(function (r) { return r.json(); }); },
     evento: function (ev, det) { var c = T.cuenta; if (!C.URL) return; A.enviar({ accion: 'evento', id: c ? c.id : '', evento: ev, detalle: det || '' }); }
   };
   window.addEventListener('online', function () { A.flush(); });
