@@ -715,11 +715,13 @@
       '<textarea id="finT" maxlength="500" rows="3" placeholder="Cuéntanos más (opcional)" aria-label="Comentario"></textarea><div class="errmsg" id="finE" hidden></div>' +
       '<button class="btn w" id="finB" disabled>Enviar</button>') + '</div></div>';
     document.body.appendChild(el);
-    if (API.activo() && !finPrueba()) API.ganador(T.cuenta ? T.cuenta.id : '').then(function (r) {
+    var gp = ''; try { gp = sessionStorage.getItem('pv_fing') || ''; } catch (e) {}
+    /* en la vista de prueba el ganador es simulado: g=otro muestra a otra persona, g=ganaste muestra la pantalla del ganador */
+    if (finPrueba() ? gp : API.activo()) (finPrueba() ? Promise.resolve({ ok: true, ganador: { nombre: 'Camila S.', puntos: 4560 }, soyYo: gp === 'ganaste' }) : API.ganador(T.cuenta ? T.cuenta.id : '')).then(function (r) {
       if (!r || !r.ok || !r.ganador) return; var g = $('#finG', el);
       if (r.soyYo) {
         var nm = T.cuenta && T.cuenta.nombre ? String(T.cuenta.nombre).trim().split(/\s+/)[0] : '';
-        g.className = 'fing2 gan'; g.innerHTML = '<span class="gic">' + IC.estrella + '</span><small>' + (nm ? '¡Felicitaciones, ' + esc(nm) + '!' : '¡Felicitaciones!') + '</small><strong>¡Ganaste!</strong><b>2 entradas al Festival de Viña 2027</b><h3>Cómo reclamar tu premio</h3><ul>' + C.GANADOR_INFO.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (T.cuenta ? '<p class="gid">Tu N° de pasaporte <b>' + esc(T.cuenta.id) + '</b></p>' : '');
+        g.className = 'fing2 gan'; g.innerHTML = '<span class="gic">' + IC.estrella + '</span><small>' + (nm ? '¡Felicitaciones, ' + esc(nm) + '!' : '¡Felicitaciones!') + '</small><strong>¡Ganaste!</strong><b>2 entradas al Festival de Viña 2027</b><h3>Cómo reclamar tu premio</h3><ul>' + C.GANADOR_INFO.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (T.cuenta || finPrueba() ? '<p class="gid">Tu N° de pasaporte <b>' + esc(T.cuenta ? T.cuenta.id : 'SB-27-PRUEBA') + '</b></p>' : '');
         g.hidden = false; setTimeout(function () { confeti(el); }, 600); return;
       }
       g.innerHTML = '<span class="gic">' + IC.estrella + '</span><small>Ganador del concurso</small><b>' + esc(r.ganador.nombre) + '</b>' + (r.ganador.puntos ? '<em>' + pts(r.ganador.puntos) + ' puntos</em>' : ''); g.hidden = false;
@@ -740,7 +742,7 @@
   }
   function init() {
     var PF = new URLSearchParams(location.search).get('fin');
-    if (PF != null) { try { if (PF === C.CLAVE_PRUEBA) sessionStorage.setItem('pv_fin', '1'); else if (PF === 'off') sessionStorage.removeItem('pv_fin'); } catch (e) {} history.replaceState(null, '', location.pathname); }
+    if (PF != null) { try { var PG = new URLSearchParams(location.search).get('g') || ''; if (PF === C.CLAVE_PRUEBA) { sessionStorage.setItem('pv_fin', '1'); sessionStorage.setItem('pv_fing', PG); } else if (PF === 'off') { sessionStorage.removeItem('pv_fin'); sessionStorage.removeItem('pv_fing'); } } catch (e) {} history.replaceState(null, '', location.pathname); }
     if (apagada()) { pantallaFin(); return; }
     [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { if (!T.cuenta) { showReg(); return; } tab(b.dataset.t); }; });
     $('#btnCam').onclick = function () { startCam(); };
